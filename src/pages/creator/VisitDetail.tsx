@@ -123,7 +123,7 @@ export default function VisitDetail() {
     { label: 'Offer claimed', done: true, at: stamp(c.created_at), hint: '' },
     { label: 'Show your code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: c.status === 'booked' ? expiresLabel(c.visit_at) + '. No reservation needed' : '' },
     { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status), at: stamp(c.submitted_at), hint: c.status === 'changes_requested' ? 'Make the one fix and resubmit' : `Within ${o.post_window_hours} hours of the visit` },
-    { label: c.status === 'approved' && c.auto_approved ? 'Approved automatically' : 'Approved by the restaurant', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'They have 72 hours to review' },
+    { label: 'Approved', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'Comped checks it. Approved automatically within 72 hours' },
   ];
   const nextIdx = live ? steps.findIndex((s) => !s.done) : -1;
   const msLeft = deadline ? deadline.getTime() - now : null;
@@ -219,7 +219,7 @@ export default function VisitDetail() {
             {b.instagram_handle
               ? <CopyButton text={tag} label="Copy handle" className="btn small secondary" />
               : <p className="small muted">This restaurant hasn't added its Instagram handle yet. Add a location sticker with its name, and message Comped.</p>}
-            <p className="small muted">On a Story, use the mention sticker or type {tag}. The restaurant checks the tag before it approves.</p>
+            <p className="small muted">On a Story, use the mention sticker or type {tag}. Comped checks every post for the tag. A post without it gets no approval.</p>
           </div>
           <div className="caption-box">
             <div className="small muted">Start your caption with</div>
@@ -245,7 +245,7 @@ export default function VisitDetail() {
         </form>
       )}
 
-      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. The restaurant has 72 hours to review; after that it approves automatically.</p>}
+      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. Comped checks it, and it's approved automatically within 72 hours.</p>}
       {c.status === 'approved' && (
         <div className="note good">
           Approved{c.auto_approved ? ' automatically' : ''}.

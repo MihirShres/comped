@@ -91,7 +91,7 @@ export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; 
           { to: '/', label: 'Home', icon: Icon.home, end: true },
           { to: '/offers', label: 'Offers', icon: Icon.offers },
           { to: '/redeem', label: 'Redeem', icon: Icon.redeem },
-          { to: '/reviews', label: 'Reviews', icon: Icon.reviews },
+          { to: '/reviews', label: 'Posts', icon: Icon.reviews },
         ];
   const tabs = admin ? [...base, { to: '/admin', label: 'Admin', icon: Icon.admin }] : base;
   return (

@@ -30,7 +30,7 @@ export default function Guide() {
       </nav>
 
       <section id="approved" className="cr-guide-sec">
-        <h2 className="section-title">Posts restaurants approve first time</h2>
+        <h2 className="section-title">Posts that pass first time</h2>
         <ol className="cr-numbered">
           <li><strong>Post what the offer lists.</strong> If it says 1 Reel and 3 Stories, post all four.</li>
           <li><strong>Film at the table.</strong> Get the food up close, the room, and one clip of you eating. It is hard to go back for footage.</li>
@@ -41,7 +41,7 @@ export default function Guide() {
           <li><strong>Post inside 48 hours.</strong> The clock starts when the restaurant enters your code. Your visit page shows the time left.</li>
           <li><strong>Leave it up for 30 days.</strong></li>
         </ol>
-        <p className="note">The restaurant has 72 hours to review. They can approve or ask for one fix. If they do nothing, the post is approved automatically.</p>
+        <p className="note">Comped checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
       </section>
 
       <section id="disclosure" className="cr-guide-sec">

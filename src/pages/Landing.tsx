@@ -14,7 +14,7 @@ const STEPS = {
     ['Post an offer', 'Pick a package, like one Reel plus three Stories. The rate card sets the comp, so there is no haggling.'],
     ['Creators book', 'Local creators claim a spot and a time. You see who is coming and their track record.'],
     ['Enter the code', 'Type their code and the bill. Take the comp off at your own register.'],
-    ['Review the post', 'Approve it or ask for one fix. No post means a strike for the creator and no fee for you.'],
+    ['Nothing to approve', 'Comped checks every post. No post means a strike for the creator and no fee for you.'],
   ],
 } as const;
 
@@ -24,7 +24,7 @@ const FAQ = [
   ['What if a creator eats and never posts?', 'They get a strike and a 30-day suspension. A second strike removes them. The restaurant owes no fee for that visit.'],
   ['Who decides how much a post is worth?', 'A fixed rate card: the package and the creator’s follower tier set the comp. Restaurants can add a bonus but can’t go under it.'],
   ['Do posts have to say the meal was free?', 'Yes. Every post starts with “Free meal from @restaurant #ad”. Creators confirm it before they can submit.'],
-  ['Can a restaurant demand a good review?', 'No. They can ask for one fix if a requirement is missing. The opinion is the creator’s own.'],
+  ['Can a restaurant demand a good review?', 'No. Comped only checks the requirements, like the tag. The opinion is the creator’s own.'],
 ];
 
 // Made-up rows for the example results panel. Not real accounts or numbers.
@@ -38,7 +38,7 @@ const EXAMPLE_MAX = Math.max(...EXAMPLE.map((r) => r.n));
 
 const RULES = [
   ['48 hrs', 'Creators post within 48 hours of the visit, or it counts as a missed post.'],
-  ['72 hrs', 'Restaurants approve the post or ask for one fix within 72 hours. After that it is approved automatically.'],
+  ['72 hrs', 'Comped checks every post. It is approved automatically within 72 hours. Restaurants never have to review.'],
   ['2 strikes', 'A missed post is a strike and a 30-day suspension. A second strike removes the creator.'],
   ['#ad', 'Every caption starts with “Free meal from @restaurant #ad”, so followers know the meal was free.'],
   ['7 days', 'A code lasts 7 days. Creators walk in when it suits them, or give the code up so the spot reopens.'],

@@ -182,7 +182,7 @@ export default function OfferDetail() {
             <dt>{offer.post_window_hours} hours to post</dt>
             <dd>The clock starts when the restaurant enters your code. Submit the link in Comped before it runs out.</dd>
             <dt>One fix</dt>
-            <dd>The restaurant has 72 hours to review. They can approve or ask for one fix. If they do nothing, the post is approved automatically.</dd>
+            <dd>Comped checks the post for the tag and disclosure. It's approved automatically within 72 hours.</dd>
             <dt>Strikes</dt>
             <dd>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike is a 30-day suspension. Two and your account is removed.</dd>
             <dt>If you can’t go</dt>

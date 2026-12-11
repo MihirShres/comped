@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
-import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, disclosureLine, type Business, type Claim } from '../../lib';
+import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Business, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Spinner, StatusPill } from '../../ui';
 import { Avatar, autoApproveAt, timeLeft } from '../../components/business/shared';
@@ -31,11 +31,11 @@ export default function Reviews() {
   const waiting = (claims ?? []).filter((c) => c.status === 'redeemed' || c.status === 'changes_requested');
   const done = (claims ?? []).filter((c) => c.status === 'approved');
   const missed = (claims ?? []).filter((c) => c.status === 'no_post');
-  const tabs: [Tab, string, number][] = [['review', 'To review', pending.length], ['approved', 'Approved', done.length], ['nopost', 'No post', missed.length]];
+  const tabs: [Tab, string, number][] = [['review', 'New', pending.length], ['approved', 'Approved', done.length], ['nopost', 'No post', missed.length]];
 
   return (
     <div className="page">
-      <Header title="Reviews" />
+      <Header title="Posts" />
       <ErrorNote msg={error} />
       {claims === null ? (
         <Spinner />
@@ -50,7 +50,7 @@ export default function Reviews() {
             {tab === 'review' && (
               <>
                 {pending.length === 0 && (
-                  <Empty title="Nothing to review" body={waiting.length ? 'No posts are waiting on you. Creators below still have time to post.' : 'After a creator’s visit is redeemed and they post, it shows up here.'} />
+                  <Empty title="No new posts" body={waiting.length ? 'Creators below still have time to post.' : 'After a creator visits and posts, it shows up here.'} />
                 )}
                 {pending.map((c) => <ReviewCard key={c.id} c={c} business={business} onDone={load} />)}
                 {waiting.length > 0 && (
@@ -64,7 +64,7 @@ export default function Reviews() {
                             <Avatar handle={c.profiles?.handle} />
                             <div className="row-main">
                               <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                              <div className="row-meta">{c.status === 'changes_requested' ? 'You asked for a fix. ' : ''}{d ? 'Due ' + fmtWhen(d.toISOString()) : ''}</div>
+                              <div className="row-meta">{c.status === 'changes_requested' ? 'Fix requested. ' : ''}{d ? 'Due ' + fmtWhen(d.toISOString()) : ''}</div>
                             </div>
                             <StatusPill status={c.status} />
                           </Link>
@@ -76,7 +76,7 @@ export default function Reviews() {
               </>
             )}
             {tab === 'approved' && (done.length === 0 ? (
-              <Empty title="No approved posts yet" body="Posts you approve, and posts that auto-approve after 72 hours, are listed here." />
+              <Empty title="No approved posts yet" body="Approved posts are listed here. Comped checks each post, and posts are approved automatically." />
             ) : (
               <>
                 <div className="list">
@@ -120,35 +120,26 @@ export default function Reviews() {
   );
 }
 
-const CHECKS = ['Tags you', 'Says the meal was free', 'Shows what the package asked for'];
-
-function ReviewCard({ c, business, onDone }: { c: Claim; business: Business; onDone: () => void }) {
-  const [note, setNote] = useState('');
+function ReviewCard({ c, onDone }: { c: Claim; business: Business; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [asking, setAsking] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [report, setReport] = useState('');
+  const [reported, setReported] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const [ticks, setTicks] = useState<boolean[]>(CHECKS.map(() => false));
-  const tag = business.instagram_handle ? '@' + business.instagram_handle.replace(/^@/, '') : business.name;
-  const reasons = [
-    { label: 'Missing tag', text: `Please tag ${tag} in the post.` },
-    { label: 'Missing disclosure', text: `Please start the caption with "${disclosureLine(business)}".` },
-    { label: 'Missing Story', text: `A Story is missing. The package was ${c.offers?.deliverables ?? 'set by the offer'}. Please add it.` },
-    { label: 'Wrong restaurant tagged', text: `The post tags a different restaurant. Please tag ${tag} instead.` },
-  ];
-  const pick = (text: string) => setNote((cur) => (cur.includes(text) ? cur.replace(text, '').replace(/\s+/g, ' ').trim() : (cur.trim() ? cur.trim() + ' ' : '') + text).slice(0, 500));
   const d = postDeadline(c);
   const onTime = d && c.submitted_at ? new Date(c.submitted_at) <= d : null;
-  const canAskFix = (c.changes_count ?? 0) === 0;
   const autoAt = autoApproveAt(c.submitted_at);
 
-  async function review(approve: boolean) {
-    if (!approve && !note.trim()) return setError('Tell the creator what to fix.');
+  async function sendReport() {
+    if (!report.trim()) return setError('Tell Comped what is wrong.');
     setBusy(true);
     setError(null);
-    const { error } = await supabase.rpc('review_claim', { p_claim_id: c.id, p_approve: approve, p_note: note.trim() });
+    const { error } = await supabase.rpc('report_problem', { p_claim_id: c.id, p_body: report.trim() });
     setBusy(false);
     if (error) return setError(errMsg(error));
+    setReported(true);
+    setReporting(false);
     onDone();
   }
 
@@ -169,42 +160,22 @@ function ReviewCard({ c, business, onDone }: { c: Claim; business: Business; onD
       <div className="table">
         <div className="tr"><span>Asked for</span><strong>{c.offers?.deliverables}</strong></div>
         <div className="tr"><span>Posted</span><strong>{onTime === null ? '—' : onTime ? 'On time' : 'Late'}</strong></div>
-        <div className="tr"><span>Fee if approved</span><strong>{money(c.fee_cents)}</strong></div>
-        {autoAt && <div className="tr"><span>Auto-approves</span><strong>in {timeLeft(autoAt)} ({fmtWhen(autoAt.toISOString())})</strong></div>}
+        {autoAt && <div className="tr"><span>Approved automatically</span><strong>in {timeLeft(autoAt)}</strong></div>}
       </div>
       {c.post_url?.startsWith('https://') && (
-        <a className="btn secondary" href={c.post_url} target="_blank" rel="noreferrer">Open post ↗</a>
+        <a className="btn secondary" href={c.post_url} target="_blank" rel="noreferrer">See the post ↗</a>
       )}
-      <fieldset className="biz-checklist">
-        <legend>Check the post</legend>
-        {CHECKS.map((label, i) => (
-          <label className="check" key={label}>
-            <input type="checkbox" checked={ticks[i]} onChange={() => setTicks((cur) => cur.map((v, j) => (j === i ? !v : v)))} />
-            <span>{i === 0 ? <strong>Required: </strong> : null}{label}{i === 0 ? ` (${tag})` : i === 1 ? ` (caption starts “${disclosureLine(business)}”)` : c.offers?.deliverables ? ` (${c.offers.deliverables})` : ''}</span>
-          </label>
-        ))}
-        <p className="small muted">Confirm the tag before you approve: tags show up in your Instagram notifications, or open the post. If it's missing, ask for a fix. Ask for a fix when something is missing, not for a nicer review.</p>
-      </fieldset>
-      {asking && (
-        <>
-          <div className="biz-chip-row" role="group" aria-label="Common reasons">
-            {reasons.map((r) => (
-              <button type="button" key={r.label} aria-pressed={note.includes(r.text)} className={'chip' + (note.includes(r.text) ? ' on' : '')} onClick={() => pick(r.text)}>{r.label}</button>
-            ))}
-          </div>
-          <label className="field"><span>What's missing?</span>
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder="Tap a reason above or write your own." />
-            <span className="biz-counter">{note.length}/500</span>
-          </label>
-        </>
+      <p className="small muted">Nothing for you to do. Comped checks every post, and it's approved automatically.</p>
+      {reported && <p className="note good">Thanks. Comped will look into it.</p>}
+      {reporting && (
+        <label className="field"><span>What's wrong with this post?</span>
+          <textarea value={report} onChange={(e) => setReport(e.target.value)} rows={3} maxLength={600} placeholder="For example: we weren't tagged." />
+        </label>
       )}
       <ErrorNote msg={error} />
-      {!canAskFix && <p className="small muted">You already asked for one fix on this post, so you can approve it now, or it auto-approves. If something is still wrong, report a problem from the visit page.</p>}
-      <div className="btn-row">
-        {canAskFix && <button className="btn secondary" disabled={busy} onClick={() => (asking ? review(false) : setAsking(true))}>{asking ? 'Send request' : 'Ask for one fix'}</button>}
-        <button className="btn brand-btn" disabled={busy || !ticks[0]} onClick={() => review(true)}>{ticks[0] ? 'Approve' : 'Confirm the tag to approve'}</button>
-      </div>
-      {asking && <button type="button" className="link-btn" onClick={() => { setAsking(false); setNote(''); setError(null); }}>Never mind, don't ask for a fix</button>}
+      {!reported && (reporting
+        ? <div className="btn-row"><button type="button" className="btn secondary" onClick={() => { setReporting(false); setReport(''); setError(null); }}>Cancel</button><button type="button" className="btn dark" disabled={busy} onClick={sendReport}>{busy ? 'Sending…' : 'Send to Comped'}</button></div>
+        : <button type="button" className="link-btn" onClick={() => setReporting(true)}>Something wrong? Tell Comped</button>)}
       {blocked ? <p className="small muted">This creator can't claim your offers anymore.</p> : <button className="link-btn" onClick={block}>Don't show my offers to this creator again</button>}
     </div>
   );

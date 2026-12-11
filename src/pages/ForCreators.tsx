@@ -8,7 +8,7 @@ const OWE = [
   ['The post', 'Publish the package you claimed, such as 3 Stories or 1 Reel, and tag the restaurant. Keep Reels and TikToks up for 30 days.'],
   ['The disclosure', 'Start the caption with “Free meal from @restaurant #ad”. Say or show it in a video and put it on screen in each Story.'],
   ['On time', 'Post within 48 hours of your visit and submit the link in Comped.'],
-  ['Your honest opinion', 'Nobody can ask you for a nicer review. A restaurant can ask for one fix if a requirement is missing.'],
+  ['Your honest opinion', 'Nobody can ask you for a nicer review. Comped can ask for one fix if a requirement is missing.'],
 ];
 
 const FAQ = [

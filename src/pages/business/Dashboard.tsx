@@ -105,7 +105,7 @@ export default function Dashboard() {
             <span className="small muted">{new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</span>
           </div>
           {todayVisits.length === 0 && toReview.length === 0 && (
-            <p className="small muted">No creator has said they’re coming today, and no posts are waiting for review. Creators with an active code can still walk in.</p>
+            <p className="small muted">No creator has said they’re coming today, and no new posts. Creators with an active code can still walk in.</p>
           )}
           {todayVisits.length > 0 && (
             <div className="biz-today-list">
@@ -123,16 +123,16 @@ export default function Dashboard() {
           )}
           {toReview.length > 0 && (
             <div className="biz-today-list">
-              <div className="biz-label">Posts to review</div>
+              <div className="biz-label">New posts</div>
               {toReview.map((c) => {
                 const at = autoApproveAt(c.submitted_at);
                 return (
                   <div className="biz-today-row" key={c.id}>
                     <Link to={'/visit/' + c.id} className="row-main">
                       <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                      <div className="row-meta">{at ? `Auto-approves in ${timeLeft(at)}` : 'Waiting for your review'}</div>
+                      <div className="row-meta">{at ? `Approved automatically in ${timeLeft(at)}` : 'Posted'}</div>
                     </Link>
-                    <Link to="/reviews" className="btn small secondary biz-tap" aria-label={`Review post from @${c.profiles?.handle ?? 'creator'}`}>Review</Link>
+                    <Link to="/reviews" className="btn small secondary biz-tap" aria-label={`See post from @${c.profiles?.handle ?? 'creator'}`}>See</Link>
                   </div>
                 );
               })}

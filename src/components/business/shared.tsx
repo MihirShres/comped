@@ -33,7 +33,7 @@ export function timeLeft(to: Date) {
   return Math.floor(h / 24) + 'd ' + (h % 24) + 'h';
 }
 
-// Restaurants review within 72 hours of the post being submitted; after that it auto-approves.
+// Posts auto-approve 72 hours after they are submitted; restaurants don't review them.
 export const autoApproveAt = (submittedAt: string | null) =>
   submittedAt ? new Date(new Date(submittedAt).getTime() + 72 * 3600_000) : null;
 

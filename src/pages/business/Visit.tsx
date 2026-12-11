@@ -44,7 +44,7 @@ function timeline(c: Claim, deadline: Date | null): Step[] {
     label: approved ? (c.auto_approved ? 'Approved automatically' : 'Approved') : 'Approved',
     at: approved ? c.approved_at : null,
     state: approved ? 'done' : c.status === 'submitted' ? 'next' : 'todo',
-    note: approved ? undefined : c.status === 'submitted' && auto ? 'Review it before ' + fmtDateTime(auto.toISOString()) + ', when it auto-approves.' : 'You review within 72 hours of the post.',
+    note: approved ? undefined : c.status === 'submitted' && auto ? 'Approved automatically ' + fmtDateTime(auto.toISOString()) + '. Nothing for you to do.' : 'Comped checks the post. Nothing for you to do.',
   });
   return steps;
 }
