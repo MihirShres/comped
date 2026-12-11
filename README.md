@@ -81,3 +81,12 @@ Free Supabase projects pause after about a week with no activity. If the app sto
 - Offer editing, setup checklist on the dashboard, new-offer and spot-reopened notifications.
 - Creator extras: caption opener to copy, add-to-calendar file, follower-code line to copy, "You're invited" on Discover.
 - Not built: password reset by email (needs the Supabase Site URL set), email/push notifications, billing, Instagram/TikTok connection.
+
+## v5 (Dec 2026)
+
+- Design pass on the shared stylesheet and components (type and spacing scale, 44px tap targets, skeleton loaders, toasts, tab bar, landing page).
+- Public pages: `/for-restaurants` (pitch, cost calculator, lead form), `/for-creators`, `/help` (34 questions), 404 page.
+- Creator side: next-visit card, neighborhood filter, share, post checklist, visit tabs, deadline countdown, monthly comps chart, milestones, tier progress, creator guide.
+- Restaurant side: Today section, weekly chart, faster Redeem screen, offer duplicate and preview, review checklist, CSV export, table card to print, staff guide.
+- Admin: overview with a needs-attention list, leads, announcements, search and filters, CSV exports.
+- Database: `leads` (anyone can submit, admins read), `admin_announce`, `admin_handle_lead`.

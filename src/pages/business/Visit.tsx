@@ -4,6 +4,50 @@ import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, t
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Rating, Spinner, StarInput, StatusPill } from '../../ui';
 import Thread from '../../components/Thread';
+import { autoApproveAt, fmtDateTime } from '../../components/business/shared';
+
+interface Step { label: string; at: string | null; state: 'done' | 'next' | 'todo' | 'bad'; note?: string }
+
+// The visit as a list of steps, with times where the database has them.
+function timeline(c: Claim, deadline: Date | null): Step[] {
+  const steps: Step[] = [{ label: 'Booked', at: c.created_at, state: 'done', note: 'Visit set for ' + fmtDateTime(c.visit_at) }];
+  if (c.status === 'cancelled') return [...steps, { label: 'Cancelled', at: null, state: 'bad', note: 'No comp was used.' }];
+  if (c.status === 'expired') return [...steps, { label: 'Expired', at: null, state: 'bad', note: c.redeemed_at ? undefined : 'The code was never redeemed.' }];
+  if (c.status === 'no_show') return [...steps, { label: 'No-show', at: null, state: 'bad', note: 'The creator got a strike. No comp was used.' }];
+
+  const redeemed = !!c.redeemed_at;
+  steps.push({ label: 'Redeemed at the table', at: c.redeemed_at, state: redeemed ? 'done' : 'next', note: redeemed ? undefined : 'Enter their code on the Redeem tab when they arrive.' });
+
+  if (c.status === 'no_post') {
+    steps.push({ label: 'No post', at: null, state: 'bad', note: 'The creator did not post in time and got a strike. No fee is tracked.' });
+    return steps;
+  }
+
+  const submitted = !!c.submitted_at;
+  steps.push({
+    label: 'Post submitted', at: c.submitted_at,
+    state: submitted ? 'done' : redeemed ? 'next' : 'todo',
+    note: submitted ? undefined : redeemed && deadline ? 'Due by ' + fmtDateTime(deadline.toISOString()) : 'Within 48 hours of the visit',
+  });
+
+  if (c.status === 'changes_requested' || (c.changes_count ?? 0) > 0) {
+    steps.push({
+      label: 'You asked for a fix', at: c.reviewed_at && c.status === 'changes_requested' ? c.reviewed_at : null,
+      state: c.status === 'changes_requested' ? 'next' : 'done',
+      note: c.status === 'changes_requested' ? 'Waiting for the creator to fix the post and resubmit.' : undefined,
+    });
+  }
+
+  const approved = c.status === 'approved';
+  const auto = autoApproveAt(c.submitted_at);
+  steps.push({
+    label: approved ? (c.auto_approved ? 'Approved automatically' : 'Approved') : 'Approved',
+    at: approved ? c.approved_at : null,
+    state: approved ? 'done' : c.status === 'submitted' ? 'next' : 'todo',
+    note: approved ? undefined : c.status === 'submitted' && auto ? 'Review it before ' + fmtDateTime(auto.toISOString()) + ', when it auto-approves.' : 'You review within 72 hours of the post.',
+  });
+  return steps;
+}
 
 // One visit, from the restaurant's side: who is coming, where it stands, messages, rating.
 export default function BusinessVisit() {
@@ -68,8 +112,27 @@ export default function BusinessVisit() {
         <div className="tr"><span>Comp</span><strong>up to {money(c.comp_cents)}</strong></div>
         {covered != null && <div className="tr"><span>Bill / comped</span><strong>{money2(c.bill_cents)} / {money2(covered)}</strong></div>}
         {deadline && ['redeemed', 'changes_requested'].includes(c.status) && <div className="tr"><span>Post due</span><strong>{fmtWhen(deadline.toISOString())}</strong></div>}
-        <div className="tr"><span>Fee if approved</span><strong>{money(c.fee_cents)}</strong></div>
+        <div className="tr"><span>Fee if approved (tracked, not charged in the pilot)</span><strong>{money(c.fee_cents)}</strong></div>
       </div>
+
+      <section className="card pad" aria-labelledby="tl-title">
+        <h2 id="tl-title" className="biz-card-title">Timeline</h2>
+        <ol className="biz-timeline">
+          {timeline(c, deadline).map((s) => (
+            <li key={s.label} className={'biz-tl-' + s.state}>
+              <span className="biz-tl-dot" aria-hidden="true">{s.state === 'done' ? '✓' : s.state === 'bad' ? '×' : ''}</span>
+              <div>
+                <div className="biz-tl-label">
+                  {s.label}
+                  <span className="sr-only">{s.state === 'done' ? ' (done)' : s.state === 'next' ? ' (next)' : s.state === 'todo' ? ' (not yet)' : ''}</span>
+                </div>
+                {s.at && <time className="row-meta" dateTime={s.at}>{fmtDateTime(s.at)}</time>}
+                {s.note && <div className="row-meta wrap">{s.note}</div>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {c.status === 'booked' && !late && <Link to="/redeem" className="btn dark">Enter their code when they arrive</Link>}
       {late && <button className="btn secondary" onClick={() => call('mark_no_show', { p_claim_id: c.id })}>They never came: mark no-show</button>}

@@ -31,6 +31,7 @@ export interface Profile {
   posts_on_time: number;
   customers_sent: number;
   verified: boolean;
+  created_at: string;
 }
 
 export interface Business {

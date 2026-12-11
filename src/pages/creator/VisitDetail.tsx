@@ -1,9 +1,26 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useParams } from 'react-router-dom';
-import { supabase, money2, fmtWhen, errMsg, postDeadline, hoursLeft, mapsUrl, icsHref, disclosureLine, type Claim } from '../../lib';
+import { Link, useParams } from 'react-router-dom';
+import { supabase, money2, fmtWhen, errMsg, postDeadline, mapsUrl, icsHref, disclosureLine, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { CopyButton, ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
 import Thread from '../../components/Thread';
+import { fmtLeft, useNow } from '../../components/creator/shared';
+
+// Warns, without blocking, when the link doesn't look like a post the restaurant can open.
+function linkWarning(raw: string) {
+  const v = raw.trim();
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    const host = u.hostname.toLowerCase();
+    const known = ['instagram.com', 'tiktok.com'].some((d) => host === d || host.endsWith('.' + d));
+    if (u.protocol === 'https:' && known) return null;
+  } catch { /* not a full link yet */ }
+  return 'This doesn’t look like an Instagram or TikTok link starting with https://. You can still submit it, but check the restaurant will be able to open it.';
+}
+
+const stamp = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
 
 export default function VisitDetail() {
   const { id } = useParams();
@@ -18,6 +35,8 @@ export default function VisitDetail() {
   const [reporting, setReporting] = useState(false);
   const [report, setReport] = useState('');
   const [reported, setReported] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const now = useNow(30000);
 
   const load = useCallback(() => {
     if (!id) return;
@@ -52,6 +71,7 @@ export default function VisitDetail() {
     if (!c) return;
     setError(null);
     const { error } = await supabase.rpc('cancel_claim', { p_claim_id: c.id });
+    setConfirming(false);
     if (error) return setError(errMsg(error));
     load();
   }
@@ -80,12 +100,18 @@ export default function VisitDetail() {
   const covered = c.bill_cents != null ? Math.min(c.bill_cents, c.comp_cents) : null;
   const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
   const visited = !['booked', 'cancelled', 'expired', 'no_show'].includes(c.status);
+  const live = ['booked', 'redeemed', 'submitted', 'changes_requested'].includes(c.status);
   const steps = [
-    { label: 'Offer claimed', done: true },
-    { label: 'Show your code at the restaurant', done: visited },
-    { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status) },
-    { label: 'Approved by the restaurant', done: c.status === 'approved' },
+    { label: 'Offer claimed', done: true, at: stamp(c.created_at), hint: '' },
+    { label: 'Show your code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: `Booked for ${fmtWhen(c.visit_at)}` },
+    { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status), at: stamp(c.submitted_at), hint: c.status === 'changes_requested' ? 'Make the one fix and resubmit' : `Within ${o.post_window_hours} hours of the visit` },
+    { label: c.status === 'approved' && c.auto_approved ? 'Approved automatically' : 'Approved by the restaurant', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'They have 72 hours to review' },
   ];
+  const nextIdx = live ? steps.findIndex((s) => !s.done) : -1;
+  const msLeft = deadline ? deadline.getTime() - now : null;
+  const timeLeft = msLeft != null ? fmtLeft(msLeft) : null;
+  const urlWarn = linkWarning(url);
+  const tooLate = new Date(c.visit_at).getTime() - now < 4 * 3600_000;
 
   return (
     <div className="page">
@@ -115,14 +141,21 @@ export default function VisitDetail() {
         </div>
       )}
 
-      <div className="card steps">
+      <ol className="card cr-steps" aria-label="Progress">
         {steps.map((s, i) => (
-          <div key={i} className={'step' + (s.done ? ' done' : '')}>
-            <span className="dot" aria-hidden="true">{s.done ? '✓' : ''}</span>
-            <span>{s.label}</span>
-          </div>
+          <li key={i} className={'cr-step' + (s.done ? ' done' : '') + (i === nextIdx ? ' next' : '')} aria-current={i === nextIdx ? 'step' : undefined}>
+            <span className="cr-step-dot" aria-hidden="true">
+              {s.done ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg> : i + 1}
+            </span>
+            <span className="cr-step-main">
+              <span className="cr-step-label">{s.label}</span>
+              <span className="cr-step-meta">
+                {s.done ? (s.at ? `Done ${s.at}` : 'Done') : i === nextIdx ? `Next${s.hint ? ' · ' + s.hint : ''}` : live ? s.hint : 'Not reached'}
+              </span>
+            </span>
+          </li>
         ))}
-      </div>
+      </ol>
 
       {covered != null && (
         <div className="card table">
@@ -142,7 +175,11 @@ export default function VisitDetail() {
         <form className="form card pad" onSubmit={submit}>
           <h2 className="section-title tight">Submit your post</h2>
           {deadline && (
-            <p className="small muted">{hoursLeft(deadline) > 0 ? `Due in ${hoursLeft(deadline)} hrs` : 'Due now'} · Keep it up for 30 days</p>
+            <div className={'cr-countdown' + (timeLeft ? '' : ' late')}>
+              <span className="cr-countdown-label">{timeLeft ? 'Time left to submit' : 'The deadline has passed'}</span>
+              <span className="cr-countdown-time" aria-live="off">{timeLeft ?? 'Submit now'}</span>
+              <span className="small">Due {stamp(deadline.toISOString())}. Keep the post up for 30 days.</span>
+            </div>
           )}
           <div className="caption-box">
             <div className="small muted">Start your caption with</div>
@@ -151,8 +188,11 @@ export default function VisitDetail() {
           </div>
           <label className="field">
             <span>Link to your post</span>
-            <input type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/…" required />
+            <input type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/…" required aria-describedby="post-url-help" />
           </label>
+          <div id="post-url-help" role="status">
+            {urlWarn && <p className="note warn">{urlWarn}</p>}
+          </div>
           <div className="field">
             <span>Disclosure checks</span>
             <label className="check"><input type="checkbox" checked={d1} onChange={(e) => setD1(e.target.checked)} /><span>My caption starts with "Free meal from {tag} #ad"</span></label>
@@ -161,13 +201,14 @@ export default function VisitDetail() {
           </div>
           <ErrorNote msg={error} />
           <button className="btn dark" disabled={busy}>{busy ? 'Submitting…' : 'Submit for review'}</button>
+          <p className="small muted">Not sure it will pass? <Link className="inline-link" to="/guide">Check the creator guide</Link></p>
         </form>
       )}
 
       {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. The restaurant has 72 hours to review; after that it approves automatically.</p>}
       {c.status === 'approved' && (
         <div className="note good">
-          Approved{c.auto_approved ? ' automatically' : ''} — nice work.
+          Approved{c.auto_approved ? ' automatically' : ''}.
           {profile?.promo_code && <> Tell your followers to show code <strong>{profile.promo_code}</strong> at {b.name}{b.follower_perk ? ` for: ${b.follower_perk}` : ''}.</>}
         </div>
       )}
@@ -194,12 +235,26 @@ export default function VisitDetail() {
       {c.status === 'booked' && (
         <>
           <ErrorNote msg={error} />
-          <button className="link-btn danger" onClick={() => { cancel(); refresh(); }}>Cancel visit (up to 4 hours before)</button>
+          {confirming ? (
+            <div className="card pad cr-confirm" role="group" aria-label="Confirm cancelling">
+              <strong>Cancel this visit?</strong>
+              <p className="small muted">Your spot at {b.name} on {fmtWhen(c.visit_at)} opens up for another creator. Visits can be cancelled up to 4 hours before the booked time.</p>
+              {tooLate && <p className="note warn">Your visit is less than 4 hours away, so cancelling may not go through. Message the restaurant above instead.</p>}
+              <div className="btn-row cr-btn-row">
+                <button type="button" className="btn secondary" onClick={() => setConfirming(false)}>Keep visit</button>
+                <button type="button" className="btn danger-btn" onClick={() => { cancel(); refresh(); }}>Yes, cancel</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="link-btn danger" onClick={() => setConfirming(true)}>Cancel visit (up to 4 hours before)</button>
+          )}
         </>
       )}
 
+      <Link className="link-btn" to="/guide">Creator guide: posts that get approved first time</Link>
+
       {reported ? (
-        <p className="note">Thanks — Comped will look into it.</p>
+        <p className="note">Thanks. Comped will look into it.</p>
       ) : reporting ? (
         <form className="form" onSubmit={sendReport}>
           <label className="field"><span>What went wrong?</span><textarea rows={3} maxLength={600} value={report} onChange={(e) => setReport(e.target.value)} required /></label>

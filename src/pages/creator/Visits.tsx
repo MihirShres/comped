@@ -1,15 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, fmtWhen, type Claim } from '../../lib';
+import { supabase, money, fmtWhen, postDeadline, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Spinner, StatusPill, Thumb } from '../../ui';
+import { nextAction, useNow } from '../../components/creator/shared';
 
-const ACTIVE = ['booked', 'redeemed', 'submitted', 'changes_requested'];
+type TabKey = 'upcoming' | 'post' | 'review' | 'past';
+
+const TABS: { key: TabKey; label: string; empty: string }[] = [
+  { key: 'upcoming', label: 'Upcoming', empty: 'No visits booked. Claim an offer on Discover to book one.' },
+  { key: 'post', label: 'To post', empty: 'Nothing to post. After a visit, your post shows here with its deadline.' },
+  { key: 'review', label: 'In review', empty: 'No posts waiting on a restaurant.' },
+  { key: 'past', label: 'Past', empty: 'Finished and cancelled visits show here.' },
+];
+
+const tabOf = (c: Claim): TabKey =>
+  c.status === 'booked' ? 'upcoming' : c.status === 'redeemed' || c.status === 'changes_requested' ? 'post' : c.status === 'submitted' ? 'review' : 'past';
+
+const time = (iso: string) => new Date(iso).getTime();
 
 export default function Visits() {
   const { profile } = useAuth();
   const [claims, setClaims] = useState<Claim[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<TabKey | null>(null);
+  const now = useNow();
 
   useEffect(() => {
     if (!profile) return;
@@ -24,8 +39,16 @@ export default function Visits() {
       });
   }, [profile]);
 
-  const active = (claims ?? []).filter((c) => ACTIVE.includes(c.status));
-  const past = (claims ?? []).filter((c) => !ACTIVE.includes(c.status));
+  const groups: Record<TabKey, Claim[]> = { upcoming: [], post: [], review: [], past: [] };
+  (claims ?? []).forEach((c) => groups[tabOf(c)].push(c));
+  // Soonest first where something is coming up; most recent first for the rest.
+  groups.upcoming.sort((a, b) => time(a.visit_at) - time(b.visit_at));
+  groups.post.sort((a, b) => (postDeadline(a)?.getTime() ?? Infinity) - (postDeadline(b)?.getTime() ?? Infinity));
+
+  // Open on the tab that needs attention first, until the creator picks one.
+  const tab: TabKey = picked ?? (groups.post.length ? 'post' : groups.upcoming.length ? 'upcoming' : groups.review.length ? 'review' : 'past');
+  const list = groups[tab];
+  const current = TABS.find((t) => t.key === tab)!;
 
   return (
     <div className="page">
@@ -37,23 +60,35 @@ export default function Visits() {
         <Empty title="No visits yet" body="Claim an offer on Discover and it'll show up here." action={<Link className="btn secondary inline" to="/">Browse offers</Link>} />
       ) : (
         <>
-          {active.length > 0 && <h2 className="section-title">In progress</h2>}
-          <div className="list">{active.map((c) => <VisitRow key={c.id} c={c} />)}</div>
-          {past.length > 0 && <h2 className="section-title">Past</h2>}
-          <div className="list">{past.map((c) => <VisitRow key={c.id} c={c} />)}</div>
+          <div className="tabs-line cr-tabs" role="tablist" aria-label="Visits by stage">
+            {TABS.map((t) => (
+              <button key={t.key} type="button" role="tab" id={'visits-tab-' + t.key} aria-selected={tab === t.key} aria-controls="visits-panel" className={tab === t.key ? 'on' : ''} onClick={() => setPicked(t.key)}>
+                {t.label} <span className="cr-count" aria-label={`${groups[t.key].length} visits`}>{groups[t.key].length}</span>
+              </button>
+            ))}
+          </div>
+          <div id="visits-panel" role="tabpanel" aria-labelledby={'visits-tab-' + tab}>
+            {list.length === 0 ? (
+              <p className="muted cr-tab-empty">{current.empty}</p>
+            ) : (
+              <div className="list">{list.map((c) => <VisitRow key={c.id} c={c} now={now} />)}</div>
+            )}
+          </div>
         </>
       )}
     </div>
   );
 }
 
-function VisitRow({ c }: { c: Claim }) {
+function VisitRow({ c, now }: { c: Claim; now: number }) {
+  const urgent = c.status === 'redeemed' || c.status === 'changes_requested';
   return (
     <Link to={`/visits/${c.id}`} className="row">
       {c.businesses && <Thumb business={c.businesses} size={52} />}
       <div className="row-main">
         <div className="row-title">{c.businesses?.name}</div>
         <div className="row-meta">{fmtWhen(c.visit_at)} · {money(c.comp_cents)}</div>
+        <div className={'cr-action' + (urgent ? ' urgent' : '')}>{nextAction(c, now)}</div>
       </div>
       <StatusPill status={c.status} />
     </Link>

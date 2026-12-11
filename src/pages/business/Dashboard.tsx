@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase, money, fmtWhen, errMsg, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Bell, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, StatusPill, Verified } from '../../ui';
+import { Avatar, WeeklyBars, autoApproveAt, countByWeek, fmtTime, isToday, lastWeeks, timeLeft } from '../../components/business/shared';
 
 interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } }
 
@@ -52,6 +53,14 @@ export default function Dashboard() {
   const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0;
   const upcoming = all.filter((c) => c.status === 'booked');
   const toReview = all.filter((c) => c.status === 'submitted');
+  // Booked visits haven't used any credit yet, but each one can use up to its comp amount.
+  const committed = upcoming.reduce((s, c) => s + c.comp_cents, 0);
+  const committedPct = budget > 0 ? Math.max(0, Math.min(100 - pct, Math.round((committed / budget) * 100))) : 0;
+  const over = used + committed - budget;
+  const todayVisits = upcoming.filter((c) => isToday(c.visit_at));
+  const weeks = lastWeeks(8);
+  const visitsByWeek = countByWeek(all.map((c) => c.redeemed_at), weeks);
+  const codesByWeek = countByWeek(codes.map((r) => r.created_at), weeks);
   const live = all.filter((c) => c.status === 'approved').length;
   const toRate = all.filter((c) => c.status === 'approved' && !c.creator_rating).slice(0, 5);
   const recent = all.filter((c) => c.status !== 'booked').sort((a, b) => +new Date(b.visit_at) - +new Date(a.visit_at)).slice(0, 6);
@@ -95,28 +104,90 @@ export default function Dashboard() {
         </div>
       )}
 
+      {claims !== null && (
+        <section className="card pad" aria-labelledby="today-title">
+          <div className="row-between">
+            <h2 id="today-title" className="biz-card-title">Today</h2>
+            <span className="small muted">{new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</span>
+          </div>
+          {todayVisits.length === 0 && toReview.length === 0 && (
+            <p className="small muted">No visits booked for today and no posts waiting for review.</p>
+          )}
+          {todayVisits.length > 0 && (
+            <div className="biz-today-list">
+              <div className="biz-label">Visits booked today</div>
+              {todayVisits.map((c) => (
+                <div className="biz-today-row" key={c.id}>
+                  <Link to={'/visit/' + c.id} className="row-main">
+                    <div className="row-title">{fmtTime(c.visit_at)} · @{c.profiles?.handle ?? 'creator'}</div>
+                    <div className="row-meta">Comp up to {money(c.comp_cents)}</div>
+                  </Link>
+                  <Link to="/redeem" className="btn small dark biz-tap" aria-label={`Redeem visit for @${c.profiles?.handle ?? 'creator'}`}>Redeem</Link>
+                </div>
+              ))}
+            </div>
+          )}
+          {toReview.length > 0 && (
+            <div className="biz-today-list">
+              <div className="biz-label">Posts to review</div>
+              {toReview.map((c) => {
+                const at = autoApproveAt(c.submitted_at);
+                return (
+                  <div className="biz-today-row" key={c.id}>
+                    <Link to={'/visit/' + c.id} className="row-main">
+                      <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
+                      <div className="row-meta">{at ? `Auto-approves in ${timeLeft(at)}` : 'Waiting for your review'}</div>
+                    </Link>
+                    <Link to="/reviews" className="btn small secondary biz-tap" aria-label={`Review post from @${c.profiles?.handle ?? 'creator'}`}>Review</Link>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
       <div className="card pad">
-        <div className="row-between"><span className="muted small">Food credit remaining</span></div>
+        <div className="row-between"><span className="muted small">Food credit remaining this month</span></div>
         <div className="big-number dark">{money(Math.max(0, budget - used))} <span className="muted unit">of {money(budget)}</span></div>
-        <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Budget used"><div style={{ width: pct + '%' }} /></div>
+        <div className="biz-budget-bar" role="img" aria-label={`${money(used)} used and ${money(committed)} booked, out of a ${money(budget)} monthly budget`}>
+          <div className="biz-used" style={{ width: pct + '%' }} />
+          <div className="biz-committed" style={{ width: committedPct + '%' }} />
+        </div>
+        <div className="biz-budget-key">
+          <span><i className="biz-key-used" aria-hidden="true" />Used <strong>{money(used)}</strong></span>
+          <span><i className="biz-key-committed" aria-hidden="true" />Booked, not yet redeemed <strong>{money(committed)}</strong></span>
+        </div>
+        {committed > 0 && <p className="small muted">Booked is the most {upcoming.length === 1 ? 'the 1 booked visit' : `the ${upcoming.length} booked visits`} could use. A visit only uses credit when you redeem it.</p>}
+        {over > 0 && (
+          <p className="note warn" role="status">
+            Used plus booked is {money(over)} over your {money(budget)} monthly budget. Pause an offer or raise the budget in <Link className="inline-link" to="/settings">Settings</Link>.
+          </p>
+        )}
       </div>
 
       <div className="stat-grid two">
         <div className="stat white"><strong>{thisMonth.length}</strong><span>Visits this month</span></div>
         <div className="stat white"><strong>{live}</strong><span>Posts approved</span></div>
         <div className="stat white"><strong>{codes.length}</strong><span>Customers from codes</span></div>
-        <div className="stat white"><strong>{money(fees)}</strong><span>Comped fees this month (not charged in pilot)</span></div>
+        <div className="stat white"><strong>{money(fees)}</strong><span>Comped fees this month (tracked, not charged in the pilot)</span></div>
       </div>
+
+      {claims !== null && (
+        <section className="card pad" aria-labelledby="weeks-title">
+          <h2 id="weeks-title" className="biz-card-title">Last 8 weeks</h2>
+          <WeeklyBars weeks={weeks} a={visitsByWeek} b={codesByWeek} aLabel="Visits" bLabel="Customers from codes" caption="Visits redeemed and customers from codes, per week, for the last 8 weeks" />
+          <p className="small muted">Visits are counted when redeemed. Customers are counted each time you log a follower code.</p>
+        </section>
+      )}
 
       <div className="shortcut-grid">
         <Link to="/results" className="card pad shortcut"><strong>Results</strong><span className="small muted">Posts and customers per creator</span></Link>
         <Link to="/creators" className="card pad shortcut"><strong>Find creators</strong><span className="small muted">Browse track records and invite</span></Link>
+        <Link to="/table-card" className="card pad shortcut"><strong>Table card</strong><span className="small muted">Print a sign that asks for codes</span></Link>
+        <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
       </div>
       <InstallHint />
-
-      {toReview.length > 0 && (
-        <Link to="/reviews" className="banner">{toReview.length} post{toReview.length > 1 ? 's' : ''} waiting for your review →</Link>
-      )}
 
       <h2 className="section-title">Upcoming visits</h2>
       <ErrorNote msg={error} />
@@ -134,7 +205,7 @@ export default function Dashboard() {
             const late = new Date(c.visit_at).getTime() < Date.now() - 3600_000;
             return (
               <div className="row" key={c.id}>
-                <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
+                <Avatar handle={c.profiles?.handle} />
                 <Link to={'/visit/' + c.id} className="row-main">
                   <div className="row-title">@{c.profiles?.handle} <Rating avg={c.profiles?.rating_avg ?? null} count={c.profiles?.rating_count ?? 0} /></div>
                   <div className="row-meta">{fmtWhen(c.visit_at)} · {c.offers?.deliverables} · up to {money(c.comp_cents)}</div>
@@ -153,7 +224,7 @@ export default function Dashboard() {
           <div className="card list-card">
             {toRate.map((c) => (
               <Link className="row" key={c.id} to={'/visit/' + c.id}>
-                <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
+                <Avatar handle={c.profiles?.handle} />
                 <div className="row-main"><div className="row-title">@{c.profiles?.handle}</div><div className="row-meta">Post approved · tap to rate</div></div>
                 <div className="row-meta">→</div>
               </Link>
@@ -168,7 +239,7 @@ export default function Dashboard() {
           <div className="card list-card">
             {recent.map((c) => (
               <Link className="row" key={c.id} to={'/visit/' + c.id}>
-                <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
+                <Avatar handle={c.profiles?.handle} />
                 <div className="row-main"><div className="row-title">@{c.profiles?.handle}</div><div className="row-meta">{fmtWhen(c.visit_at)}</div></div>
                 <StatusPill status={c.status} />
               </Link>

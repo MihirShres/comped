@@ -20,6 +20,13 @@ import Reviews from './pages/business/Reviews';
 import BusinessVisit from './pages/business/Visit';
 import Landing from './pages/Landing';
 import Legal from './pages/Legal';
+import Help from './pages/Help';
+import ForRestaurants from './pages/ForRestaurants';
+import ForCreators from './pages/ForCreators';
+import NotFound from './pages/NotFound';
+import Guide from './pages/creator/Guide';
+import TableCard from './pages/business/TableCard';
+import StaffGuide from './pages/business/StaffGuide';
 import Account from './pages/Account';
 import Results from './pages/business/Results';
 import Creators from './pages/business/Creators';
@@ -47,6 +54,9 @@ export default function App() {
           <Route path="/rules" element={<Rules />} />
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/for-restaurants" element={<ForRestaurants />} />
+          <Route path="/for-creators" element={<ForCreators />} />
           <Route path="/join" element={<AuthPage />} />
           <Route path="*" element={<Landing />} />
         </Routes>
@@ -64,6 +74,9 @@ export default function App() {
             <Route path="/rules" element={<Rules />} />
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/for-restaurants" element={<ForRestaurants />} />
+          <Route path="/for-creators" element={<ForCreators />} />
             <Route path="*" element={<BusinessSetup />} />
           </Routes>
         </div>
@@ -81,6 +94,8 @@ export default function App() {
           <Route path="/visit/:id" element={<BusinessVisit />} />
           <Route path="/offers/:id/edit" element={<NewOffer />} />
           <Route path="/results" element={<Results />} />
+          <Route path="/table-card" element={<TableCard />} />
+          <Route path="/staff-guide" element={<StaffGuide />} />
           <Route path="/creators" element={<Creators />} />
           <Route path="/account" element={<Account />} />
           <Route path="/creator/:id" element={<CreatorPublic />} />
@@ -88,8 +103,12 @@ export default function App() {
           <Route path="/rules" element={<Rules />} />
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/for-restaurants" element={<ForRestaurants />} />
+          <Route path="/for-creators" element={<ForCreators />} />
           {admin && <Route path="/admin" element={<Admin />} />}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/join" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <TabBar role="business" admin={admin} />
       </div>
@@ -103,6 +122,9 @@ export default function App() {
           <Route path="/rules" element={<Rules />} />
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/for-restaurants" element={<ForRestaurants />} />
+          <Route path="/for-creators" element={<ForCreators />} />
           <Route path="*" element={<Onboarding onSkip={() => setSkipped(true)} />} />
         </Routes>
       </div>
@@ -120,13 +142,18 @@ export default function App() {
         <Route path="/profile" element={<CreatorProfile />} />
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/request" element={<RequestRestaurant />} />
+        <Route path="/guide" element={<Guide />} />
         <Route path="/account" element={<Account />} />
         <Route path="/creator/:id" element={<CreatorPublic />} />
         <Route path="/rules" element={<Rules />} />
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/for-restaurants" element={<ForRestaurants />} />
+          <Route path="/for-creators" element={<ForCreators />} />
         {admin && <Route path="/admin" element={<Admin />} />}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/join" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
       </Routes>
       <TabBar role="creator" admin={admin} />
     </div>

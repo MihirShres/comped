@@ -1,11 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase, errMsg, safePhoto } from '../../lib';
+import { supabase, errMsg, money, safePhoto } from '../../lib';
 import { useAuth } from '../../auth';
-import { ErrorNote, Header, Logo } from '../../ui';
+import { ErrorNote, Header } from '../../ui';
+import { CreatorsEyeCard } from '../../components/business/shared';
 
 const COLORS = ['#B4532A', '#1E4D3B', '#3F4A32', '#1C1A17', '#1F3A5F', '#8A2846', '#5B3A21', '#C2410C'];
 const CATEGORIES = ['Restaurant', 'Café', 'Bar', 'Bakery', 'Dessert', 'Food truck', 'Salon', 'Gym', 'Boutique', 'Other'];
+
+const Count = ({ n, max }: { n: number; max: number }) => <span className="biz-counter">{n}/{max}</span>;
 
 export default function BusinessSetup({ editing = false }: { editing?: boolean }) {
   const { profile, business, refresh } = useAuth();
@@ -94,70 +97,121 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     else setPhoto(publicUrl);
   }
 
+  const budgetCents = Math.max(0, Math.round(parseFloat(budget || '0') * 100)) || 0;
+  const dishes = menu.split('\n').map((d) => d.trim()).filter(Boolean);
+
   return (
     <div className="page">
       <Header title={editing ? 'Business settings' : 'Set up your business'} back={editing ? '/' : undefined} kicker={editing ? undefined : 'Comped for Business'} />
-      {!editing && <p className="muted">This is what creators see when they browse your offers.</p>}
+      {!editing && <p className="muted">This is what creators see when they browse your offers. You can change any of it later.</p>}
       <form className="form" onSubmit={save}>
-        <div className="preview-row">
-          <Logo business={{ name: name || 'Your business', brand_color: color }} size={56} />
-          <div>
-            <div className="row-title">{name || 'Your business'}</div>
-            <div className="row-meta">{[category, neighborhood].filter(Boolean).join(' · ')}</div>
+        <section className="biz-section" aria-labelledby="set-preview">
+          <h2 id="set-preview" className="biz-section-title">How creators see you</h2>
+          <div className="card pad biz-preview-card">
+            <CreatorsEyeCard business={{ name, brand_color: color, photo_url: photo, category, neighborhood, verified: business?.verified, rating_avg: business?.rating_avg ?? null, rating_count: business?.rating_count ?? 0 }}>
+              {description.trim() && <div className="small biz-quote">{description.trim()}</div>}
+              {hours.trim() && <div className="card-meta">{hours.trim()}</div>}
+              {dishes.length > 0 && <div className="tags biz-tags">{dishes.slice(0, 4).map((d) => <span key={d}>{d}</span>)}</div>}
+              {perk.trim() && <div className="small"><strong>Follower perk:</strong> {perk.trim()}</div>}
+            </CreatorsEyeCard>
+            <p className="small muted">Live preview. It updates as you type and nothing is saved until you tap {editing ? 'Save changes' : 'Create business'}.{!safePhoto(photo) && ' Without your own cover photo, creators see a stock photo for your category, if there is one.'}</p>
           </div>
-        </div>
-        <div className="field">
-          <span>Cover photo</span>
-          <label className="photo-picker" style={safePhoto(photo) ? { backgroundImage: `url("${safePhoto(photo)}")` } : undefined}>
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
-            <span>{uploading ? 'Uploading…' : photo ? 'Change photo' : 'Add a photo of your food or space'}</span>
+        </section>
+
+        <section className="biz-section" aria-labelledby="set-basics">
+          <h2 id="set-basics" className="biz-section-title">Basics</h2>
+          <label className="field"><span>Business name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
+          <label className="field"><span>Category</span>
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
           </label>
-        </div>
-        <div className="field">
-          <span>More photos (up to 6)</span>
-          <div className="gallery-edit">
-            {gallery.map((src) => (
-              <div key={src} className="gallery-item" style={{ backgroundImage: `url("${src}")` }}>
-                <button type="button" aria-label="Remove photo" onClick={() => setGallery((g) => g.filter((u) => u !== src))}>×</button>
-              </div>
-            ))}
-            {gallery.length < 6 && (
-              <label className="gallery-add">
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { upload(e.target.files?.[0], 'gallery'); e.target.value = ''; }} />
-                <span aria-hidden="true">+</span><span className="sr-only">Add a gallery photo</span>
-              </label>
-            )}
+          <label className="field"><span>Neighborhood</span><input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Mill Ave, Tempe" maxLength={60} /></label>
+          <label className="field"><span>Address</span><input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} autoComplete="street-address" /></label>
+          <label className="field"><span>Instagram handle creators should tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
+          <p className="small muted biz-help">Every post has to start with “Free meal from {ig.trim() ? '@' + ig.trim().replace(/^@/, '') : name.trim() || 'your business'} #ad”, so check the handle is exact.</p>
+          <div className="field">
+            <span>Logo color</span>
+            <div className="swatches">
+              {COLORS.map((c) => (
+                <button type="button" key={c} aria-label={'Color ' + c} aria-pressed={color === c} className={'swatch' + (color === c ? ' on' : '')} style={{ background: c }} onClick={() => setColor(c)} />
+              ))}
+            </div>
           </div>
-        </div>
-        <label className="field"><span>Business name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
-        <label className="field"><span>Short description</span>
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={2} placeholder="What you're known for, in a sentence." />
-        </label>
-        <label className="field"><span>Category</span>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-        </label>
-        <label className="field"><span>Neighborhood</span><input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Mill Ave, Tempe" maxLength={60} /></label>
-        <label className="field"><span>Address</span><input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} autoComplete="street-address" /></label>
-        <label className="field"><span>Hours</span><input value={hours} onChange={(e) => setHours(e.target.value)} maxLength={200} placeholder="e.g. Tue–Sun 11am–10pm" /></label>
-        <label className="field"><span>Website</span><input inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={200} placeholder="yourspot.com" autoCapitalize="none" /></label>
-        <label className="field"><span>Dishes worth ordering (one per line)</span>
-          <textarea value={menu} onChange={(e) => setMenu(e.target.value)} maxLength={400} rows={3} placeholder={'Quesabirria plate\nHorchata'} />
-        </label>
-        <label className="field"><span>Instagram handle creators should tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} /></label>
-        <div className="field">
-          <span>Logo color</span>
-          <div className="swatches">
-            {COLORS.map((c) => (
-              <button type="button" key={c} aria-label={'Color ' + c} aria-pressed={color === c} className={'swatch' + (color === c ? ' on' : '')} style={{ background: c }} onClick={() => setColor(c)} />
-            ))}
+        </section>
+
+        <section className="biz-section" aria-labelledby="set-photos">
+          <h2 id="set-photos" className="biz-section-title">Photos</h2>
+          <div className="field">
+            <span>Cover photo</span>
+            <label className="photo-picker" style={safePhoto(photo) ? { backgroundImage: `url("${safePhoto(photo)}")` } : undefined}>
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
+              <span>{uploading ? 'Uploading…' : photo ? 'Change photo' : 'Add a photo of your food or space'}</span>
+            </label>
           </div>
-        </div>
-        <label className="field"><span>Perk for followers who show a creator's code</span><input value={perk} onChange={(e) => setPerk(e.target.value)} maxLength={80} placeholder="e.g. Free chips and salsa" /></label>
-        <label className="field"><span>Monthly food-credit budget ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
+          <div className="field">
+            <span>More photos ({gallery.length} of 6)</span>
+            <div className="gallery-edit">
+              {gallery.map((src) => (
+                <div key={src} className="gallery-item" style={{ backgroundImage: `url("${src}")` }}>
+                  <button type="button" aria-label="Remove photo" onClick={() => setGallery((g) => g.filter((u) => u !== src))}>×</button>
+                </div>
+              ))}
+              {gallery.length < 6 && (
+                <label className="gallery-add">
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { upload(e.target.files?.[0], 'gallery'); e.target.value = ''; }} />
+                  <span aria-hidden="true">+</span><span className="sr-only">Add a gallery photo</span>
+                </label>
+              )}
+            </div>
+          </div>
+          <p className="small muted biz-help">JPG, PNG or WebP, under 5 MB each. Photos of the food creators will order work best.</p>
+        </section>
+
+        <section className="biz-section" aria-labelledby="set-details">
+          <h2 id="set-details" className="biz-section-title">Details creators see</h2>
+          <label className="field"><span>Short description</span>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={2} placeholder="What you're known for, in a sentence." />
+            <Count n={description.length} max={300} />
+          </label>
+          <label className="field"><span>Hours</span><input value={hours} onChange={(e) => setHours(e.target.value)} maxLength={200} placeholder="e.g. Tue–Sun 11am–10pm" /></label>
+          <label className="field"><span>Website</span><input inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={200} placeholder="yourspot.com" autoCapitalize="none" /></label>
+          <label className="field"><span>Dishes worth ordering (one per line)</span>
+            <textarea value={menu} onChange={(e) => setMenu(e.target.value)} maxLength={400} rows={3} placeholder={'Quesabirria plate\nHorchata'} />
+            <Count n={menu.length} max={400} />
+          </label>
+        </section>
+
+        <section className="biz-section" aria-labelledby="set-perk">
+          <h2 id="set-perk" className="biz-section-title">Follower perk</h2>
+          <label className="field"><span>Perk for followers who show a creator's code</span>
+            <input value={perk} onChange={(e) => setPerk(e.target.value)} maxLength={80} placeholder="e.g. Free chips and salsa" aria-describedby="perk-help" />
+            <Count n={perk.length} max={80} />
+          </label>
+          <p id="perk-help" className="note">
+            This is what makes customers show the code. Without a perk, a follower has no reason to mention who sent them, and you can't count them. Keep it small and easy for staff to give, like a free side or drink. Creators see it on your offer next to their code, and it prints on your table card.
+          </p>
+        </section>
+
+        <section className="biz-section" aria-labelledby="set-budget">
+          <h2 id="set-budget" className="biz-section-title">Budget</h2>
+          <label className="field"><span>Monthly food-credit budget ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} aria-describedby="budget-help" /></label>
+          <p id="budget-help" className="small muted biz-help">
+            The most food you plan to comp in a month{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. It is a guide for your dashboard, which warns you when used plus booked visits go over it. It is food at your menu prices, not a payment to Comped. Comped fees are tracked, not charged, during the pilot.
+          </p>
+        </section>
+
         <ErrorNote msg={error} />
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Create business'}</button>
       </form>
-      {editing && <Link className="link-btn" to="/account">Account, password and support</Link>}
+      {editing && (
+        <>
+          <h2 className="section-title">For your team</h2>
+          <div className="shortcut-grid">
+            <Link to="/table-card" className="card pad shortcut"><strong>Table card</strong><span className="small muted">Print a sign that asks for codes</span></Link>
+            <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
+          </div>
+          <Link className="link-btn" to="/account">Account, password and support</Link>
+        </>
+      )}
       <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </div>
   );

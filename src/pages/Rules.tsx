@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { loadRates, money, type RateRow } from '../lib';
 import { Header } from '../ui';
 
@@ -8,13 +9,20 @@ export default function Rules() {
   const packages = Array.from(new Map(rates.map((r) => [r.package, r.label])).entries());
 
   return (
-    <div className="page">
+    <div className="page rules-page">
       <Header title="How Comped works" back />
       <p className="muted">These are pilot rules. They are a plain summary, not a legal contract.</p>
 
+      <nav className="jump-nav" aria-label="On this page">
+        <a href="#rate-card">Rate card</a>
+        <a href="#creators">Creators</a>
+        <a href="#restaurants">Restaurants</a>
+      </nav>
+
+      <h2 className="section-title" id="rate-card">The rate card</h2>
+      {rates.length === 0 && <p className="small muted">The rate card is loading. If it doesn’t appear, check your connection and reload.</p>}
       {rates.length > 0 && (
         <>
-          <h2 className="section-title">The rate card</h2>
           <p className="small muted">Food and non-alcoholic drinks at menu price. Tip is always on the creator.</p>
           <div className="card table rate-table">
             <div className="tr head"><span>Package</span><span>Under 5K</span><span>5K–10K</span><span>10K+</span></div>
@@ -28,7 +36,7 @@ export default function Rules() {
         </>
       )}
 
-      <h2 className="section-title">For creators</h2>
+      <h2 className="section-title" id="creators">For creators</h2>
       <ul className="rules">
         <li>You must be 18 or older with a public account. Your tier comes from your follower count and can be adjusted by Comped.</li>
         <li>The comp covers your bill up to the offer amount. Anything above it, alcohol and the tip are yours to pay.</li>
@@ -40,7 +48,7 @@ export default function Rules() {
         <li>A free meal in exchange for a post may count as taxable income. Check with a tax professional.</li>
       </ul>
 
-      <h2 className="section-title">For restaurants</h2>
+      <h2 className="section-title" id="restaurants">For restaurants</h2>
       <ul className="rules">
         <li>Pick a package and which creator tiers can claim it. The comp is set by the rate card; you can add a bonus but not go below it.</li>
         <li>At the table, enter the creator's code and the bill before tip. The comp comes off at your own register.</li>
@@ -49,6 +57,12 @@ export default function Rules() {
         <li>You may repost the content on your own social pages with credit. Using it in paid ads needs the creator's agreement.</li>
         <li>You may not ask for a positive review, and you must honor a booked visit.</li>
       </ul>
+
+      <nav className="link-row small" aria-label="More information">
+        <Link className="inline-link" to="/help">Help</Link>
+        <Link className="inline-link" to="/terms">Terms of use</Link>
+        <Link className="inline-link" to="/privacy">Privacy</Link>
+      </nav>
     </div>
   );
 }

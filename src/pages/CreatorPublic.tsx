@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase, fmtFollowers, profileUrl, TIER_LABEL, type Profile } from '../lib';
 import { ErrorNote, Header, Rating, Spinner, Verified } from '../ui';
+import { Milestones, milestonesFor } from '../components/creator/shared';
 
 interface Post { business_name: string; post_url: string; approved_at: string | null }
 
@@ -23,6 +24,9 @@ export default function CreatorPublic() {
 
   if (!p) return <div className="page"><Header title="" back />{error ? <ErrorNote msg={error} /> : <Spinner />}</div>;
   const link = profileUrl(p);
+  const joined = (p as Profile & { created_at?: string | null }).created_at;
+  const memberSince = joined ? new Date(joined).toLocaleDateString([], { month: 'long', year: 'numeric' }) : null;
+  const hasBadges = milestonesFor(p).some((m) => m.earned);
   const firstTime = p.posts_approved ? Math.round((p.posts_on_time / p.posts_approved) * 100) + '%' : '—';
 
   return (
@@ -34,6 +38,7 @@ export default function CreatorPublic() {
           <div className="row-title">{p.full_name} <Verified on={p.verified} /></div>
           <div className="row-meta">{fmtFollowers(p.followers)} followers · {TIER_LABEL[p.tier]?.split(' · ')[0]}</div>
           <Rating avg={p.rating_avg} count={p.rating_count} />
+          {memberSince && <div className="row-meta">On Comped since {memberSince}</div>}
         </div>
       </div>
       {p.bio && <p className="body-text">{p.bio}</p>}
@@ -46,6 +51,13 @@ export default function CreatorPublic() {
         <div className="stat"><strong>{firstTime}</strong><span>Approved without a fix</span></div>
         <div className="stat"><strong>{p.strikes}</strong><span>Strikes</span></div>
       </div>
+
+      {hasBadges && (
+        <>
+          <h2 className="section-title">Milestones</h2>
+          <Milestones p={p} earnedOnly />
+        </>
+      )}
 
       {link && <a className="btn secondary" href={link} target="_blank" rel="noreferrer">Open their {p.platform === 'tiktok' ? 'TikTok' : 'Instagram'} ↗</a>}
 

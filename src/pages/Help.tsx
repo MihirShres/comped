@@ -1,0 +1,136 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../auth';
+import { Empty, Header } from '../ui';
+
+const GROUPS: { title: string; items: [string, string][] }[] = [
+  {
+    title: 'Getting started',
+    items: [
+      ['What is Comped?', 'A pilot web app where restaurants give local creators a free meal, called a comp, in exchange for social posts. Restaurants then see how many customers each creator sent, using follower codes logged at the register.'],
+      ['Where does Comped work?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
+      ['Who can join?', 'Anyone 18 or older. Creators need a public Instagram or TikTok account they control. Restaurants must be signed up by an owner or someone the owner authorized.'],
+      ['Does it cost anything?', 'No. Comped is free during the pilot. Fees are tracked so restaurants can see what they would be, but nobody is charged.'],
+      ['Does money change hands?', 'No. Restaurants give food and creators give posts. Comped never holds or moves money.'],
+      ['Is there an app to download?', 'No. Comped is a website made for phones. You can add it to your home screen from your browser menu.'],
+    ],
+  },
+  {
+    title: 'For creators',
+    items: [
+      ['How much is a comp worth?', 'The rate card sets it by package and follower tier. 3 Stories: $15, $25 or $40. 1 Reel or TikTok: $30, $50 or $80. 1 Reel + 3 Stories: $40, $65 or $100. 1 Reel + 1 TikTok + 3 Stories: $55, $85 or $125. The three amounts are for under 5K, 5K to 10K, and 10K and up.'],
+      ['What does the comp cover?', 'Food and non-alcoholic drinks up to the comp amount. You pay the rest, plus alcohol and the tip.'],
+      ['How is my tier decided?', 'By follower count: tier 1 is under 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. Comped can adjust your tier after checking your account.'],
+      ['How do I use my comp at the restaurant?', 'Book a visit time to get a code. Show the code to your server. The restaurant enters it with the bill and takes the comp off at its own register.'],
+      ['Can I cancel a visit?', 'Yes, at least 4 hours ahead. A no-show is a strike.'],
+      ['What is my follower code?', 'A code you share with your followers. When a follower shows it at the restaurant, the restaurant logs it, and it counts as a customer you sent. Restaurants see that number on your track record.'],
+    ],
+  },
+  {
+    title: 'For restaurants',
+    items: [
+      ['How do I set up an offer?', 'Pick a package and which creator tiers can claim it. The rate card sets the comp. You can add a bonus but not go below the card.'],
+      ['What do I do when the creator arrives?', 'Enter the creator’s code and the bill before tip. Take the comp off at your own register.'],
+      ['What are the fees?', '$10 per approved post for a Stories package and $20 per approved post for any package with a video. During the pilot, fees are tracked but not charged. Nothing is owed when a creator doesn’t post.'],
+      ['How do I see the customers a creator sent?', 'When a follower shows a creator’s code, log it in the app. Your results show the count for each creator.'],
+      ['Can I choose who comes?', 'You choose which follower tiers can claim each offer, you can invite creators, and you can block a creator.'],
+      ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. You can ask for one fix if a requirement is missing.'],
+    ],
+  },
+  {
+    title: 'Posts and disclosure',
+    items: [
+      ['When is the post due?', 'Within 48 hours of the visit.'],
+      ['What has to be in the post?', 'The caption starts with “Free meal from @restaurant #ad”, and the restaurant is tagged. Say or show the disclosure in a video and put it on screen in each Story.'],
+      ['Why do I have to say the meal was free?', 'U.S. advertising rules require a clear disclosure when you get something in exchange for a post. Comped requires it on every post.'],
+      ['How does the review work?', 'The restaurant reviews the post within 72 hours. It can approve it or ask for one fix. With no answer, the post is approved automatically.'],
+      ['Can the restaurant reuse my post?', 'It can repost your content on its own social pages with credit. Using it in paid ads needs your agreement.'],
+      ['Does Comped check my post automatically?', 'No. Comped does not connect to Instagram or TikTok. You paste the link and the restaurant reviews it.'],
+    ],
+  },
+  {
+    title: 'Strikes and disputes',
+    items: [
+      ['What causes a strike?', 'A no-show, or a visit where the post is missed.'],
+      ['What happens after a strike?', 'One strike suspends a creator for 30 days. A second strike removes them.'],
+      ['I got a strike and I think it’s wrong. What can I do?', 'Use “Report a problem” on that visit and explain what happened. Comped reviews reports by hand.'],
+      ['The restaurant asked for a change I don’t agree with.', 'A restaurant can ask for one fix when a requirement is missing, never for a nicer review. If the request is about your opinion, report it on that visit.'],
+      ['The creator didn’t show up. What do I do?', 'Mark the visit as a no-show. The creator gets a strike and no fee is tracked for that visit.'],
+    ],
+  },
+  {
+    title: 'Account and privacy',
+    items: [
+      ['How do I change my password?', 'Open Account and use “Change password”.'],
+      ['How do I delete my account?', 'Open Account and use “Delete my account”. Deletion is done by hand and your account and data are removed within 30 days.'],
+      ['What can other people see about me?', 'Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts, strikes and customers sent. Only the two sides of a visit can see its messages, bill and code. Your email is never shown to other users.'],
+      ['Does Comped send email or push notifications?', 'Comped does not send automatic emails or push notifications. Updates show up in your inbox inside the app. A reply to a support message comes by email from a person.'],
+      ['How do I contact Comped?', 'Sign in, open Account and use “Contact Comped”. For a problem with one visit, use “Report a problem” on that visit.'],
+    ],
+  },
+];
+
+export default function Help() {
+  const { session } = useAuth();
+  const [q, setQ] = useState('');
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const groups = GROUPS.map((g) => ({
+    title: g.title,
+    items: g.items.filter(([question, answer]) => {
+      const text = (question + ' ' + answer + ' ' + g.title).toLowerCase();
+      return words.every((w) => text.includes(w));
+    }),
+  })).filter((g) => g.items.length > 0);
+  const total = groups.reduce((s, g) => s + g.items.length, 0);
+
+  return (
+    <div className="page help-page">
+      <Header title="Help" back="/" kicker="Comped" />
+      <div className="search help-search">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <label className="sr-only" htmlFor="help-q">Search help</label>
+        <input id="help-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search questions" autoComplete="off" />
+      </div>
+      <p className="small muted" role="status" aria-live="polite">
+        {words.length === 0 ? `${total} questions in ${groups.length} topics.` : `${total} ${total === 1 ? 'question matches' : 'questions match'} “${q.trim()}”.`}
+      </p>
+
+      {total === 0 && (
+        <Empty
+          title="No matching questions"
+          body="Try a shorter search, such as “strike” or “fee”."
+          action={<button type="button" className="btn small secondary" onClick={() => setQ('')}>Clear search</button>}
+        />
+      )}
+
+      {groups.map((g) => (
+        <section key={g.title} className="stack">
+          <h2 className="help-group">{g.title}</h2>
+          <div className="faq">
+            {g.items.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <h2 className="section-title">Still stuck?</h2>
+      {session ? (
+        <Link to="/account" className="btn secondary">Contact Comped</Link>
+      ) : (
+        <>
+          <p className="small muted">Contacting Comped needs an account.</p>
+          <Link to="/join" className="btn secondary">Create an account or sign in</Link>
+        </>
+      )}
+      <div className="link-row small">
+        <Link className="inline-link" to="/rules">All the rules</Link>
+        <Link className="inline-link" to="/terms">Terms</Link>
+        <Link className="inline-link" to="/privacy">Privacy</Link>
+      </div>
+    </div>
+  );
+}

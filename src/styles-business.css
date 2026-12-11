@@ -1,0 +1,145 @@
+/* Restaurant (business) pages. Classes are prefixed biz- so they don't collide with shared styles. */
+
+.biz-card-title { font-size: 17px; letter-spacing: -0.3px; }
+.biz-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.biz-help { margin: -6px 0 0; }
+.biz-tap.btn.small { min-height: 44px; border-radius: 22px; }
+.biz-counter { align-self: flex-end; font-size: 12px; font-weight: 400; color: var(--muted); }
+.biz-quote { color: #3D3832; overflow-wrap: anywhere; }
+.biz-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.biz-chip-row .chip { min-height: 44px; }
+.biz-section-row { align-items: flex-end; margin-top: 10px; }
+.biz-section-row .section-title { margin-top: 0; }
+
+/* Dashboard: today */
+.biz-today-list { display: flex; flex-direction: column; }
+.biz-today-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-soft); min-height: 60px; }
+.biz-today-row .row-main { min-height: 44px; justify-content: center; }
+.biz-today-row .btn { flex: none; }
+
+/* Dashboard: budget */
+.biz-budget-bar { display: flex; height: 10px; border-radius: 5px; background: var(--line-soft); overflow: hidden; }
+.biz-used { background: var(--brand); }
+.biz-committed, .biz-key-committed { background: repeating-linear-gradient(135deg, var(--brand) 0 2px, #C9DCD2 2px 5px); }
+.biz-budget-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.biz-budget-key span { display: inline-flex; align-items: center; gap: 6px; }
+.biz-budget-key strong { color: var(--ink); font-weight: 600; }
+.biz-budget-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.biz-key-used { background: var(--brand); }
+
+/* Charts */
+.biz-chart { margin: 0; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.biz-chart svg { display: block; height: auto; }
+.biz-chart text { font-family: Inter, system-ui, sans-serif; }
+.biz-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #4F4A43; }
+.biz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.biz-legend svg { flex: none; }
+
+/* Redeem */
+.field input.biz-code { min-height: 64px; font-size: 28px !important; text-align: center; letter-spacing: 8px; padding-left: 22px; }
+.field input.biz-promo { min-height: 56px; font-size: 20px; font-weight: 600; letter-spacing: 2px; }
+.biz-money { position: relative; display: block; }
+.biz-money > span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 600; color: var(--muted); pointer-events: none; }
+.field .biz-money input { min-height: 64px; font-size: 24px; font-weight: 600; padding-left: 36px; }
+.biz-preview { border-radius: 14px; padding: 14px 16px; background: var(--surface); display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-height: 68px; justify-content: center; }
+.biz-preview.ready { background: var(--brand-soft); color: #173B2D; }
+.biz-preview strong { font-family: 'Inter Tight', Inter, sans-serif; font-size: 24px; letter-spacing: -0.4px; line-height: 1.15; }
+.biz-preview.ready span { font-size: 16px; font-weight: 600; }
+.biz-done { border: 2px solid var(--brand); gap: 14px; }
+.biz-done-head { display: flex; align-items: center; gap: 10px; font-size: 16px; overflow-wrap: anywhere; }
+.biz-done-head svg { flex: none; }
+.biz-takeoff { font-family: 'Inter Tight', Inter, sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1; color: var(--brand); }
+.row.biz-row-slim { min-height: 48px; padding: 8px 0; }
+
+/* Offers */
+.biz-bar { height: 8px; border-radius: 4px; margin-top: 6px; }
+.biz-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.biz-counts div { background: var(--surface); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column-reverse; gap: 0; }
+.biz-counts dt { font-size: 12px; color: var(--muted); }
+.biz-counts dd { margin: 0; font-size: 18px; font-weight: 600; }
+
+/* New offer */
+.biz-guide { background: var(--surface); border-color: transparent; font-weight: 400; font-size: 14px; }
+.biz-guide-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.biz-guide-row p { margin: 2px 0 0; }
+.biz-guide-when { font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.biz-guide-row .btn { flex: none; }
+.biz-preview-card { font-weight: 400; background: var(--surface); border-color: transparent; }
+.biz-preview-card p { margin: 0; }
+.biz-eye { display: flex; flex-direction: column; gap: 4px; background: #FFF; border-radius: 16px; padding: 10px; }
+.biz-eye .feature-img { height: 150px; }
+.biz-tags { gap: 6px; margin-top: 2px; }
+.biz-tags span { padding: 5px 9px; font-size: 13px; border-radius: 8px; }
+
+/* Setup */
+.biz-section { display: flex; flex-direction: column; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.biz-section:first-child { border-top: none; padding-top: 0; }
+.biz-section-title { font-size: 19px; }
+
+/* Reviews */
+.biz-tabs button { min-height: 44px; }
+.biz-checklist { border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px 10px; margin: 0; min-width: 0; }
+.biz-checklist legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
+.biz-checklist .check span { overflow-wrap: anywhere; }
+.biz-checklist p { margin: 4px 0 0; }
+
+/* Results */
+.biz-summary { margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.3px; }
+
+/* Creators */
+.biz-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.biz-filters select { min-height: 44px; max-width: 100%; }
+
+/* Visit timeline */
+.biz-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.biz-timeline li { display: flex; gap: 12px; position: relative; padding-bottom: 16px; }
+.biz-timeline li:last-child { padding-bottom: 0; }
+.biz-timeline li::before { content: ''; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--line); }
+.biz-timeline li:last-child::before { display: none; }
+.biz-timeline li.biz-tl-done::before { background: var(--brand); }
+.biz-tl-dot { width: 24px; height: 24px; border-radius: 12px; border: 2px solid #DCD8D0; background: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; position: relative; }
+.biz-tl-done .biz-tl-dot { background: var(--brand); border-color: var(--brand); color: #FFF; }
+.biz-tl-next .biz-tl-dot { border-color: var(--brand); box-shadow: inset 0 0 0 4px #FFF, inset 0 0 0 12px var(--brand); }
+.biz-tl-bad .biz-tl-dot { background: var(--danger); border-color: var(--danger); color: #FFF; }
+.biz-tl-label { font-size: 15px; font-weight: 600; }
+.biz-tl-todo .biz-tl-label { color: var(--muted); font-weight: 500; }
+.biz-timeline time { display: block; }
+
+/* Staff guide */
+.biz-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.biz-guide-page .body-text { font-size: 14px; }
+.biz-guide-page .how strong { font-size: 15px; }
+.biz-print-only { display: none; }
+
+/* Table card */
+.biz-table-card { width: 100%; max-width: 360px; margin: 0 auto; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #FFF; text-align: center; }
+.biz-tc-top { padding: 28px 20px 26px; display: flex; flex-direction: column; gap: 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.biz-tc-name { font-size: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; overflow-wrap: anywhere; }
+.biz-tc-ask { font-family: 'Inter Tight', Inter, sans-serif; font-size: 34px; font-weight: 700; line-height: 1.05; letter-spacing: -0.8px; }
+.biz-tc-tell { font-size: 19px; font-weight: 600; }
+.biz-tc-body { padding: 20px; border-bottom: 6px solid; display: flex; flex-direction: column; gap: 4px; }
+.biz-tc-label { font-size: 14px; color: #4F4A43; }
+.biz-tc-perk { font-family: 'Inter Tight', Inter, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: -0.4px; overflow-wrap: anywhere; }
+.biz-tc-cut { border-top: 2px dashed #8C867C; margin-top: 14px; position: relative; height: 0; }
+.biz-tc-cut span { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #FFF; padding: 0 8px; font-size: 11px; color: var(--muted); }
+.biz-tc-staff { padding: 18px 20px 20px; text-align: left; font-size: 14px; }
+.biz-tc-staff ol { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+@media (max-width: 380px) {
+  .biz-tc-ask { font-size: 30px; }
+  .field input.biz-code { letter-spacing: 6px; font-size: 26px !important; }
+  .biz-takeoff { font-size: 32px; }
+}
+
+@media print {
+  html, body { background: #FFF !important; }
+  .tabbar, .header, .biz-no-print, .install { display: none !important; }
+  .app, .app.with-tabs { max-width: none; min-height: 0; padding: 0; }
+  .biz-print-page { padding: 0; gap: 10px; }
+  .biz-print-only { display: block; }
+  .biz-print-title { font-family: 'Inter Tight', Inter, sans-serif; font-size: 20px; font-weight: 700; }
+  .biz-table-card { width: 4in; max-width: 4in; margin: 0.25in auto; border-color: #8C867C; border-radius: 0; break-inside: avoid; }
+  .biz-guide-page .card { border: 1px solid #CFCAC0; break-inside: avoid; }
+  .biz-guide-page .note { border: 1px solid #CFCAC0; }
+  .how-n { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

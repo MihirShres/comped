@@ -1,10 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, loadRates, offerComp, type Offer, type RateRow } from '../../lib';
+import { supabase, money, fmtWhen, loadRates, offerComp, postDeadline, type Offer, type Claim, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
 import { Bell, Cover, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, Thumb, Verified } from '../../ui';
+import { fmtLeft, readRecent, useNow } from '../../components/creator/shared';
 
 type Sort = 'new' | 'comp' | 'rating';
+
+const spotsLeft = (o: Offer) => o.spots_total - o.spots_claimed;
+// Tags only go on real listings: a sample can't be booked, so it can't be "almost gone".
+const almostGone = (o: Offer) => !o.businesses?.is_demo && spotsLeft(o) === 1;
+const isNew = (o: Offer) => !o.businesses?.is_demo && Date.now() - new Date(o.created_at).getTime() < 3 * 86400_000;
+
+function OfferTags({ o, className = 'cr-tags' }: { o: Offer; className?: string }) {
+  if (!almostGone(o) && !isNew(o)) return null;
+  return (
+    <span className={className}>
+      {almostGone(o) && <span className="cr-tag warn">Almost gone</span>}
+      {isNew(o) && <span className="cr-tag">New</span>}
+    </span>
+  );
+}
 
 export function Heart({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -44,6 +60,11 @@ export default function Discover() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const [sort, setSort] = useState<Sort>('new');
+  const [hood, setHood] = useState('');
+  const [todayOnly, setTodayOnly] = useState(false);
+  const [mine, setMine] = useState<Claim[]>([]);
+  const [recentIds] = useState<string[]>(() => readRecent());
+  const now = useNow();
   const [rates, setRates] = useState<RateRow[]>([]);
   const { saved, toggle } = useSaved(profile?.id);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
@@ -53,6 +74,13 @@ export default function Discover() {
     if (!profile) return;
     supabase.from('invites').select('offer_id').eq('creator_id', profile.id)
       .then(({ data }) => setInvitedIds(new Set(((data as { offer_id: string }[]) ?? []).map((i) => i.offer_id))));
+  }, [profile]);
+
+  useEffect(() => {
+    if (!profile) return;
+    supabase.from('claims').select('*, offers(*), businesses(*)').eq('creator_id', profile.id)
+      .in('status', ['booked', 'redeemed', 'changes_requested'])
+      .then(({ data }) => setMine((data as Claim[]) ?? []));
   }, [profile]);
 
   useEffect(() => {
@@ -73,9 +101,17 @@ export default function Discover() {
     return ['All', ...(saved.size ? ['Saved'] : []), ...Array.from(set).sort()];
   }, [offers, saved.size]);
 
+  const hoods = useMemo(() => {
+    const set = new Set((offers ?? []).map((o) => o.businesses?.neighborhood?.trim()).filter(Boolean) as string[]);
+    return Array.from(set).sort();
+  }, [offers]);
+
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
+    const weekday = new Date().getDay();
     const list = (offers ?? []).filter((o) => {
+      if (hood && o.businesses?.neighborhood?.trim() !== hood) return false;
+      if (todayOnly && !(o.visit_days ?? []).includes(weekday)) return false;
       if (cat === 'Saved' ? !saved.has(o.id) : cat !== 'All' && o.businesses?.category !== cat) return false;
       if (!s) return true;
       return [o.businesses?.name, o.businesses?.category, o.businesses?.neighborhood, o.deliverables, o.businesses?.menu_highlights].join(' ').toLowerCase().includes(s);
@@ -85,12 +121,25 @@ export default function Discover() {
     return [...list].sort((a, b) =>
       Number(a.businesses?.is_demo) - Number(b.businesses?.is_demo) ||
       (sort === 'comp' ? comp(b) - comp(a) : sort === 'rating' ? Number(b.businesses?.rating_avg ?? 0) - Number(a.businesses?.rating_avg ?? 0) : 0));
-  }, [offers, q, cat, sort, saved, tier, rates]);
+  }, [offers, q, cat, sort, saved, tier, rates, hood, todayOnly]);
 
   const invites = (offers ?? []).filter((o) => invitedIds.has(o.id));
   const featured = shown.slice(0, 4);
   const rest = shown.slice(4);
   const anyDemo = shown.some((o) => o.businesses?.is_demo);
+  const filtering = !!q || cat !== 'All' || !!hood || todayOnly;
+  const clearFilters = () => { setQ(''); setCat('All'); setHood(''); setTodayOnly(false); };
+  const recent = recentIds.map((rid) => (offers ?? []).find((o) => o.id === rid)).filter((o): o is Offer => !!o);
+
+  // The post that is due soonest, and the next booked visit.
+  const due = mine
+    .filter((c) => c.status === 'redeemed' || c.status === 'changes_requested')
+    .sort((a, b) => (postDeadline(a)?.getTime() ?? Infinity) - (postDeadline(b)?.getTime() ?? Infinity))[0];
+  const booked = mine
+    .filter((c) => c.status === 'booked')
+    .sort((a, b) => new Date(a.visit_at).getTime() - new Date(b.visit_at).getTime())[0];
+  const dueAt = due ? postDeadline(due) : null;
+  const dueLeft = dueAt ? fmtLeft(dueAt.getTime() - now) : null;
 
   return (
     <div className="page">
@@ -114,6 +163,23 @@ export default function Discover() {
             ))}
           </div>
         )}
+        {offers !== null && offers.length > 0 && (
+          <div className="cr-filters">
+            {hoods.length > 1 && (
+              <label className="cr-select">
+                <span className="sr-only">Neighborhood</span>
+                <select value={hood} onChange={(e) => setHood(e.target.value)}>
+                  <option value="">All neighborhoods</option>
+                  {hoods.map((h) => <option key={h} value={h}>{h}</option>)}
+                </select>
+              </label>
+            )}
+            <button type="button" className={'cr-toggle' + (todayOnly ? ' on' : '')} aria-pressed={todayOnly} onClick={() => setTodayOnly(!todayOnly)}>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{todayOnly ? <path d="m5 12.5 4.5 4.5L19 7.5" /> : <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></>}</svg>
+              Open today
+            </button>
+          </div>
+        )}
       </header>
 
       {profile?.status === 'suspended' && (
@@ -122,6 +188,33 @@ export default function Discover() {
       {profile?.status === 'removed' && <p className="note warn">Your account was removed after two strikes. Contact Comped if you think this is a mistake.</p>}
       {!profile?.handle && (
         <Link to="/profile" className="banner">Add your Instagram or TikTok handle to start claiming offers →</Link>
+      )}
+
+      {(due || booked) && (
+        <section className="cr-next" aria-label="Your next visit">
+          {due && due.businesses && (
+            <Link to={`/visits/${due.id}`} className="cr-next-card due">
+              <Thumb business={due.businesses} size={48} />
+              <span className="cr-next-main">
+                <span className="cr-next-kicker">{due.status === 'changes_requested' ? 'Fix requested' : 'Post due'}</span>
+                <span className="cr-next-title">{due.businesses.name}</span>
+                <span className="cr-next-meta">{!dueAt ? 'Submit your post link' : dueLeft ? `${dueLeft} left to submit` : 'The deadline has passed. Submit now'}</span>
+              </span>
+              <span className="cr-next-go" aria-hidden="true">›</span>
+            </Link>
+          )}
+          {booked && booked.businesses && (
+            <Link to={`/visits/${booked.id}`} className="cr-next-card">
+              <Thumb business={booked.businesses} size={48} />
+              <span className="cr-next-main">
+                <span className="cr-next-kicker">Your next visit</span>
+                <span className="cr-next-title">{booked.businesses.name}</span>
+                <span className="cr-next-meta">{fmtWhen(booked.visit_at)} · Show your code</span>
+              </span>
+              <span className="cr-next-go" aria-hidden="true">›</span>
+            </Link>
+          )}
+        </section>
       )}
 
       {invites.length > 0 && (
@@ -147,11 +240,15 @@ export default function Discover() {
       {offers === null ? (
         <Spinner />
       ) : shown.length === 0 ? (
-        <Empty title="Nothing here yet" body={q || cat !== 'All' ? 'Try a different search or category.' : 'New comps from local spots show up here. Check back soon.'} />
+        <Empty
+          title={filtering ? 'No offers match' : 'Nothing here yet'}
+          body={filtering ? (todayOnly ? 'No matching offers take visits today. Try another filter.' : 'Try a different search or filter.') : 'New comps from local spots show up here. Check back soon.'}
+          action={filtering ? <button type="button" className="btn secondary inline" onClick={clearFilters}>Clear filters</button> : undefined}
+        />
       ) : (
         <>
           <div className="row-between">
-            <h2 className="section-title tight">Open comps</h2>
+            <h2 className="section-title tight">Open comps <span className="cr-count">{shown.length}</span></h2>
             <label className="sort">
               <span className="sr-only">Sort by</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
@@ -169,13 +266,14 @@ export default function Discover() {
                   <span className="chip-white">{money(offerComp(o, tier, rates))} comp</span>
                   <Heart on={saved.has(o.id)} onToggle={() => toggle(o.id)} />
                   {o.businesses && <div className="feature-logo"><Logo business={o.businesses} size={44} /></div>}
+                  <OfferTags o={o} className="cr-tags on-img" />
                 </div>
                 <div className="card-title">{o.businesses?.name} <Verified on={o.businesses?.verified} /></div>
                 <div className="card-meta">
                   {o.businesses?.is_demo ? 'Sample · ' : <><Rating avg={o.businesses?.rating_avg ?? null} count={o.businesses?.rating_count ?? 0} /> · </>}
                   {[o.businesses?.category, o.businesses?.neighborhood].filter(Boolean).join(' · ')}
                 </div>
-                <div className="card-meta">{o.deliverables} · {o.spots_total - o.spots_claimed} spot{o.spots_total - o.spots_claimed === 1 ? '' : 's'} left</div>
+                <div className="card-meta">{o.deliverables} · {spotsLeft(o)} spot{spotsLeft(o) === 1 ? '' : 's'} left</div>
               </Link>
             ))}
           </div>
@@ -189,6 +287,7 @@ export default function Discover() {
                     <div className="row-main">
                       <div className="row-title">{o.businesses?.name}</div>
                       <div className="row-meta">{[o.businesses?.neighborhood, o.deliverables].filter(Boolean).join(' · ')}{o.businesses?.is_demo ? ' · Sample' : ''}</div>
+                      <OfferTags o={o} />
                     </div>
                     <div className="row-value">{money(offerComp(o, tier, rates))}</div>
                   </Link>
@@ -197,6 +296,23 @@ export default function Discover() {
             </>
           )}
           {anyDemo && <p className="small muted">Listings marked Sample are made-up places that show how Comped works. They can’t be booked. Real restaurants appear first as they join.</p>}
+        </>
+      )}
+
+      {recent.length > 0 && (
+        <>
+          <h2 className="section-title">Recently viewed</h2>
+          <div className="carousel cr-recent">
+            {recent.map((o) => (
+              <Link key={o.id} to={`/offer/${o.id}`} className="cr-recent-card">
+                {o.businesses && <Thumb business={o.businesses} size={44} />}
+                <span className="cr-recent-main">
+                  <span className="cr-recent-title">{o.businesses?.name}</span>
+                  <span className="cr-recent-meta">{money(offerComp(o, tier, rates))} comp{o.businesses?.is_demo ? ' · Sample' : ''}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </>
       )}
 

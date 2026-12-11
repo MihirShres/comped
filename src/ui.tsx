@@ -21,13 +21,20 @@ export function Logo({ business, size = 44 }: { business: Pick<Business, 'name' 
   );
 }
 
+// Chevron used by back links. Pair it with the text "Back" inside a .link-btn.back element.
+export function BackChevron() {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m14.5 6-6 6 6 6" /></svg>
+  );
+}
+
 export function Header({ title, kicker, back, right }: { title: string; kicker?: ReactNode; back?: string | true; right?: ReactNode }) {
   const nav = useNavigate();
   return (
     <header className="header">
       {back && (
-        <button className="link-btn back" onClick={() => (back === true ? nav(-1) : nav(back))}>
-          ‹ Back
+        <button type="button" className="link-btn back" onClick={() => (back === true ? nav(-1) : nav(back))}>
+          <BackChevron />Back
         </button>
       )}
       <div className="header-row">
@@ -66,6 +73,9 @@ const Icon = {
   reviews: (
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
   ),
+  admin: (
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z" /><path d="m9 12 2.2 2.2L15.2 10" /></svg>
+  ),
 };
 
 export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; admin?: boolean }) {
@@ -83,7 +93,7 @@ export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; 
           { to: '/redeem', label: 'Redeem', icon: Icon.redeem },
           { to: '/reviews', label: 'Reviews', icon: Icon.reviews },
         ];
-  const tabs = admin ? [...base, { to: '/admin', label: 'Admin', icon: Icon.profile }] : base;
+  const tabs = admin ? [...base, { to: '/admin', label: 'Admin', icon: Icon.admin }] : base;
   return (
     <nav className="tabbar" aria-label="Main">
       {tabs.map((t) => (
@@ -100,9 +110,16 @@ export function StatusPill({ status }: { status: ClaimStatus }) {
   return <span className={'pill pill-' + status}>{STATUS_LABEL[status]}</span>;
 }
 
-export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
+// Default picture for empty states: a covered plate.
+const EmptyIcon = (
+  <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17.5h18" /><path d="M5 17.5a7 7 0 0 1 14 0" /><path d="M12 7.5v3" /><circle cx="12" cy="6.3" r="1.2" /></svg>
+);
+
+// Empty state. Pass `icon` (an inline SVG that uses currentColor) to replace the default, or `icon={null}` for none.
+export function Empty({ title, body, action, icon = EmptyIcon }: { title: string; body: string; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="empty">
+      {icon && <div className="empty-icon" aria-hidden="true">{icon}</div>}
       <div className="empty-title">{title}</div>
       <p>{body}</p>
       {action}
@@ -114,11 +131,107 @@ export function Spinner() {
   return <div className="spinner" role="status" aria-label="Loading" />;
 }
 
-export function ErrorNote({ msg }: { msg: string | null }) {
+// Error message. Renders nothing when `msg` is empty. Pass `onRetry` to add a "Try again" button.
+export function ErrorNote({ msg, onRetry }: { msg: string | null; onRetry?: () => void }) {
   if (!msg) return null;
   return (
     <div className="error" role="alert">
-      {msg}
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5" /><path d="M12 16.5h.01" /></svg>
+      <span className="error-body">{msg}</span>
+      {onRetry && <button type="button" className="error-retry" onClick={onRetry}>Try again</button>}
+    </div>
+  );
+}
+
+const SK_WIDTHS = ['92%', '74%', '84%', '58%', '80%'];
+
+// Shimmering placeholder lines for text that is loading. `card` wraps them in a padded card with a title bar.
+export function Skeleton({ rows = 3, card = false, label = 'Loading' }: { rows?: number; card?: boolean; label?: string }) {
+  return (
+    <div className={'skeleton' + (card ? ' card pad' : '')} role="status" aria-label={label}>
+      {card && <span className="sk sk-title" />}
+      {Array.from({ length: Math.max(1, rows) }, (_, i) => (
+        <span key={i} className="sk" style={{ width: SK_WIDTHS[i % SK_WIDTHS.length] }} />
+      ))}
+    </div>
+  );
+}
+
+// Placeholder for a `.list` of `.row` items. `thumb` shows the square photo slot; `card` wraps the rows like `.card.list-card`.
+export function SkeletonList({ rows = 4, thumb = true, card = false, label = 'Loading' }: { rows?: number; thumb?: boolean; card?: boolean; label?: string }) {
+  return (
+    <div className={card ? 'card list-card' : 'list'} role="status" aria-label={label}>
+      {Array.from({ length: Math.max(1, rows) }, (_, i) => (
+        <div key={i} className="sk-row">
+          {thumb && <span className="sk sk-thumb" />}
+          <div className="sk-row-main">
+            <span className="sk" style={{ width: i % 2 ? '46%' : '58%', height: 14 }} />
+            <span className="sk" style={{ width: i % 2 ? '72%' : '64%' }} />
+          </div>
+          <span className="sk sk-value" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Placeholder for the `.carousel` of `.feature-card` photo cards.
+export function SkeletonCards({ count = 2, label = 'Loading' }: { count?: number; label?: string }) {
+  return (
+    <div className="sk-cards" role="status" aria-label={label}>
+      {Array.from({ length: Math.max(1, count) }, (_, i) => (
+        <div key={i} className="sk-card">
+          <span className="sk sk-img" />
+          <span className="sk" style={{ width: '62%', height: 14 }} />
+          <span className="sk" style={{ width: '80%' }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Toasts: call toast('Saved') from anywhere; <Toaster /> (mounted once, near the app root) shows it for a few seconds.
+type ToastItem = { id: number; message: string };
+const toastListeners = new Set<(t: ToastItem) => void>();
+// Toasts fired just before <Toaster /> has mounted wait here briefly so they are not lost.
+let toastPending: { item: ToastItem; at: number }[] = [];
+let toastSeq = 0;
+
+export function toast(message: string) {
+  const text = message.trim();
+  if (!text) return;
+  const item = { id: ++toastSeq, message: text };
+  if (toastListeners.size === 0) toastPending = [...toastPending.slice(-2), { item, at: Date.now() }];
+  else toastListeners.forEach((fn) => fn(item));
+}
+
+export function Toaster() {
+  const [items, setItems] = useState<ToastItem[]>([]);
+  const [noTabs, setNoTabs] = useState(false);
+  useEffect(() => {
+    const timers = new Set<number>();
+    const add = (t: ToastItem) => {
+      // Sit above the tab bar when there is one, otherwise near the bottom edge.
+      setNoTabs(!document.querySelector('.tabbar'));
+      setItems((list) => [...list.slice(-2), t]);
+      const h = window.setTimeout(() => {
+        timers.delete(h);
+        setItems((list) => list.filter((x) => x.id !== t.id));
+      }, Math.min(7000, 2600 + t.message.length * 45));
+      timers.add(h);
+    };
+    toastListeners.add(add);
+    const waiting = toastPending.filter((p) => Date.now() - p.at < 2000);
+    toastPending = [];
+    waiting.forEach((p) => add(p.item));
+    return () => {
+      toastListeners.delete(add);
+      timers.forEach((h) => window.clearTimeout(h));
+    };
+  }, []);
+  return (
+    <div className={'toaster' + (noTabs ? ' no-tabs' : '')} role="status" aria-live="polite" aria-atomic="false">
+      {items.map((t) => <div key={t.id} className="toast">{t.message}</div>)}
     </div>
   );
 }

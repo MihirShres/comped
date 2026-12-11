@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase, errMsg, type Role } from '../lib';
-import { ErrorNote } from '../ui';
+import { BackChevron, ErrorNote } from '../ui';
 
 export default function AuthPage() {
   const [params] = useSearchParams();
@@ -14,6 +14,8 @@ export default function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkEmail, setCheckEmail] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const longEnough = password.length >= 8;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -47,9 +49,11 @@ export default function AuthPage() {
   if (checkEmail) {
     return (
       <div className="page auth">
-        <div className="wordmark">comped</div>
-        <h1 className="display">Check your email</h1>
-        <p className="muted">We sent a confirmation link to {email}. Open it on this device to finish signing up.</p>
+        <div className="auth-head">
+          <div className="wordmark">comped</div>
+          <h1 className="display">Check your email</h1>
+          <p className="muted">We sent a confirmation link to {email}. Open it on this device to finish signing up.</p>
+        </div>
         <button className="btn secondary" onClick={() => { setCheckEmail(false); setMode('signin'); }}>Back to sign in</button>
       </div>
     );
@@ -57,10 +61,19 @@ export default function AuthPage() {
 
   return (
     <div className="page auth">
-      <Link to="/" className="link-btn back">‹ Back</Link>
-      <div className="wordmark">comped</div>
-      <h1 className="display">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
-      {mode === 'signup' && <p className="muted">{role === 'business' ? 'List your restaurant and post your first offer in a few minutes.' : 'Add your handle next, then start booking comps.'}</p>}
+      <div className="auth-top">
+        <Link to="/" className="link-btn back"><BackChevron />Back</Link>
+        <Link to="/help" className="link-btn">Help</Link>
+      </div>
+      <div className="auth-head">
+        <div className="wordmark">comped</div>
+        <h1 className="display">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="muted">
+          {mode === 'signin'
+            ? 'Sign in with the email and password you joined with.'
+            : role === 'business' ? 'List your restaurant and post your first offer in a few minutes.' : 'Add your handle next, then start booking comps.'}
+        </p>
+      </div>
 
       <form onSubmit={submit} className="form">
         {mode === 'signup' && (
@@ -77,12 +90,38 @@ export default function AuthPage() {
         )}
         <label className="field">
           <span>Email</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+          <input type="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         </label>
-        <label className="field">
-          <span>Password</span>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
-        </label>
+        <div className="field">
+          <label htmlFor="auth-password">Password</label>
+          <div className="pw-wrap">
+            <input
+              id="auth-password"
+              type={showPw ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+              autoCapitalize="none"
+              spellCheck={false}
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              aria-describedby={mode === 'signup' ? 'auth-password-hint' : undefined}
+            />
+            <button type="button" className="pw-toggle" aria-pressed={showPw} aria-label="Show password" title={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw((v) => !v)}>
+              {showPw ? (
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              ) : (
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /><path d="m4 4 16 16" /></svg>
+              )}
+            </button>
+          </div>
+          {mode === 'signup' && (
+            <p id="auth-password-hint" className={'field-hint' + (longEnough ? ' ok' : '')}>
+              {longEnough && <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}
+              <span>Use 8 or more characters.{longEnough && <span className="sr-only"> Long enough.</span>}</span>
+            </p>
+          )}
+        </div>
         {mode === 'signup' && (
           <label className="check">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
@@ -92,11 +131,13 @@ export default function AuthPage() {
         <ErrorNote msg={error} />
         <button className="btn primary" disabled={busy}>{busy ? 'One sec…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
       </form>
-      {mode === 'signin' && <p className="small muted center-text">Forgot your password? Email-based reset isn’t on yet during the pilot. Ask whoever invited you to Comped and we’ll reset it.</p>}
-      <button className="link-btn center-text" onClick={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }}>
-        {mode === 'signup' ? 'Already have an account? ' : 'New here? '}
-        <strong>{mode === 'signup' ? 'Sign in' : 'Create an account'}</strong>
-      </button>
+      {mode === 'signin' && <p className="note">Forgot your password? Email-based reset isn’t on yet during the pilot. Ask whoever invited you to Comped and we’ll reset it.</p>}
+      <div className="auth-foot">
+        <button className="link-btn center-text" onClick={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }}>
+          {mode === 'signup' ? 'Already have an account? ' : 'New here? '}
+          <strong>{mode === 'signup' ? 'Sign in' : 'Create an account'}</strong>
+        </button>
+      </div>
     </div>
   );
 }
