@@ -75,7 +75,7 @@ export default function Dashboard() {
             <div className="kicker kicker-row"><Logo business={business} size={22} />{business.name}<Verified on={business.verified} /></div>
             <h1>{new Date().toLocaleDateString([], { month: 'long' })}</h1>
           </div>
-          <div className="header-actions"><Bell /><Link to="/settings" className="btn small secondary">Settings</Link></div>
+          <div className="header-actions"><Bell /><Link to="/settings" className="btn small secondary" data-tour="settings">Settings</Link></div>
         </div>
       </header>
 

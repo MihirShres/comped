@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, errMsg, money, loadRates, TIER_LABEL, type RateRow } from '../../lib';
+import { startTour } from '../../tour';
 import { Bell, CopyButton, ErrorNote, Header, Rating, Verified } from '../../ui';
 import { useAuth } from '../../auth';
 import { Milestones, ShareButton, milestonesFor, siteUrl } from '../../components/creator/shared';
@@ -222,6 +223,7 @@ export default function CreatorProfile() {
       <Link className="link-btn" to={'/creator/' + profile.id}>See your profile as restaurants see it</Link>
       <Link className="link-btn" to="/request">Request a restaurant</Link>
       <Link className="link-btn" to="/rules">How Comped works and the rules</Link>
+      <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>
       <Link className="link-btn" to="/account">Account, password and support</Link>
       <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </div>

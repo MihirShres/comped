@@ -82,22 +82,22 @@ export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; 
   const base =
     role === 'creator'
       ? [
-          { to: '/', label: 'Discover', icon: Icon.discover, end: true },
-          { to: '/visits', label: 'Visits', icon: Icon.visits },
-          { to: '/wallet', label: 'My comps', icon: Icon.wallet },
-          { to: '/profile', label: 'Profile', icon: Icon.profile },
+          { to: '/', label: 'Discover', icon: Icon.discover, end: true, tour: 'tab-discover' },
+          { to: '/visits', label: 'Visits', icon: Icon.visits, tour: 'tab-visits' },
+          { to: '/wallet', label: 'My comps', icon: Icon.wallet, tour: 'tab-wallet' },
+          { to: '/profile', label: 'Profile', icon: Icon.profile, tour: 'tab-profile' },
         ]
       : [
-          { to: '/', label: 'Home', icon: Icon.home, end: true },
-          { to: '/offers', label: 'Offers', icon: Icon.offers },
-          { to: '/redeem', label: 'Redeem', icon: Icon.redeem },
-          { to: '/reviews', label: 'Posts', icon: Icon.reviews },
+          { to: '/', label: 'Home', icon: Icon.home, end: true, tour: 'tab-home' },
+          { to: '/offers', label: 'Offers', icon: Icon.offers, tour: 'tab-offers' },
+          { to: '/redeem', label: 'Redeem', icon: Icon.redeem, tour: 'tab-redeem' },
+          { to: '/reviews', label: 'Posts', icon: Icon.reviews, tour: 'tab-posts' },
         ];
-  const tabs = admin ? [...base, { to: '/admin', label: 'Admin', icon: Icon.admin }] : base;
+  const tabs = admin ? [...base, { to: '/admin', label: 'Admin', icon: Icon.admin, tour: 'tab-admin' }] : base;
   return (
     <nav className="tabbar" aria-label="Main">
       {tabs.map((t) => (
-        <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>
+        <NavLink key={t.to} to={t.to} end={'end' in t ? t.end : undefined} data-tour={t.tour} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>
           {t.icon}
           <span>{t.label}</span>
         </NavLink>
@@ -264,7 +264,7 @@ export function Bell() {
     return () => { live = false; clearInterval(t); };
   }, []);
   return (
-    <Link to="/inbox" className="bell" aria-label={n ? `Notifications, ${n} unread` : 'Notifications'}>
+    <Link to="/inbox" className="bell" data-tour="bell" aria-label={n ? `Notifications, ${n} unread` : 'Notifications'}>
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
       {n > 0 && <span className="bell-dot">{n > 9 ? '9+' : n}</span>}
     </Link>

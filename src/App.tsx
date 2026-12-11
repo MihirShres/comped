@@ -35,6 +35,7 @@ import CreatorPublic from './pages/CreatorPublic';
 import Onboarding from './pages/creator/Onboarding';
 import RequestRestaurant from './pages/creator/Request';
 import FinishSignup from './pages/FinishSignup';
+import { Tour } from './tour';
 
 export default function App() {
   const { session, profile, business, loading } = useAuth();
@@ -127,6 +128,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         <TabBar role="business" admin={admin} />
+        <Tour role="business" userId={profile.id} admin={admin} />
       </div>
     );
   }
@@ -172,6 +174,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
       </Routes>
       <TabBar role="creator" admin={admin} />
+      <Tour role="creator" userId={profile.id} admin={admin} />
     </div>
   );
 }

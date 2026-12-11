@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase, errMsg } from '../lib';
 import { useAuth } from '../auth';
 import { ErrorNote, Header } from '../ui';
+import { startTour } from '../tour';
 
 const APP_VERSION = 'v5 pilot';
 
@@ -117,6 +118,7 @@ export default function Account() {
       </section>
 
       <div className="list">
+        <button type="button" className="row" onClick={startTour}><div className="row-main"><div className="row-title">Take the tour again</div></div><div className="row-meta">→</div></button>
         <Link className="row" to="/help"><div className="row-main"><div className="row-title">Help</div></div><div className="row-meta">→</div></Link>
         <Link className="row" to="/rules"><div className="row-main"><div className="row-title">How Comped works and the rules</div></div><div className="row-meta">→</div></Link>
         <Link className="row" to="/terms"><div className="row-main"><div className="row-title">Terms of use</div></div><div className="row-meta">→</div></Link>

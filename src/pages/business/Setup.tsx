@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase, errMsg, money, safePhoto } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header } from '../../ui';
+import { startTour } from '../../tour';
 import { CreatorsEyeCard } from '../../components/business/shared';
 
 const COLORS = ['#B4532A', '#1E4D3B', '#3F4A32', '#1C1A17', '#1F3A5F', '#8A2846', '#5B3A21', '#C2410C'];
@@ -209,6 +210,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <Link to="/table-card" className="card pad shortcut"><strong>Table card</strong><span className="small muted">Print a sign that asks for codes</span></Link>
             <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
           </div>
+          <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>
           <Link className="link-btn" to="/account">Account, password and support</Link>
         </>
       )}

@@ -12,6 +12,7 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['Who can join?', 'Anyone 18 or older. Creators need a public Instagram or TikTok account they control. Restaurants must be signed up by an owner or someone the owner authorized.'],
       ['Does it cost anything?', 'No. Comped is free during the pilot. Fees are tracked so restaurants can see what they would be, but nobody is charged.'],
       ['Does money change hands?', 'No. Restaurants give food and creators give posts. Comped never holds or moves money.'],
+      ['Can I see the quick tour again?', 'Yes. Creators tap “Take the tour again” on Profile. Restaurants find it in Settings. It’s also on the Account page.'],
       ['Is there an app to download?', 'No. Comped is a website made for phones. You can add it to your home screen from your browser menu.'],
     ],
   },

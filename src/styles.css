@@ -651,3 +651,24 @@ a.row:active .row-title, a.card:active strong:first-child { opacity: 0.7; }
 .oauth-last { font-size: var(--fs-2xs); font-weight: 600; padding: 2px 8px; border-radius: var(--r-full); background: var(--brand-soft); color: var(--brand-ink); }
 .or-line { display: flex; align-items: center; gap: var(--s-3); color: var(--muted); font-size: var(--fs-sm); }
 .or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- First-time tour ---------- */
+button.row { width: 100%; background: none; border: none; border-bottom: 1px solid var(--line-soft); text-align: left; font: inherit; color: inherit; }
+.tour-layer { position: fixed; inset: 0; z-index: 50; }
+.tour-dim { position: absolute; inset: 0; background: rgba(22, 19, 15, 0.55); }
+.tour-spot { position: fixed; border-radius: var(--r-md); box-shadow: 0 0 0 9999px rgba(22, 19, 15, 0.55); outline: 2px solid var(--white); pointer-events: none; animation: tour-in var(--med) var(--ease); }
+.tour-card { position: fixed; left: 50%; transform: translateX(-50%); width: min(360px, calc(100vw - 32px)); background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-3); padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); outline: none; animation: tour-in var(--med) var(--ease); }
+.tour-welcome { top: 50%; transform: translate(-50%, -50%); }
+.tour-card h2 { font-family: var(--font-head); font-size: var(--fs-h3); line-height: 1.25; margin: 0; }
+.tour-card p { margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--ink-2); }
+.tour-card .tour-hint { font-size: var(--fs-sm); color: var(--muted); }
+.tour-top { display: flex; align-items: center; justify-content: space-between; margin: -10px 0 -6px; }
+.tour-kicker { font-size: var(--fs-xs); font-weight: 600; color: var(--brand); text-transform: uppercase; letter-spacing: 0.04em; }
+.tour-skip { padding: 10px 0 10px 12px; }
+.tour-dots { display: flex; gap: 6px; margin-top: var(--s-1); }
+.tour-dots span { width: 6px; height: 6px; border-radius: var(--r-full); background: var(--line-strong); transition: width var(--med) var(--ease); }
+.tour-dots span.on { width: 18px; background: var(--brand); }
+.tour-actions { display: flex; gap: var(--s-3); margin-top: var(--s-2); }
+.tour-actions .btn { min-height: 48px; }
+@keyframes tour-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tour-card, .tour-spot, .tour-dots span { animation: none; transition: none; } }
