@@ -66,11 +66,6 @@ export default function Dashboard() {
     { label: 'Invite a creator', done: all.length > 0, to: '/creators' },
   ];
   const todo = checklist.filter((t) => !t.done);
-  const byCreator = new Map<string, number>();
-  codes.forEach((r) => {
-    const h = r.profiles?.handle ?? 'creator';
-    byCreator.set(h, (byCreator.get(h) ?? 0) + 1);
-  });
 
   return (
     <div className="page grey">
@@ -242,19 +237,6 @@ export default function Dashboard() {
         </>
       )}
 
-      {byCreator.size > 0 && (
-        <>
-          <h2 className="section-title">Customers by creator</h2>
-          <div className="card list-card">
-            {Array.from(byCreator.entries()).sort((a, b) => b[1] - a[1]).map(([h, n]) => (
-              <div className="row" key={h}>
-                <div className="row-main"><div className="row-title">@{h}</div></div>
-                <div className="row-value">{n} customer{n === 1 ? '' : 's'}</div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
     </div>
   );
 }

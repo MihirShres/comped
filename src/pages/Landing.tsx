@@ -28,13 +28,6 @@ const FAQ = [
 ];
 
 // Made-up rows for the example results panel. Not real accounts or numbers.
-const EXAMPLE = [
-  { handle: 'miaeats', posted: '1 TikTok + 1 Story', n: 14 },
-  { handle: 'asu.eats', posted: '1 TikTok', n: 9 },
-  { handle: 'phxbites', posted: '1 Story', n: 4 },
-];
-const EXAMPLE_TOTAL = EXAMPLE.reduce((sum, r) => sum + r.n, 0);
-const EXAMPLE_MAX = Math.max(...EXAMPLE.map((r) => r.n));
 
 const RULES = [
   ['48 hrs', 'Creators post within 48 hours of the visit, or it counts as a missed post.'],
@@ -92,26 +85,6 @@ export default function Landing() {
           <li>A follower comes in and shows the code at the register.</li>
           <li>The restaurant enters it, and it counts for that creator.</li>
         </ol>
-
-        <figure className="lp-example">
-          <figcaption><span>Customers by creator</span><span className="lp-tag">Example</span></figcaption>
-          <div className="lp-ex-total"><strong>{EXAMPLE_TOTAL}</strong><span>customers from codes this month</span></div>
-          <ul className="lp-ex-rows">
-            {EXAMPLE.map((r) => (
-              <li className="lp-ex-row" key={r.handle}>
-                <span className="lp-ex-av" aria-hidden="true">{r.handle[0]!.toUpperCase()}</span>
-                <div>
-                  <div className="lp-ex-name">@{r.handle}</div>
-                  <div className="lp-ex-meta">{r.posted}</div>
-                  <div className="lp-ex-bar" aria-hidden="true"><i style={{ width: Math.round((r.n / EXAMPLE_MAX) * 100) + '%' }} /></div>
-                </div>
-                <div className="lp-ex-n">{r.n}<small>customers</small></div>
-              </li>
-            ))}
-          </ul>
-          <div className="lp-ex-code"><b>MIAEATS42</b><span>A follower code, as shown at the register.</span></div>
-        </figure>
-        <p className="lp-fine">Example only. The names, code and numbers are made up to show what a restaurant sees on its results screen.</p>
 
         <ul className="lp-outcomes">
           <li><strong>Restaurants</strong>see which creators bring people through the door.</li>
