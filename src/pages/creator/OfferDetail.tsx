@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { supabase, money, errMsg, safePhoto, loadRates, offerComp, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
+import { supabase, money, errMsg, loadRates, offerComp, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
-import { ErrorNote, Header, Logo, Spinner } from '../../ui';
+import { Cover, ErrorNote, Header, Logo, Spinner } from '../../ui';
 
 const TIMES = ['11:30', '12:30', '17:30', '18:30', '19:30', '20:30'];
 
@@ -83,7 +83,7 @@ export default function OfferDetail() {
   return (
     <div className="page no-pad-top">
       <div className="hero" style={{ background: b.brand_color + '33' }}>
-        {safePhoto(b.photo_url) && <img className="hero-photo" src={safePhoto(b.photo_url)!} alt="" />}
+        <Cover business={b} className="hero-photo" />
         <button className="circle-btn" aria-label="Back" onClick={() => nav(-1)}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16130F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
         </button>

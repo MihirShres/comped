@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, safePhoto, loadRates, offerComp, type Offer, type RateRow } from '../../lib';
+import { supabase, money, loadRates, offerComp, type Offer, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
-import { Empty, ErrorNote, Logo, Spinner } from '../../ui';
+import { Cover, Empty, ErrorNote, Logo, Spinner, Thumb } from '../../ui';
 
 export default function Discover() {
   const { profile } = useAuth();
@@ -90,7 +90,7 @@ export default function Discover() {
             {featured.map((o) => (
               <Link key={o.id} to={`/offer/${o.id}`} className="feature-card">
                 <div className="feature-img" style={{ background: tint(o.businesses?.brand_color) }}>
-                  {safePhoto(o.businesses?.photo_url) && <img src={safePhoto(o.businesses?.photo_url)!} alt="" />}
+                  {o.businesses && <Cover business={o.businesses} />}
                   <span className="chip-white">{money(offerComp(o, tier, rates))} comp</span>
                   {o.businesses?.is_demo && <span className="chip-sample">Sample</span>}
                   {o.businesses && <div className="feature-logo"><Logo business={o.businesses} size={44} /></div>}
@@ -107,7 +107,7 @@ export default function Discover() {
               <div className="list">
                 {rest.map((o) => (
                   <Link key={o.id} to={`/offer/${o.id}`} className="row">
-                    {o.businesses && <Logo business={o.businesses} size={52} />}
+                    {o.businesses && <Thumb business={o.businesses} size={56} />}
                     <div className="row-main">
                       <div className="row-title">{o.businesses?.name}</div>
                       <div className="row-meta">{[o.businesses?.neighborhood, o.deliverables].filter(Boolean).join(' · ')}{o.businesses?.is_demo ? ' · Sample' : ''}</div>

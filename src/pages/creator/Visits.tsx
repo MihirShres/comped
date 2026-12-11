@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, money, fmtWhen, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { Empty, ErrorNote, Header, Logo, Spinner, StatusPill } from '../../ui';
+import { Empty, ErrorNote, Header, Spinner, StatusPill, Thumb } from '../../ui';
 
 const ACTIVE = ['booked', 'redeemed', 'submitted', 'changes_requested'];
 
@@ -50,7 +50,7 @@ export default function Visits() {
 function VisitRow({ c }: { c: Claim }) {
   return (
     <Link to={`/visits/${c.id}`} className="row">
-      {c.businesses && <Logo business={c.businesses} size={48} />}
+      {c.businesses && <Thumb business={c.businesses} size={52} />}
       <div className="row-main">
         <div className="row-title">{c.businesses?.name}</div>
         <div className="row-meta">{fmtWhen(c.visit_at)} · {money(c.comp_cents)}</div>

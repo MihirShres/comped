@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, errMsg, type Role } from '../lib';
+import { supabase, errMsg, STOCK, type Role } from '../lib';
 import { ErrorNote } from '../ui';
 
 export default function AuthPage() {
@@ -57,9 +57,9 @@ export default function AuthPage() {
   return (
     <div className="page auth">
       <div className="hero-tiles" aria-hidden="true">
-        <div style={{ background: '#D9CBB8', gridRow: 'span 2' }} />
-        <div style={{ background: '#BFC8BC' }} />
-        <div style={{ background: '#C9B7A0' }} />
+        <div style={{ background: '#D9CBB8', gridRow: 'span 2' }}><Tile src={STOCK.tacos} /></div>
+        <div style={{ background: '#BFC8BC' }}><Tile src={STOCK.latte} /></div>
+        <div style={{ background: '#C9B7A0' }}><Tile src={STOCK.pizza} /></div>
       </div>
       <div className="wordmark">comped</div>
       <h1 className="display">Great food,<br />on the house.</h1>
@@ -101,4 +101,10 @@ export default function AuthPage() {
       </button>
     </div>
   );
+}
+
+function Tile({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return <img src={src} alt="" onError={() => setFailed(true)} />;
 }

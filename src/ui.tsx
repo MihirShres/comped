@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Business, ClaimStatus } from './lib';
-import { STATUS_LABEL } from './lib';
+import { STATUS_LABEL, coverPhoto } from './lib';
 
 export function Logo({ business, size = 44 }: { business: Pick<Business, 'name' | 'brand_color'>; size?: number }) {
   const initials = business.name
@@ -121,4 +121,20 @@ export function ErrorNote({ msg }: { msg: string | null }) {
       {msg}
     </div>
   );
+}
+
+// Cover photo for a business. Renders nothing if there is no photo or it fails to load, so the tinted box behind it shows instead.
+export function Cover({ business, className }: { business: Pick<Business, 'photo_url' | 'category'>; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const src = coverPhoto(business);
+  if (!src || failed) return null;
+  return <img className={className} src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
+}
+
+// Small square photo for list rows; falls back to the logo tile.
+export function Thumb({ business, size = 52 }: { business: Pick<Business, 'photo_url' | 'category' | 'name' | 'brand_color'>; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const src = coverPhoto(business);
+  if (!src || failed) return <Logo business={business} size={size} />;
+  return <img className="thumb" style={{ width: size, height: size }} src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
 }

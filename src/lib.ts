@@ -44,6 +44,24 @@ export interface Business {
 
 export const safePhoto = (url: string | null | undefined) => (url && url.startsWith('https://') ? url : null);
 
+// Free-to-use Unsplash photos, used when a business hasn't uploaded its own cover photo.
+export const stock = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
+export const STOCK = {
+  tacos: stock('photo-1599974579688-8dbdd335c77f'),
+  latte: stock('photo-1511920170033-f8396924c348'),
+  burger: stock('photo-1568901346375-23c9450c58cd'),
+  pizza: stock('photo-1513104890138-7c749659a591'),
+  croissant: stock('photo-1623334044303-241021148842'),
+};
+const CATEGORY_PHOTO: Record<string, string> = {
+  Restaurant: STOCK.burger,
+  'Café': STOCK.latte,
+  Bakery: STOCK.croissant,
+  Dessert: STOCK.croissant,
+  'Food truck': STOCK.tacos,
+};
+export const coverPhoto = (b: { photo_url: string | null; category: string }) => safePhoto(b.photo_url) ?? CATEGORY_PHOTO[b.category] ?? null;
+
 export interface Offer {
   id: string;
   business_id: string;
