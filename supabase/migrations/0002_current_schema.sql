@@ -1,7 +1,7 @@
 -- Comped: full current schema, generated from the live Supabase project on 2026-12-11.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
--- The 8 sample restaurants (is_demo = true) are data, so they are not in this file.
+-- The 8 sample restaurants (is_demo = true) are data, so they are in supabase/seed_sample_restaurants.sql instead.
 -- Supabase's default grants on tables for anon/authenticated are assumed; row-level security below is what restricts access.
 
 create extension if not exists pg_cron;

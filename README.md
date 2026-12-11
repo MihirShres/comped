@@ -9,7 +9,7 @@ Stack: React + Vite (mobile-first web app, installable to the home screen) on Su
 
 ## Database
 
-Your Supabase project is **comped** (`defpepvvmnjzyblpspya`) and the schema is already live. `supabase/migrations/0001_core_schema.sql` is a copy for reference.
+Your Supabase project is **comped** (`tyskubktlcajuvbvabsy`) and the schema is already live. `supabase/migrations/0001_core_schema.sql` is a copy for reference.
 
 The security rules live in the database:
 - Creators only see their own visits. Businesses only see visits to their own business.
@@ -38,7 +38,7 @@ Supabase sign-in emails (confirmation, password reset) still need the **Site URL
 
 ## Database
 
-The live database is the Supabase project `comped` (`defpepvvmnjzyblpspya`). `supabase/migrations/0002_current_schema.sql` is the full current schema (tables, functions, triggers, row-level security, the rate card and the scheduled job), exported from the live project. `0001_core_schema.sql` is the first version only, kept for history. Changes to the live database are made in Supabase, so re-export `0002` after any schema change.
+The live database is the Supabase project `comped` (`tyskubktlcajuvbvabsy`). `supabase/migrations/0002_current_schema.sql` is the full current schema (tables, functions, triggers, row-level security, the rate card and the scheduled job), exported from the live project. `0001_core_schema.sql` is the first version only, kept for history. Changes to the live database are made in Supabase, so re-export `0002` after any schema change. On a fresh project run `0002`, then `0004`, then `supabase/seed_sample_restaurants.sql` for the 8 sample restaurants.
 
 ## Before inviting real users
 
