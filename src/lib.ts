@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
 // The publishable key is meant to ship in browser code; row-level security in the database protects the data.
-const url = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://defpepvvmnjzyblpspya.supabase.co';
-const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) || 'sb_publishable_SzIrKjVzeFCqCp77zd9DRg_18Sr5Zbo';
+export const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://defpepvvmnjzyblpspya.supabase.co';
+export const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) || 'sb_publishable_SzIrKjVzeFCqCp77zd9DRg_18Sr5Zbo';
 
-export const supabase = createClient(url, key, {
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
@@ -32,6 +32,8 @@ export interface Profile {
   customers_sent: number;
   verified: boolean;
   created_at: string;
+  // null only for a Google or Apple account that hasn't finished signing up
+  agreed_at?: string | null;
 }
 
 export interface Business {

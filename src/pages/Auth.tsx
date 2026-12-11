@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase, errMsg, type Role } from '../lib';
 import { BackChevron, ErrorNote } from '../ui';
+import { OAuthButtons } from '../components/OAuthButtons';
 
 const LAST_EMAIL = 'comped-last-email';
 const lastEmail = () => { try { return localStorage.getItem(LAST_EMAIL) ?? ''; } catch { return ''; } };
@@ -77,18 +78,22 @@ export default function AuthPage() {
         <h1 className="display">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
         <p className="muted">
           {mode === 'signin'
-            ? 'Sign in with the email and password you joined with.'
+            ? 'Sign in the same way you joined.'
             : role === 'business' ? 'List your restaurant and post your first offer in a few minutes.' : 'Add your handle next, then start claiming comps.'}
         </p>
       </div>
 
+      {mode === 'signup' && (
+        <div className="segmented" role="radiogroup" aria-label="I am a">
+          <button type="button" role="radio" aria-checked={role === 'creator'} className={role === 'creator' ? 'on' : ''} onClick={() => setRole('creator')}>I'm a creator</button>
+          <button type="button" role="radio" aria-checked={role === 'business'} className={role === 'business' ? 'on' : ''} onClick={() => setRole('business')}>I own a business</button>
+        </div>
+      )}
+      <OAuthButtons role={mode === 'signup' ? role : null} onError={setError} />
+
       <form onSubmit={submit} className="form" method="post" action="#">
         {mode === 'signup' && (
           <>
-            <div className="segmented" role="radiogroup" aria-label="I am a">
-              <button type="button" role="radio" aria-checked={role === 'creator'} className={role === 'creator' ? 'on' : ''} onClick={() => setRole('creator')}>I'm a creator</button>
-              <button type="button" role="radio" aria-checked={role === 'business'} className={role === 'business' ? 'on' : ''} onClick={() => setRole('business')}>I own a business</button>
-            </div>
             <label className="field">
               <span>{role === 'business' ? 'Your name' : 'Full name'}</span>
               <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoComplete="name" />

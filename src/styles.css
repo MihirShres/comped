@@ -643,3 +643,11 @@ a.row:active .row-title, a.card:active strong:first-child { opacity: 0.7; }
 
 /* Visually hidden content must stay hidden even on inputs and tables that set their own width. */
 .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; margin: -1px !important; border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+
+/* Google and Apple sign in */
+.oauth { display: flex; flex-direction: column; gap: var(--s-3); }
+.oauth .btn { position: relative; }
+.btn.oauth-apple { background: #000; color: var(--white); }
+.oauth-last { font-size: var(--fs-2xs); font-weight: 600; padding: 2px 8px; border-radius: var(--r-full); background: var(--brand-soft); color: var(--brand-ink); }
+.or-line { display: flex; align-items: center; gap: var(--s-3); color: var(--muted); font-size: var(--fs-sm); }
+.or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: var(--line); }

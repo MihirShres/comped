@@ -34,6 +34,7 @@ import Inbox from './pages/Inbox';
 import CreatorPublic from './pages/CreatorPublic';
 import Onboarding from './pages/creator/Onboarding';
 import RequestRestaurant from './pages/creator/Request';
+import FinishSignup from './pages/FinishSignup';
 
 export default function App() {
   const { session, profile, business, loading } = useAuth();
@@ -59,6 +60,21 @@ export default function App() {
           <Route path="/for-creators" element={<ForCreators />} />
           <Route path="/join" element={<AuthPage />} />
           <Route path="*" element={<Landing />} />
+        </Routes>
+      </div>
+    );
+  }
+
+  // Google and Apple skip the sign-up form, so they pick a role and confirm 18+ here once.
+  if (profile.agreed_at === null) {
+    return (
+      <div className="app">
+        <Routes>
+          <Route path="/rules" element={<Rules />} />
+          <Route path="/terms" element={<Legal kind="terms" />} />
+          <Route path="/privacy" element={<Legal kind="privacy" />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="*" element={<FinishSignup />} />
         </Routes>
       </div>
     );
