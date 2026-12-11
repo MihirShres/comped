@@ -25,17 +25,20 @@ npm run dev
 
 Open http://localhost:5173. The `.env` file already points at your project. The publishable key is safe to ship in a browser app.
 
-## Deploy to Vercel (about 5 minutes)
+## Deploy (GitHub Pages)
 
-1. Push this folder to a new GitHub repo.
-2. In Vercel, go to **Add New → Project**, import the repo, and keep the Vite defaults.
-3. Under **Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` with the values from `.env`.
-4. Deploy. `vercel.json` already handles page refreshes on deep links.
-5. In Supabase, go to **Authentication → URL Configuration**:
-   - Set **Site URL** to your Vercel URL, e.g. `https://comped.vercel.app`.
-   - Add the same URL under **Redirect URLs**.
+The site deploys by itself. Every push to `main` runs `.github/workflows/pages.yml`, which builds the app with `VITE_BASE=/comped/`, copies `index.html` to `404.html` so deep links work, and publishes to GitHub Pages.
 
-   This makes the sign-up confirmation emails link back to the live app.
+- Live site: https://mihirshres.github.io/comped/
+- Check a deploy: the **Actions** tab on GitHub (build, then deploy).
+- Pages source is set to **GitHub Actions** under repo Settings → Pages.
+- `vercel.json` is left over from an earlier plan and is not used.
+
+Supabase sign-in emails (confirmation, password reset) still need the **Site URL** set to the live site under Supabase → Authentication → URL Configuration. Until then, accounts are confirmed automatically by a database trigger and email-based password reset is off.
+
+## Database
+
+The live database is the Supabase project `comped` (`defpepvvmnjzyblpspya`). `supabase/migrations/0002_current_schema.sql` is the full current schema (tables, functions, triggers, row-level security, the rate card and the scheduled job), exported from the live project. `0001_core_schema.sql` is the first version only, kept for history. Changes to the live database are made in Supabase, so re-export `0002` after any schema change.
 
 ## Before inviting real users
 

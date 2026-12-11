@@ -1,0 +1,1329 @@
+-- Comped: full current schema, generated from the live Supabase project on 2026-12-11.
+-- Schema and reference data only (the rate card). No user data, no secrets.
+-- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
+-- The 8 sample restaurants (is_demo = true) are data, so they are not in this file.
+-- Supabase's default grants on tables for anon/authenticated are assumed; row-level security below is what restricts access.
+
+create extension if not exists pg_cron;
+
+-- ===== Tables =====
+
+create table public.blocks (
+  business_id uuid not null,
+  creator_id uuid not null,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.businesses (
+  id uuid not null default gen_random_uuid(),
+  owner_id uuid not null,
+  name text not null,
+  category text not null default 'Restaurant'::text,
+  neighborhood text not null default ''::text,
+  address text not null default ''::text,
+  instagram_handle text not null default ''::text,
+  brand_color text not null default '#B4532A'::text,
+  monthly_budget_cents integer not null default 50000,
+  created_at timestamp with time zone not null default now(),
+  is_demo boolean not null default false,
+  photo_url text,
+  description text not null default ''::text,
+  follower_perk text not null default ''::text,
+  paused boolean not null default false,
+  hours text not null default ''::text,
+  website text not null default ''::text,
+  menu_highlights text not null default ''::text,
+  gallery text[] not null default '{}'::text[],
+  rating_avg numeric(3,2),
+  rating_count integer not null default 0,
+  verified boolean not null default false
+);
+
+create table public.claims (
+  id uuid not null default gen_random_uuid(),
+  code text not null,
+  offer_id uuid not null,
+  business_id uuid not null,
+  creator_id uuid not null,
+  visit_at timestamp with time zone not null,
+  status text not null default 'booked'::text,
+  comp_cents integer not null,
+  bill_cents integer,
+  redeemed_at timestamp with time zone,
+  post_url text,
+  submitted_at timestamp with time zone,
+  review_note text,
+  reviewed_at timestamp with time zone,
+  created_at timestamp with time zone not null default now(),
+  package text,
+  tier integer,
+  fee_cents integer not null default 0,
+  deadline_at timestamp with time zone,
+  changes_count integer not null default 0,
+  auto_approved boolean not null default false,
+  disclosure_ok boolean not null default false,
+  approved_at timestamp with time zone,
+  creator_rating integer,
+  business_rating integer,
+  reminded boolean not null default false,
+  coming_at timestamp with time zone,
+  coming_note text not null default ''::text
+);
+
+create table public.code_redemptions (
+  id uuid not null default gen_random_uuid(),
+  business_id uuid not null,
+  creator_id uuid not null,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.invites (
+  id uuid not null default gen_random_uuid(),
+  offer_id uuid not null,
+  business_id uuid not null,
+  creator_id uuid not null,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.leads (
+  id uuid not null default gen_random_uuid(),
+  kind text not null,
+  name text not null,
+  business_name text not null default ''::text,
+  contact text not null,
+  area text not null default ''::text,
+  note text not null default ''::text,
+  handled boolean not null default false,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.messages (
+  id uuid not null default gen_random_uuid(),
+  claim_id uuid not null,
+  sender_id uuid not null,
+  body text not null,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.notifications (
+  id uuid not null default gen_random_uuid(),
+  user_id uuid not null,
+  title text not null,
+  body text not null default ''::text,
+  link text not null default ''::text,
+  read boolean not null default false,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.offers (
+  id uuid not null default gen_random_uuid(),
+  business_id uuid not null,
+  comp_cents integer not null,
+  deliverables text not null,
+  post_window_hours integer not null default 48,
+  min_followers integer not null default 0,
+  spots_total integer not null,
+  spots_claimed integer not null default 0,
+  visit_days integer[] not null default '{0,1,2,3,4,5,6}'::integer[],
+  notes text not null default ''::text,
+  active boolean not null default true,
+  created_at timestamp with time zone not null default now(),
+  package text,
+  tiers integer[] not null default '{1,2,3}'::integer[],
+  bonus_cents integer not null default 0,
+  visit_note text not null default ''::text
+);
+
+create table public.profiles (
+  id uuid not null,
+  role text not null,
+  full_name text not null default ''::text,
+  handle text,
+  platform text,
+  followers integer not null default 0,
+  created_at timestamp with time zone not null default now(),
+  tier integer not null default 1,
+  tier_locked boolean not null default false,
+  status text not null default 'active'::text,
+  suspended_until timestamp with time zone,
+  strikes integer not null default 0,
+  promo_code text,
+  is_admin boolean not null default false,
+  bio text not null default ''::text,
+  city text not null default ''::text,
+  rating_avg numeric(3,2),
+  rating_count integer not null default 0,
+  posts_approved integer not null default 0,
+  posts_on_time integer not null default 0,
+  customers_sent integer not null default 0,
+  verified boolean not null default false
+);
+
+create table public.rate_card (
+  package text not null,
+  label text not null,
+  tier integer not null,
+  comp_cents integer not null,
+  fee_cents integer not null,
+  sort integer not null
+);
+
+create table public.reports (
+  id uuid not null default gen_random_uuid(),
+  claim_id uuid,
+  reporter_id uuid not null,
+  body text not null,
+  resolved boolean not null default false,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.restaurant_requests (
+  id uuid not null default gen_random_uuid(),
+  name text not null,
+  area text not null default ''::text,
+  requested_by uuid not null,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.saved_offers (
+  creator_id uuid not null,
+  offer_id uuid not null,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.strikes (
+  id uuid not null default gen_random_uuid(),
+  creator_id uuid not null,
+  claim_id uuid,
+  reason text not null,
+  created_at timestamp with time zone not null default now()
+);
+
+-- ===== Constraints =====
+
+alter table public.blocks add constraint blocks_pkey PRIMARY KEY (business_id, creator_id);
+alter table public.businesses add constraint businesses_pkey PRIMARY KEY (id);
+alter table public.claims add constraint claims_pkey PRIMARY KEY (id);
+alter table public.code_redemptions add constraint code_redemptions_pkey PRIMARY KEY (id);
+alter table public.invites add constraint invites_pkey PRIMARY KEY (id);
+alter table public.leads add constraint leads_pkey PRIMARY KEY (id);
+alter table public.messages add constraint messages_pkey PRIMARY KEY (id);
+alter table public.notifications add constraint notifications_pkey PRIMARY KEY (id);
+alter table public.offers add constraint offers_pkey PRIMARY KEY (id);
+alter table public.profiles add constraint profiles_pkey PRIMARY KEY (id);
+alter table public.rate_card add constraint rate_card_pkey PRIMARY KEY (package, tier);
+alter table public.reports add constraint reports_pkey PRIMARY KEY (id);
+alter table public.restaurant_requests add constraint restaurant_requests_pkey PRIMARY KEY (id);
+alter table public.saved_offers add constraint saved_offers_pkey PRIMARY KEY (creator_id, offer_id);
+alter table public.strikes add constraint strikes_pkey PRIMARY KEY (id);
+alter table public.businesses add constraint businesses_owner_id_key UNIQUE (owner_id);
+alter table public.claims add constraint claims_code_key UNIQUE (code);
+alter table public.invites add constraint invites_offer_id_creator_id_key UNIQUE (offer_id, creator_id);
+alter table public.profiles add constraint profiles_promo_code_key UNIQUE (promo_code);
+alter table public.businesses add constraint businesses_brand_color_check CHECK ((brand_color ~ '^#[0-9A-Fa-f]{6}$'::text));
+alter table public.businesses add constraint businesses_description_check CHECK ((char_length(description) <= 300));
+alter table public.businesses add constraint businesses_follower_perk_check CHECK ((char_length(follower_perk) <= 80));
+alter table public.businesses add constraint businesses_hours_check CHECK ((char_length(hours) <= 200));
+alter table public.businesses add constraint businesses_menu_highlights_check CHECK ((char_length(menu_highlights) <= 400));
+alter table public.businesses add constraint businesses_monthly_budget_cents_check CHECK ((monthly_budget_cents >= 0));
+alter table public.businesses add constraint businesses_name_check CHECK (((char_length(name) >= 1) AND (char_length(name) <= 80)));
+alter table public.businesses add constraint businesses_website_check CHECK ((char_length(website) <= 200));
+alter table public.claims add constraint claims_business_rating_check CHECK (((business_rating >= 1) AND (business_rating <= 5)));
+alter table public.claims add constraint claims_creator_rating_check CHECK (((creator_rating >= 1) AND (creator_rating <= 5)));
+alter table public.claims add constraint claims_status_check CHECK ((status = ANY (ARRAY['booked'::text, 'redeemed'::text, 'submitted'::text, 'approved'::text, 'changes_requested'::text, 'cancelled'::text, 'expired'::text, 'no_post'::text, 'no_show'::text])));
+alter table public.leads add constraint leads_area_check CHECK ((char_length(area) <= 60));
+alter table public.leads add constraint leads_business_name_check CHECK ((char_length(business_name) <= 80));
+alter table public.leads add constraint leads_contact_check CHECK (((char_length(contact) >= 5) AND (char_length(contact) <= 120)));
+alter table public.leads add constraint leads_kind_check CHECK ((kind = ANY (ARRAY['restaurant'::text, 'creator'::text])));
+alter table public.leads add constraint leads_name_check CHECK (((char_length(name) >= 2) AND (char_length(name) <= 80)));
+alter table public.leads add constraint leads_note_check CHECK ((char_length(note) <= 400));
+alter table public.messages add constraint messages_body_check CHECK (((char_length(body) >= 1) AND (char_length(body) <= 600)));
+alter table public.offers add constraint offers_bonus_cents_check CHECK (((bonus_cents >= 0) AND (bonus_cents <= 20000)));
+alter table public.offers add constraint offers_comp_cents_check CHECK (((comp_cents >= 500) AND (comp_cents <= 50000)));
+alter table public.offers add constraint offers_deliverables_check CHECK (((char_length(deliverables) >= 1) AND (char_length(deliverables) <= 200)));
+alter table public.offers add constraint offers_min_followers_check CHECK ((min_followers >= 0));
+alter table public.offers add constraint offers_post_window_hours_check CHECK (((post_window_hours >= 12) AND (post_window_hours <= 336)));
+alter table public.offers add constraint offers_spots_total_check CHECK (((spots_total >= 1) AND (spots_total <= 100)));
+alter table public.offers add constraint offers_visit_note_check CHECK ((char_length(visit_note) <= 160));
+alter table public.profiles add constraint profiles_bio_check CHECK ((char_length(bio) <= 200));
+alter table public.profiles add constraint profiles_city_check CHECK ((char_length(city) <= 60));
+alter table public.profiles add constraint profiles_followers_check CHECK ((followers >= 0));
+alter table public.profiles add constraint profiles_platform_check CHECK ((platform = ANY (ARRAY['instagram'::text, 'tiktok'::text])));
+alter table public.profiles add constraint profiles_role_check CHECK ((role = ANY (ARRAY['creator'::text, 'business'::text])));
+alter table public.profiles add constraint profiles_status_check CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text, 'removed'::text])));
+alter table public.profiles add constraint profiles_tier_check CHECK (((tier >= 1) AND (tier <= 3)));
+alter table public.rate_card add constraint rate_card_tier_check CHECK (((tier >= 1) AND (tier <= 3)));
+alter table public.reports add constraint reports_body_check CHECK (((char_length(body) >= 1) AND (char_length(body) <= 600)));
+alter table public.restaurant_requests add constraint restaurant_requests_area_check CHECK ((char_length(area) <= 60));
+alter table public.restaurant_requests add constraint restaurant_requests_name_check CHECK (((char_length(name) >= 2) AND (char_length(name) <= 80)));
+alter table public.blocks add constraint blocks_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
+alter table public.blocks add constraint blocks_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.businesses add constraint businesses_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.claims add constraint claims_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
+alter table public.claims add constraint claims_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.claims add constraint claims_offer_id_fkey FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE;
+alter table public.code_redemptions add constraint code_redemptions_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
+alter table public.code_redemptions add constraint code_redemptions_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.invites add constraint invites_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
+alter table public.invites add constraint invites_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.invites add constraint invites_offer_id_fkey FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE;
+alter table public.messages add constraint messages_claim_id_fkey FOREIGN KEY (claim_id) REFERENCES claims(id) ON DELETE CASCADE;
+alter table public.messages add constraint messages_sender_id_fkey FOREIGN KEY (sender_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.notifications add constraint notifications_user_id_fkey FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.offers add constraint offers_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
+alter table public.profiles add constraint profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table public.reports add constraint reports_claim_id_fkey FOREIGN KEY (claim_id) REFERENCES claims(id) ON DELETE CASCADE;
+alter table public.reports add constraint reports_reporter_id_fkey FOREIGN KEY (reporter_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.restaurant_requests add constraint restaurant_requests_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.saved_offers add constraint saved_offers_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.saved_offers add constraint saved_offers_offer_id_fkey FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE;
+alter table public.strikes add constraint strikes_claim_id_fkey FOREIGN KEY (claim_id) REFERENCES claims(id) ON DELETE SET NULL;
+alter table public.strikes add constraint strikes_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
+
+-- ===== Indexes =====
+
+CREATE INDEX blocks_creator_id_idx ON public.blocks USING btree (creator_id);
+CREATE INDEX claims_business_id_idx ON public.claims USING btree (business_id);
+CREATE INDEX claims_creator_id_idx ON public.claims USING btree (creator_id);
+CREATE INDEX claims_offer_id_idx ON public.claims USING btree (offer_id);
+CREATE INDEX code_redemptions_business_id_idx ON public.code_redemptions USING btree (business_id);
+CREATE INDEX code_redemptions_creator_id_idx ON public.code_redemptions USING btree (creator_id);
+CREATE INDEX invites_business_id_created_at_idx ON public.invites USING btree (business_id, created_at);
+CREATE INDEX invites_creator_id_idx ON public.invites USING btree (creator_id);
+CREATE INDEX messages_claim_id_created_at_idx ON public.messages USING btree (claim_id, created_at);
+CREATE INDEX messages_sender_id_idx ON public.messages USING btree (sender_id);
+CREATE INDEX notifications_user_id_created_at_idx ON public.notifications USING btree (user_id, created_at DESC);
+CREATE INDEX offers_business_id_idx ON public.offers USING btree (business_id);
+CREATE INDEX reports_claim_id_idx ON public.reports USING btree (claim_id);
+CREATE INDEX reports_reporter_id_idx ON public.reports USING btree (reporter_id);
+CREATE UNIQUE INDEX restaurant_requests_lower_requested_by_idx ON public.restaurant_requests USING btree (lower(name), requested_by);
+CREATE INDEX restaurant_requests_requested_by_idx ON public.restaurant_requests USING btree (requested_by);
+CREATE INDEX saved_offers_offer_id_idx ON public.saved_offers USING btree (offer_id);
+CREATE INDEX strikes_creator_id_idx ON public.strikes USING btree (creator_id);
+
+-- ===== Functions =====
+
+CREATE OR REPLACE FUNCTION public.add_strike(p_creator uuid, p_claim uuid, p_reason text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_n int;
+begin
+  insert into public.strikes (creator_id, claim_id, reason) values (p_creator, p_claim, p_reason);
+  update public.profiles set strikes = strikes + 1 where id = p_creator returning strikes into v_n;
+  if v_n >= 2 then
+    update public.profiles set status = 'removed', suspended_until = null where id = p_creator;
+  else
+    update public.profiles set status = 'suspended', suspended_until = now() + interval '30 days' where id = p_creator;
+  end if;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_announce(p_title text, p_body text, p_role text)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_n int;
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  if char_length(trim(coalesce(p_title, ''))) < 3 then raise exception 'Add a title'; end if;
+  if p_role not in ('creator', 'business', 'all') then raise exception 'Pick who gets it'; end if;
+  insert into public.notifications (user_id, title, body, link)
+  select p.id, left(trim(p_title), 120), left(trim(coalesce(p_body, '')), 300), ''
+    from public.profiles p
+   where (p_role = 'all' or p.role = p_role) and p.status <> 'removed'
+     and not exists (select 1 from public.businesses b where b.owner_id = p.id and b.is_demo);
+  get diagnostics v_n = row_count;
+  return v_n;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_decide_claim(p_claim_id uuid, p_approve boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_claim public.claims;
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  select * into v_claim from public.claims where id = p_claim_id for update;
+  if not found then raise exception 'Claim not found'; end if;
+  if v_claim.status not in ('submitted','changes_requested','redeemed','no_post') then raise exception 'This visit cannot be decided'; end if;
+  if p_approve then
+    update public.claims set status = 'approved', approved_at = now(), reviewed_at = now() where id = p_claim_id;
+  else
+    update public.claims set status = 'no_post', reviewed_at = now() where id = p_claim_id;
+    if v_claim.status <> 'no_post' then perform public.add_strike(v_claim.creator_id, v_claim.id, 'Post rejected by Comped'); end if;
+  end if;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_handle_lead(p_id uuid, p_handled boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  update public.leads set handled = p_handled where id = p_id;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_resolve_report(p_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  update public.reports set resolved = true where id = p_id;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_set_business(p_id uuid, p_paused boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  update public.businesses set paused = p_paused where id = p_id;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_set_creator(p_id uuid, p_tier integer, p_status text, p_clear_strikes boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  update public.profiles set
+    tier = coalesce(p_tier, tier),
+    tier_locked = case when p_tier is null then tier_locked else true end,
+    status = coalesce(p_status, status),
+    suspended_until = case when p_status = 'active' then null when p_status = 'suspended' then now() + interval '30 days' else suspended_until end,
+    strikes = case when p_clear_strikes then 0 else strikes end
+  where id = p_id and role = 'creator';
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_verify(p_kind text, p_id uuid, p_on boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_owner uuid;
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  if p_kind = 'creator' then
+    update public.profiles set verified = p_on where id = p_id and role = 'creator';
+    if p_on then perform public.notify(p_id, 'You''re verified', 'Comped checked your account and follower count. Restaurants now see a verified badge.', '/profile'); end if;
+  elsif p_kind = 'business' then
+    update public.businesses set verified = p_on where id = p_id returning owner_id into v_owner;
+    if p_on then perform public.notify(v_owner, 'Your restaurant is verified', 'Creators now see a verified badge on your listing.', '/'); end if;
+  else
+    raise exception 'Unknown kind';
+  end if;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.announce_visit(p_claim_id uuid, p_note text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_claim public.claims; v_owner uuid; v_handle text; v_note text := left(trim(coalesce(p_note, '')), 80);
+begin
+  select * into v_claim from public.claims where id = p_claim_id for update;
+  if not found or v_claim.creator_id <> auth.uid() then raise exception 'Claim not found'; end if;
+  if v_claim.status <> 'booked' or v_claim.visit_at < now() then raise exception 'This code is no longer active'; end if;
+  if v_claim.coming_at is not null and v_claim.coming_at > now() - interval '3 hours' then raise exception 'You already told them you''re coming'; end if;
+  update public.claims set coming_at = now(), coming_note = v_note where id = p_claim_id;
+  select b.owner_id into v_owner from public.businesses b where b.id = v_claim.business_id;
+  select '@' || coalesce(nullif(p.handle, ''), p.full_name) into v_handle from public.profiles p where p.id = v_claim.creator_id;
+  perform public.notify(v_owner, v_handle || ' is coming in today', coalesce(nullif(v_note, ''), 'They''ll show their Comped code at the table.'), '/visit/' || p_claim_id);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.auto_confirm_user()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if new.email_confirmed_at is null then
+    new.email_confirmed_at := now();
+  end if;
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.block_creator(p_creator_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_biz uuid;
+begin
+  select b.id into v_biz from public.businesses b where b.owner_id = auth.uid();
+  if v_biz is null then raise exception 'Only a business can do this'; end if;
+  insert into public.blocks (business_id, creator_id) values (v_biz, p_creator_id) on conflict do nothing;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.block_demo_claims()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if exists (select 1 from public.businesses b where b.id = new.business_id and b.is_demo) then
+    raise exception 'This is a sample listing. Real offers appear here as local spots join.';
+  end if;
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.business_posts(p_business uuid)
+ RETURNS TABLE(handle text, post_url text, approved_at timestamp with time zone)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select p.handle, c.post_url, c.approved_at from public.claims c join public.profiles p on p.id = c.creator_id
+   where c.business_id = p_business and c.status = 'approved' and c.post_url is not null
+   order by c.approved_at desc nulls last limit 12
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.cancel_claim(p_claim_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_claim public.claims;
+begin
+  select * into v_claim from public.claims where id = p_claim_id for update;
+  if not found or v_claim.creator_id <> auth.uid() then raise exception 'Claim not found'; end if;
+  if v_claim.status <> 'booked' then raise exception 'Only an unused code can be given up'; end if;
+  update public.claims set status = 'cancelled' where id = p_claim_id;
+  perform public.release_spot(v_claim.offer_id);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.claim_offer(p_offer_id uuid)
+ RETURNS claims
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_uid uuid := auth.uid();
+  v_offer public.offers; v_biz public.businesses; v_prof public.profiles; v_rate public.rate_card; v_claim public.claims;
+  v_code text; v_comp int; v_fee int := 0;
+begin
+  if v_uid is null then raise exception 'Not signed in'; end if;
+  select * into v_prof from public.profiles where id = v_uid;
+  if v_prof.role <> 'creator' then raise exception 'Only creators can claim offers'; end if;
+  if v_prof.status = 'removed' then raise exception 'Your account was removed after two strikes'; end if;
+  if v_prof.status = 'suspended' and (v_prof.suspended_until is null or v_prof.suspended_until > now()) then
+    raise exception 'Your account is suspended until %', to_char(v_prof.suspended_until, 'Mon DD');
+  end if;
+  if v_prof.handle is null or v_prof.handle = '' then raise exception 'Add your social handle to your profile first'; end if;
+
+  select * into v_offer from public.offers where id = p_offer_id for update;
+  if not found or not v_offer.active then raise exception 'This offer is no longer available'; end if;
+  select * into v_biz from public.businesses where id = v_offer.business_id;
+  if v_biz.paused then raise exception 'This offer is no longer available'; end if;
+  if exists (select 1 from public.blocks b where b.business_id = v_biz.id and b.creator_id = v_uid) then
+    raise exception 'This offer is not available to you';
+  end if;
+
+  if v_offer.package is not null then
+    if not (v_prof.tier = any (v_offer.tiers)) then raise exception 'This offer is not open to your tier'; end if;
+    select * into v_rate from public.rate_card r where r.package = v_offer.package and r.tier = v_prof.tier;
+    v_comp := v_rate.comp_cents + v_offer.bonus_cents;
+    v_fee := v_rate.fee_cents;
+  else
+    if v_prof.followers < v_offer.min_followers then raise exception 'This offer needs % followers or more', v_offer.min_followers; end if;
+    v_comp := v_offer.comp_cents;
+  end if;
+
+  if v_offer.spots_claimed >= v_offer.spots_total then raise exception 'All spots are taken'; end if;
+
+  if not exists (select 1 from public.claims c where c.creator_id = v_uid and c.status = 'approved')
+     and exists (select 1 from public.claims c where c.creator_id = v_uid and c.status in ('booked','redeemed','submitted','changes_requested')) then
+    raise exception 'Finish your first visit and get the post approved before claiming another';
+  end if;
+  if exists (select 1 from public.claims c where c.business_id = v_biz.id and c.creator_id = v_uid
+             and c.status not in ('cancelled','expired') and c.visit_at > now() - interval '60 days') then
+    raise exception 'You can visit the same restaurant once every 60 days';
+  end if;
+
+  loop
+    v_code := upper(substr(md5(gen_random_uuid()::text), 1, 6));
+    exit when not exists (select 1 from public.claims where code = v_code);
+  end loop;
+  insert into public.claims (code, offer_id, business_id, creator_id, visit_at, comp_cents, package, tier, fee_cents)
+  values (v_code, v_offer.id, v_offer.business_id, v_uid, now() + interval '7 days', v_comp, v_offer.package, v_prof.tier, v_fee)
+  returning * into v_claim;
+  perform set_config('comped.internal', '1', true);
+  update public.offers set spots_claimed = spots_claimed + 1 where id = v_offer.id;
+  perform set_config('comped.internal', '0', true);
+  return v_claim;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.contact_support(p_body text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_text text := left(trim(coalesce(p_body, '')), 600);
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if char_length(v_text) < 5 then raise exception 'Tell us a bit more'; end if;
+  if (select count(*) from public.reports r where r.reporter_id = auth.uid() and r.created_at > now() - interval '1 day') >= 10 then
+    raise exception 'You''ve sent a lot today. We''ll get back to you.';
+  end if;
+  insert into public.reports (claim_id, reporter_id, body) values (null, auth.uid(), v_text);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.creator_posts(p_creator uuid)
+ RETURNS TABLE(business_name text, post_url text, approved_at timestamp with time zone)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select b.name, c.post_url, c.approved_at from public.claims c join public.businesses b on b.id = c.business_id
+   where c.creator_id = p_creator and c.status = 'approved' and c.post_url is not null
+   order by c.approved_at desc nulls last limit 12
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.fill_offer()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare v_rate public.rate_card;
+begin
+  if new.package is null then
+    if tg_op = 'INSERT' and current_user in ('authenticated', 'anon') then
+      raise exception 'Pick a package';
+    end if;
+    return new;
+  end if;
+  select * into v_rate from public.rate_card r where r.package = new.package and r.tier = 1;
+  if not found then raise exception 'Unknown package'; end if;
+  if new.tiers is null or array_length(new.tiers, 1) is null or not (new.tiers <@ array[1,2,3]) then
+    raise exception 'Pick at least one creator tier';
+  end if;
+  new.deliverables := v_rate.label;
+  new.comp_cents := v_rate.comp_cents + new.bonus_cents;
+  new.min_followers := 0;
+  new.post_window_hours := 48;
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.guard_business_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if current_user in ('authenticated', 'anon') then
+    if tg_op = 'INSERT' then
+      new.is_demo := false; new.paused := false; new.rating_avg := null; new.rating_count := 0; new.verified := false;
+    else
+      new.is_demo := old.is_demo; new.paused := old.paused; new.rating_avg := old.rating_avg; new.rating_count := old.rating_count; new.verified := old.verified;
+    end if;
+  end if;
+  if new.photo_url is not null and new.photo_url !~ '^https://' then new.photo_url := null; end if;
+  if new.website <> '' and new.website !~ '^https://' then new.website := ''; end if;
+  new.gallery := coalesce((select array_agg(u) from (select u from unnest(new.gallery) with ordinality t(u, i) where u ~ '^https://' order by i limit 6) s), '{}');
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.guard_offer_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if new.spots_claimed is distinct from old.spots_claimed and current_setting('comped.internal', true) is distinct from '1' then
+    new.spots_claimed := old.spots_claimed;
+  end if;
+  if new.spots_total < new.spots_claimed then
+    raise exception 'Spots cannot go below the number already claimed';
+  end if;
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.guard_profile_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare v_code text; v_base text;
+begin
+  new.role := old.role;
+  new.created_at := old.created_at;
+  if current_user in ('authenticated', 'anon') then
+    new.tier_locked := old.tier_locked;
+    new.status := old.status;
+    new.suspended_until := old.suspended_until;
+    new.strikes := old.strikes;
+    new.promo_code := old.promo_code;
+    new.is_admin := old.is_admin;
+    new.rating_avg := old.rating_avg;
+    new.rating_count := old.rating_count;
+    new.posts_approved := old.posts_approved;
+    new.posts_on_time := old.posts_on_time;
+    new.customers_sent := old.customers_sent;
+    -- changing the handle or follower count drops the verified badge until Comped re-checks
+    if new.handle is distinct from old.handle or new.followers is distinct from old.followers or new.platform is distinct from old.platform then
+      new.verified := false;
+    else
+      new.verified := old.verified;
+    end if;
+    if old.tier_locked then new.tier := old.tier; end if;
+  end if;
+  if not new.tier_locked then
+    new.tier := case when new.followers >= 10000 then 3 when new.followers >= 5000 then 2 else 1 end;
+  end if;
+  if new.role = 'creator' and new.promo_code is null and coalesce(new.handle, '') <> '' then
+    v_base := upper(left(regexp_replace(new.handle, '[^a-zA-Z0-9]', '', 'g'), 8));
+    if v_base = '' then v_base := 'COMP'; end if;
+    loop
+      v_code := v_base || (10 + floor(random() * 90))::int::text;
+      exit when not exists (select 1 from public.profiles p where p.promo_code = v_code);
+    end loop;
+    new.promo_code := v_code;
+  end if;
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  insert into public.profiles (id, role, full_name)
+  values (new.id,
+          case when new.raw_user_meta_data->>'role' = 'business' then 'business' else 'creator' end,
+          coalesce(left(new.raw_user_meta_data->>'full_name', 80), ''));
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.invite_creator(p_offer_id uuid, p_creator_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_offer public.offers; v_biz public.businesses; v_creator public.profiles;
+begin
+  select * into v_offer from public.offers where id = p_offer_id;
+  if not found then raise exception 'Offer not found'; end if;
+  select * into v_biz from public.businesses where id = v_offer.business_id;
+  if v_biz.owner_id is distinct from auth.uid() then raise exception 'Offer not found'; end if;
+  if not v_offer.active or v_offer.spots_claimed >= v_offer.spots_total then raise exception 'That offer is paused or full'; end if;
+  if v_biz.paused then raise exception 'Your listing is paused'; end if;
+  select * into v_creator from public.profiles where id = p_creator_id and role = 'creator';
+  if not found or v_creator.status <> 'active' then raise exception 'That creator can''t take offers right now'; end if;
+  if not (v_creator.tier = any (v_offer.tiers)) then raise exception 'That offer isn''t open to this creator''s tier'; end if;
+  if exists (select 1 from public.blocks b where b.business_id = v_biz.id and b.creator_id = p_creator_id) then raise exception 'You blocked this creator'; end if;
+  if exists (select 1 from public.invites i where i.offer_id = p_offer_id and i.creator_id = p_creator_id) then raise exception 'Already invited to this offer'; end if;
+  if (select count(*) from public.invites i where i.business_id = v_biz.id and i.created_at > now() - interval '1 day') >= 10 then
+    raise exception 'You can send 10 invites a day';
+  end if;
+  insert into public.invites (offer_id, business_id, creator_id) values (p_offer_id, v_biz.id, p_creator_id);
+  perform public.notify(p_creator_id, v_biz.name || ' invited you', v_offer.deliverables || ' for a comped meal. Tap to see the offer.', '/offer/' || p_offer_id);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.is_admin()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select coalesce((select p.is_admin from public.profiles p where p.id = auth.uid()), false)
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.log_follower_code(p_code text)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_biz uuid; v_creator public.profiles;
+begin
+  select b.id into v_biz from public.businesses b where b.owner_id = auth.uid();
+  if v_biz is null then raise exception 'Only a business can log codes'; end if;
+  select * into v_creator from public.profiles p where p.promo_code = upper(trim(p_code));
+  if not found then raise exception 'No creator has that code'; end if;
+  if not exists (select 1 from public.claims c where c.business_id = v_biz and c.creator_id = v_creator.id
+                 and c.status in ('redeemed','submitted','changes_requested','approved')) then
+    raise exception 'That creator has not visited your business through Comped';
+  end if;
+  insert into public.code_redemptions (business_id, creator_id) values (v_biz, v_creator.id);
+  return v_creator.handle;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.mark_no_show(p_claim_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  raise exception 'No-shows no longer apply. An unused code expires on its own after 7 days.';
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.mark_notifications_read()
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  update public.notifications set read = true where user_id = auth.uid() and not read
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.notify(p_user uuid, p_title text, p_body text, p_link text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if p_user is null then return; end if;
+  insert into public.notifications (user_id, title, body, link) values (p_user, left(p_title, 120), left(coalesce(p_body, ''), 300), coalesce(p_link, ''));
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.on_claim_change()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_owner uuid; v_biz text; v_handle text; v_c text; v_b text;
+begin
+  select b.owner_id, b.name into v_owner, v_biz from public.businesses b where b.id = new.business_id;
+  select '@' || coalesce(nullif(p.handle, ''), p.full_name) into v_handle from public.profiles p where p.id = new.creator_id;
+  v_c := '/visits/' || new.id;
+  v_b := '/visit/' || new.id;
+  if tg_op = 'INSERT' then
+    perform public.notify(v_owner, 'New claim', v_handle || ' claimed your offer. Their code is good for 7 days.', v_b);
+  elsif new.status is distinct from old.status then
+    if new.status = 'cancelled' then
+      perform public.notify(v_owner, 'Code given up', v_handle || ' gave up their code. The spot is open again.', v_b);
+    elsif new.status = 'redeemed' then
+      perform public.notify(new.creator_id, 'Visit redeemed at ' || v_biz, 'Post within 48 hours and submit your link.', v_c);
+    elsif new.status = 'submitted' then
+      perform public.notify(v_owner, 'A post is ready to review', v_handle || ' submitted their post. It auto-approves in 72 hours.', '/reviews');
+    elsif new.status = 'approved' then
+      perform public.notify(new.creator_id, 'Post approved', v_biz || ' approved your post.', v_c);
+      if new.auto_approved then perform public.notify(v_owner, 'Post auto-approved', v_handle || '''s post was approved automatically after 72 hours.', v_b); end if;
+    elsif new.status = 'changes_requested' then
+      perform public.notify(new.creator_id, 'One fix requested', v_biz || ' asked for a change to your post.', v_c);
+    elsif new.status = 'no_post' then
+      perform public.notify(v_owner, 'No post, no fee', v_handle || ' did not post in time.', v_b);
+    elsif new.status = 'expired' then
+      perform public.notify(new.creator_id, 'Code expired', 'Your code for ' || v_biz || ' wasn''t used in 7 days. The spot went back to other creators.', v_c);
+      perform public.notify(v_owner, 'Code expired unused', v_handle || ' didn''t come in. The spot is open again.', v_b);
+    end if;
+  end if;
+  if tg_op = 'UPDATE' and (new.status is distinct from old.status
+      or new.creator_rating is distinct from old.creator_rating or new.business_rating is distinct from old.business_rating) then
+    update public.profiles p set
+      posts_approved = s.approved, posts_on_time = s.on_time, rating_count = s.rc, rating_avg = s.ra
+    from (select count(*) filter (where c.status = 'approved') approved,
+                 count(*) filter (where c.status = 'approved' and c.changes_count = 0) on_time,
+                 count(c.creator_rating) rc, round(avg(c.creator_rating), 2) ra
+          from public.claims c where c.creator_id = new.creator_id) s
+    where p.id = new.creator_id;
+    update public.businesses b set rating_count = s.rc, rating_avg = s.ra
+    from (select count(c.business_rating) rc, round(avg(c.business_rating), 2) ra from public.claims c where c.business_id = new.business_id) s
+    where b.id = new.business_id;
+  end if;
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.on_code_redemption()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_biz text;
+begin
+  update public.profiles p set customers_sent = (select count(*) from public.code_redemptions r where r.creator_id = new.creator_id) where p.id = new.creator_id;
+  select b.name into v_biz from public.businesses b where b.id = new.business_id;
+  perform public.notify(new.creator_id, 'Your code brought in a customer', 'Someone showed your code at ' || coalesce(v_biz, 'a restaurant') || '.', '/profile');
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.on_offer_insert()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_biz public.businesses;
+begin
+  select * into v_biz from public.businesses where id = new.business_id;
+  if v_biz.is_demo or v_biz.paused or not new.active then return null; end if;
+  insert into public.notifications (user_id, title, body, link)
+  select p.id, 'New comp at ' || v_biz.name, new.deliverables || coalesce(' · ' || nullif(v_biz.neighborhood, ''), ''), '/offer/' || new.id
+    from public.profiles p
+   where p.role = 'creator' and p.status = 'active' and coalesce(p.handle, '') <> '' and p.tier = any (new.tiers)
+   order by p.created_at desc limit 1000;
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.on_strike()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  perform public.notify(new.creator_id, 'You got a strike', new.reason || '. One strike suspends you for 30 days; a second removes you.', '/profile');
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.rate_business(p_claim_id uuid, p_stars integer)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if p_stars is null or p_stars < 1 or p_stars > 5 then raise exception 'Pick 1 to 5 stars'; end if;
+  update public.claims c set business_rating = p_stars
+   where c.id = p_claim_id and c.creator_id = auth.uid() and c.status in ('redeemed','submitted','changes_requested','approved');
+  if not found then raise exception 'You can rate a restaurant after your visit'; end if;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.rate_creator(p_claim_id uuid, p_stars integer)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if p_stars is null or p_stars < 1 or p_stars > 5 then raise exception 'Pick 1 to 5 stars'; end if;
+  update public.claims c set creator_rating = p_stars
+   where c.id = p_claim_id and c.status = 'approved'
+     and exists (select 1 from public.businesses b where b.id = c.business_id and b.owner_id = auth.uid());
+  if not found then raise exception 'You can rate a creator after approving their post'; end if;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.redeem_claim(p_code text, p_bill_cents integer)
+ RETURNS claims
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_claim public.claims; v_hours int;
+begin
+  select c.* into v_claim from public.claims c join public.businesses b on b.id = c.business_id
+   where c.code = upper(trim(p_code)) and b.owner_id = auth.uid() for update of c;
+  if not found then raise exception 'No visit with that code at your business'; end if;
+  if v_claim.status = 'expired' or (v_claim.status = 'booked' and v_claim.visit_at < now()) then raise exception 'This code expired'; end if;
+  if v_claim.status = 'cancelled' then raise exception 'The creator gave up this code'; end if;
+  if v_claim.status <> 'booked' then raise exception 'This code was already used'; end if;
+  if p_bill_cents is null or p_bill_cents < 0 or p_bill_cents > 1000000 then raise exception 'Enter the bill amount'; end if;
+  select o.post_window_hours into v_hours from public.offers o where o.id = v_claim.offer_id;
+  update public.claims set status = 'redeemed', bill_cents = p_bill_cents, redeemed_at = now(), visit_at = now(), reminded = false,
+         deadline_at = now() + make_interval(hours => coalesce(v_hours, 48))
+   where id = v_claim.id returning * into v_claim;
+  return v_claim;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.release_spot(p_offer uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_was_full boolean; v_name text;
+begin
+  select o.spots_claimed >= o.spots_total, b.name into v_was_full, v_name
+    from public.offers o join public.businesses b on b.id = o.business_id where o.id = p_offer;
+  perform set_config('comped.internal', '1', true);
+  update public.offers set spots_claimed = greatest(spots_claimed - 1, 0) where id = p_offer;
+  perform set_config('comped.internal', '0', true);
+  if v_was_full then
+    insert into public.notifications (user_id, title, body, link)
+    select s.creator_id, 'A spot opened at ' || v_name, 'An offer you saved has a spot again.', '/offer/' || p_offer
+      from public.saved_offers s where s.offer_id = p_offer;
+  end if;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.report_problem(p_claim_id uuid, p_body text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not exists (select 1 from public.claims c left join public.businesses b on b.id = c.business_id
+                 where c.id = p_claim_id and (c.creator_id = auth.uid() or b.owner_id = auth.uid())) then
+    raise exception 'Claim not found';
+  end if;
+  insert into public.reports (claim_id, reporter_id, body) values (p_claim_id, auth.uid(), left(trim(p_body), 600));
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.review_claim(p_claim_id uuid, p_approve boolean, p_note text)
+ RETURNS claims
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_claim public.claims;
+begin
+  select c.* into v_claim from public.claims c join public.businesses b on b.id = c.business_id
+   where c.id = p_claim_id and b.owner_id = auth.uid() for update of c;
+  if not found then raise exception 'Claim not found'; end if;
+  if v_claim.status <> 'submitted' then raise exception 'Nothing to review'; end if;
+  if p_approve then
+    update public.claims set status = 'approved', approved_at = now(), reviewed_at = now(), review_note = left(coalesce(p_note, ''), 500)
+     where id = p_claim_id returning * into v_claim;
+  else
+    if v_claim.changes_count >= 1 then raise exception 'You can ask for one fix. Approve the post or report it to Comped.'; end if;
+    if coalesce(trim(p_note), '') = '' then raise exception 'Tell the creator what to fix'; end if;
+    update public.claims set status = 'changes_requested', changes_count = changes_count + 1, reviewed_at = now(),
+           review_note = left(p_note, 500), deadline_at = now() + interval '48 hours'
+     where id = p_claim_id returning * into v_claim;
+  end if;
+  return v_claim;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.run_timers()
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare r record; v_n int;
+begin
+  update public.claims set status = 'approved', approved_at = now(), reviewed_at = now(), auto_approved = true
+   where status = 'submitted' and submitted_at < now() - interval '72 hours';
+
+  -- post due soon
+  for r in select id, creator_id from public.claims
+            where status in ('redeemed','changes_requested') and not reminded
+              and deadline_at is not null and deadline_at > now() and deadline_at < now() + interval '12 hours' loop
+    update public.claims set reminded = true where id = r.id;
+    perform public.notify(r.creator_id, 'Post due soon', 'Your post is due in under 12 hours. A missed post is a strike.', '/visits/' || r.id);
+  end loop;
+
+  -- code expires tomorrow
+  for r in select id, creator_id from public.claims
+            where status = 'booked' and not reminded and visit_at > now() and visit_at < now() + interval '24 hours' loop
+    update public.claims set reminded = true where id = r.id;
+    perform public.notify(r.creator_id, 'Your code expires tomorrow', 'Use it or give it up so another creator can have the spot.', '/visits/' || r.id);
+  end loop;
+
+  for r in select id, creator_id from public.claims
+            where status in ('redeemed','changes_requested') and deadline_at is not null and deadline_at < now() loop
+    update public.claims set status = 'no_post' where id = r.id;
+    perform public.add_strike(r.creator_id, r.id, 'No post by the deadline');
+  end loop;
+
+  -- unused codes expire; every second one within 90 days is a strike
+  for r in select id, offer_id, creator_id from public.claims where status = 'booked' and visit_at < now() loop
+    update public.claims set status = 'expired' where id = r.id;
+    perform public.release_spot(r.offer_id);
+    select count(*) into v_n from public.claims c where c.creator_id = r.creator_id and c.status = 'expired' and c.visit_at > now() - interval '90 days';
+    if v_n >= 2 and v_n % 2 = 0 then
+      perform public.add_strike(r.creator_id, r.id, 'Let two codes expire unused');
+    else
+      perform public.notify(r.creator_id, 'Heads up', 'Letting a second code expire within 90 days is a strike. Give up codes you won''t use.', '/visits/' || r.id);
+    end if;
+  end loop;
+
+  update public.profiles set status = 'active', suspended_until = null
+   where status = 'suspended' and suspended_until is not null and suspended_until < now();
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.send_message(p_claim_id uuid, p_body text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_claim public.claims; v_owner uuid; v_biz text; v_handle text; v_text text := left(trim(coalesce(p_body, '')), 600);
+begin
+  select * into v_claim from public.claims where id = p_claim_id;
+  if not found then raise exception 'Visit not found'; end if;
+  select b.owner_id, b.name into v_owner, v_biz from public.businesses b where b.id = v_claim.business_id;
+  if auth.uid() is null or auth.uid() not in (v_claim.creator_id, v_owner) then raise exception 'Visit not found'; end if;
+  if v_text = '' then raise exception 'Write a message first'; end if;
+  insert into public.messages (claim_id, sender_id, body) values (p_claim_id, auth.uid(), v_text);
+  if auth.uid() = v_owner then
+    perform public.notify(v_claim.creator_id, 'Message from ' || v_biz, left(v_text, 100), '/visits/' || p_claim_id);
+  else
+    select '@' || coalesce(nullif(p.handle, ''), p.full_name) into v_handle from public.profiles p where p.id = v_claim.creator_id;
+    perform public.notify(v_owner, 'Message from ' || v_handle, left(v_text, 100), '/visit/' || p_claim_id);
+  end if;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.submit_post(p_claim_id uuid, p_url text, p_disclosed boolean)
+ RETURNS claims
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_claim public.claims;
+begin
+  select * into v_claim from public.claims where id = p_claim_id for update;
+  if not found or v_claim.creator_id <> auth.uid() then raise exception 'Claim not found'; end if;
+  if v_claim.status not in ('redeemed','changes_requested') then raise exception 'You can submit after your visit is redeemed'; end if;
+  if not coalesce(p_disclosed, false) then raise exception 'Confirm the disclosure checks first'; end if;
+  if p_url !~* '^https://(www\.)?(instagram\.com|tiktok\.com|vm\.tiktok\.com)/' then raise exception 'Paste a link to your Instagram or TikTok post'; end if;
+  update public.claims set status = 'submitted', post_url = left(p_url, 500), submitted_at = now(), disclosure_ok = true
+   where id = p_claim_id returning * into v_claim;
+  return v_claim;
+end $function$
+;
+
+-- ===== Function permissions =====
+
+revoke all on function add_strike(uuid,uuid,text) from public, anon, authenticated;
+revoke all on function admin_announce(text,text,text) from public, anon, authenticated;
+grant execute on function admin_announce(text,text,text) to authenticated;
+revoke all on function admin_decide_claim(uuid,boolean) from public, anon, authenticated;
+grant execute on function admin_decide_claim(uuid,boolean) to authenticated;
+revoke all on function admin_handle_lead(uuid,boolean) from public, anon, authenticated;
+grant execute on function admin_handle_lead(uuid,boolean) to authenticated;
+revoke all on function admin_resolve_report(uuid) from public, anon, authenticated;
+grant execute on function admin_resolve_report(uuid) to authenticated;
+revoke all on function admin_set_business(uuid,boolean) from public, anon, authenticated;
+grant execute on function admin_set_business(uuid,boolean) to authenticated;
+revoke all on function admin_set_creator(uuid,integer,text,boolean) from public, anon, authenticated;
+grant execute on function admin_set_creator(uuid,integer,text,boolean) to authenticated;
+revoke all on function admin_verify(text,uuid,boolean) from public, anon, authenticated;
+grant execute on function admin_verify(text,uuid,boolean) to authenticated;
+revoke all on function announce_visit(uuid,text) from public, anon, authenticated;
+grant execute on function announce_visit(uuid,text) to authenticated;
+revoke all on function block_creator(uuid) from public, anon, authenticated;
+grant execute on function block_creator(uuid) to authenticated;
+revoke all on function business_posts(uuid) from public, anon, authenticated;
+grant execute on function business_posts(uuid) to authenticated;
+revoke all on function cancel_claim(uuid) from public, anon, authenticated;
+grant execute on function cancel_claim(uuid) to authenticated;
+revoke all on function claim_offer(uuid) from public, anon, authenticated;
+grant execute on function claim_offer(uuid) to authenticated;
+revoke all on function contact_support(text) from public, anon, authenticated;
+grant execute on function contact_support(text) to authenticated;
+revoke all on function creator_posts(uuid) from public, anon, authenticated;
+grant execute on function creator_posts(uuid) to authenticated;
+revoke all on function invite_creator(uuid,uuid) from public, anon, authenticated;
+grant execute on function invite_creator(uuid,uuid) to authenticated;
+revoke all on function is_admin() from public, anon, authenticated;
+grant execute on function is_admin() to authenticated;
+revoke all on function log_follower_code(text) from public, anon, authenticated;
+grant execute on function log_follower_code(text) to authenticated;
+revoke all on function mark_no_show(uuid) from public, anon, authenticated;
+grant execute on function mark_no_show(uuid) to authenticated;
+revoke all on function mark_notifications_read() from public, anon, authenticated;
+grant execute on function mark_notifications_read() to authenticated;
+revoke all on function notify(uuid,text,text,text) from public, anon, authenticated;
+revoke all on function rate_business(uuid,integer) from public, anon, authenticated;
+grant execute on function rate_business(uuid,integer) to authenticated;
+revoke all on function rate_creator(uuid,integer) from public, anon, authenticated;
+grant execute on function rate_creator(uuid,integer) to authenticated;
+revoke all on function redeem_claim(text,integer) from public, anon, authenticated;
+grant execute on function redeem_claim(text,integer) to authenticated;
+revoke all on function release_spot(uuid) from public, anon, authenticated;
+revoke all on function report_problem(uuid,text) from public, anon, authenticated;
+grant execute on function report_problem(uuid,text) to authenticated;
+revoke all on function review_claim(uuid,boolean,text) from public, anon, authenticated;
+grant execute on function review_claim(uuid,boolean,text) to authenticated;
+revoke all on function run_timers() from public, anon, authenticated;
+revoke all on function send_message(uuid,text) from public, anon, authenticated;
+grant execute on function send_message(uuid,text) to authenticated;
+revoke all on function submit_post(uuid,text,boolean) from public, anon, authenticated;
+grant execute on function submit_post(uuid,text,boolean) to authenticated;
+
+-- ===== Triggers =====
+
+CREATE TRIGGER auto_confirm_before_insert BEFORE INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION auto_confirm_user();
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user();
+CREATE TRIGGER businesses_guard BEFORE INSERT OR UPDATE ON public.businesses FOR EACH ROW EXECUTE FUNCTION guard_business_write();
+CREATE TRIGGER claims_after_change AFTER INSERT OR UPDATE ON public.claims FOR EACH ROW EXECUTE FUNCTION on_claim_change();
+CREATE TRIGGER claims_block_demo BEFORE INSERT ON public.claims FOR EACH ROW EXECUTE FUNCTION block_demo_claims();
+CREATE TRIGGER code_redemptions_after_insert AFTER INSERT ON public.code_redemptions FOR EACH ROW EXECUTE FUNCTION on_code_redemption();
+CREATE TRIGGER offers_after_insert AFTER INSERT ON public.offers FOR EACH ROW EXECUTE FUNCTION on_offer_insert();
+CREATE TRIGGER offers_fill BEFORE INSERT OR UPDATE ON public.offers FOR EACH ROW EXECUTE FUNCTION fill_offer();
+CREATE TRIGGER offers_guard BEFORE UPDATE ON public.offers FOR EACH ROW EXECUTE FUNCTION guard_offer_update();
+CREATE TRIGGER profiles_guard BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION guard_profile_update();
+CREATE TRIGGER strikes_after_insert AFTER INSERT ON public.strikes FOR EACH ROW EXECUTE FUNCTION on_strike();
+
+-- ===== Row-level security =====
+
+alter table public.blocks enable row level security;
+alter table public.businesses enable row level security;
+alter table public.claims enable row level security;
+alter table public.code_redemptions enable row level security;
+alter table public.invites enable row level security;
+alter table public.leads enable row level security;
+alter table public.messages enable row level security;
+alter table public.notifications enable row level security;
+alter table public.offers enable row level security;
+alter table public.profiles enable row level security;
+alter table public.rate_card enable row level security;
+alter table public.reports enable row level security;
+alter table public.restaurant_requests enable row level security;
+alter table public.saved_offers enable row level security;
+alter table public.strikes enable row level security;
+
+create policy "blocks: owner or admin" on public.blocks for select to authenticated
+  using ((( SELECT is_admin() AS is_admin) OR (EXISTS ( SELECT 1
+   FROM businesses b
+  WHERE ((b.id = blocks.business_id) AND (b.owner_id = ( SELECT auth.uid() AS uid)))))));
+create policy "businesses readable" on public.businesses for select to authenticated
+  using (true);
+create policy "owner inserts business" on public.businesses for insert to authenticated
+  with check (((owner_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
+   FROM profiles p
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'business'::text))))));
+create policy "owner updates business" on public.businesses for update to authenticated
+  using ((owner_id = ( SELECT auth.uid() AS uid)))
+  with check ((owner_id = ( SELECT auth.uid() AS uid)));
+create policy "admin reads claims" on public.claims for select to authenticated
+  using (( SELECT is_admin() AS is_admin));
+create policy "claims visible to parties" on public.claims for select to authenticated
+  using (((creator_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
+   FROM businesses b
+  WHERE ((b.id = claims.business_id) AND (b.owner_id = ( SELECT auth.uid() AS uid)))))));
+create policy "codes: parties or admin" on public.code_redemptions for select to authenticated
+  using (((creator_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_admin() AS is_admin) OR (EXISTS ( SELECT 1
+   FROM businesses b
+  WHERE ((b.id = code_redemptions.business_id) AND (b.owner_id = ( SELECT auth.uid() AS uid)))))));
+create policy "invites for the two parties" on public.invites for select to authenticated
+  using (((creator_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_admin() AS is_admin) OR (EXISTS ( SELECT 1
+   FROM businesses b
+  WHERE ((b.id = invites.business_id) AND (b.owner_id = ( SELECT auth.uid() AS uid)))))));
+create policy "admins read leads" on public.leads for select to authenticated
+  using (( SELECT is_admin() AS is_admin));
+create policy "anyone can send a lead" on public.leads for insert to anon, authenticated
+  with check ((handled = false));
+create policy "messages for the two parties" on public.messages for select to authenticated
+  using ((( SELECT is_admin() AS is_admin) OR (EXISTS ( SELECT 1
+   FROM (claims c
+     LEFT JOIN businesses b ON ((b.id = c.business_id)))
+  WHERE ((c.id = messages.claim_id) AND ((c.creator_id = ( SELECT auth.uid() AS uid)) OR (b.owner_id = ( SELECT auth.uid() AS uid))))))));
+create policy "own notifications" on public.notifications for select to authenticated
+  using ((user_id = ( SELECT auth.uid() AS uid)));
+create policy "offers readable" on public.offers for select to authenticated
+  using (true);
+create policy "owner inserts offers" on public.offers for insert to authenticated
+  with check (((spots_claimed = 0) AND (EXISTS ( SELECT 1
+   FROM businesses b
+  WHERE ((b.id = offers.business_id) AND (b.owner_id = ( SELECT auth.uid() AS uid)))))));
+create policy "owner updates offers" on public.offers for update to authenticated
+  using ((EXISTS ( SELECT 1
+   FROM businesses b
+  WHERE ((b.id = offers.business_id) AND (b.owner_id = ( SELECT auth.uid() AS uid))))))
+  with check ((EXISTS ( SELECT 1
+   FROM businesses b
+  WHERE ((b.id = offers.business_id) AND (b.owner_id = ( SELECT auth.uid() AS uid))))));
+create policy "profiles readable by signed-in users" on public.profiles for select to authenticated
+  using (true);
+create policy "update own profile" on public.profiles for update to authenticated
+  using ((id = ( SELECT auth.uid() AS uid)))
+  with check ((id = ( SELECT auth.uid() AS uid)));
+create policy "rate card readable" on public.rate_card for select to anon, authenticated
+  using (true);
+create policy "reports: own or admin" on public.reports for select to authenticated
+  using (((reporter_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_admin() AS is_admin)));
+create policy "add own requests" on public.restaurant_requests for insert to authenticated
+  with check ((requested_by = ( SELECT auth.uid() AS uid)));
+create policy "read own requests or admin" on public.restaurant_requests for select to authenticated
+  using (((requested_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_admin() AS is_admin)));
+create policy "add own saves" on public.saved_offers for insert to authenticated
+  with check ((creator_id = ( SELECT auth.uid() AS uid)));
+create policy "read own saves" on public.saved_offers for select to authenticated
+  using ((creator_id = ( SELECT auth.uid() AS uid)));
+create policy "remove own saves" on public.saved_offers for delete to authenticated
+  using ((creator_id = ( SELECT auth.uid() AS uid)));
+create policy "strikes: own or admin" on public.strikes for select to authenticated
+  using (((creator_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_admin() AS is_admin)));
+create policy "owners delete business photos" on storage.objects for delete to authenticated
+  using (((bucket_id = 'business-photos'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
+create policy "owners update business photos" on storage.objects for update to authenticated
+  using (((bucket_id = 'business-photos'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
+create policy "owners upload business photos" on storage.objects for insert to authenticated
+  with check (((bucket_id = 'business-photos'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
+
+-- ===== Storage =====
+-- Policies on storage.objects are listed with the row-level security policies above.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('business-photos', 'business-photos', true, 5242880, '{image/jpeg,image/png,image/webp}'::text[]) on conflict (id) do nothing;
+
+-- ===== Rate card (reference data) =====
+
+insert into public.rate_card (package, label, tier, comp_cents, fee_cents, sort) values
+  ('stories','3 Stories',1,1500,1000,1),
+  ('stories','3 Stories',2,2500,1000,1),
+  ('stories','3 Stories',3,4000,1000,1),
+  ('video','1 Reel or TikTok',1,3000,2000,2),
+  ('video','1 Reel or TikTok',2,5000,2000,2),
+  ('video','1 Reel or TikTok',3,8000,2000,2),
+  ('video_stories','1 Reel + 3 Stories',1,4000,2000,3),
+  ('video_stories','1 Reel + 3 Stories',2,6500,2000,3),
+  ('video_stories','1 Reel + 3 Stories',3,10000,2000,3),
+  ('full','1 Reel + 1 TikTok + 3 Stories',1,5500,2000,4),
+  ('full','1 Reel + 1 TikTok + 3 Stories',2,8500,2000,4),
+  ('full','1 Reel + 1 TikTok + 3 Stories',3,12500,2000,4);
+
+-- ===== Scheduled jobs =====
+
+select cron.schedule('comped-timers', '*/15 * * * *', 'select public.run_timers()');
