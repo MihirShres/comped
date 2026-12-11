@@ -3,12 +3,18 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { supabase, errMsg, type Role } from '../lib';
 import { BackChevron, ErrorNote } from '../ui';
 
+const LAST_EMAIL = 'comped-last-email';
+const lastEmail = () => { try { return localStorage.getItem(LAST_EMAIL) ?? ''; } catch { return ''; } };
+const rememberEmail = (e: string) => { try { localStorage.setItem(LAST_EMAIL, e); } catch { /* storage unavailable */ } };
+
 export default function AuthPage() {
   const [params] = useSearchParams();
-  const [mode, setMode] = useState<'signin' | 'signup'>(params.get('mode') === 'signin' ? 'signin' : 'signup');
+  // Someone who has signed in on this device before lands on Sign in with their email filled in.
+  const returning = lastEmail();
+  const [mode, setMode] = useState<'signin' | 'signup'>(params.get('mode') === 'signin' || (returning && !params.get('role')) ? 'signin' : 'signup');
   const [role, setRole] = useState<Role>(params.get('role') === 'business' ? 'business' : 'creator');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(returning);
   const [password, setPassword] = useState('');
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -39,6 +45,7 @@ export default function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
       }
+      rememberEmail(email.trim());
     } catch (err) {
       setError(errMsg(err));
     } finally {
@@ -75,7 +82,7 @@ export default function AuthPage() {
         </p>
       </div>
 
-      <form onSubmit={submit} className="form">
+      <form onSubmit={submit} className="form" method="post" action="#">
         {mode === 'signup' && (
           <>
             <div className="segmented" role="radiogroup" aria-label="I am a">
@@ -90,13 +97,14 @@ export default function AuthPage() {
         )}
         <label className="field">
           <span>Email</span>
-          <input type="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+          <input type="email" name="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
         </label>
         <div className="field">
           <label htmlFor="auth-password">Password</label>
           <div className="pw-wrap">
             <input
               id="auth-password"
+              name="password"
               type={showPw ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
