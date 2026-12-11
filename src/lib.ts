@@ -17,6 +17,12 @@ export interface Profile {
   handle: string | null;
   platform: 'instagram' | 'tiktok' | null;
   followers: number;
+  tier: number;
+  status: 'active' | 'suspended' | 'removed';
+  suspended_until: string | null;
+  strikes: number;
+  promo_code: string | null;
+  is_admin: boolean;
 }
 
 export interface Business {
@@ -32,6 +38,8 @@ export interface Business {
   is_demo: boolean;
   photo_url: string | null;
   description: string;
+  follower_perk: string;
+  paused: boolean;
 }
 
 export const safePhoto = (url: string | null | undefined) => (url && url.startsWith('https://') ? url : null);
@@ -49,8 +57,39 @@ export interface Offer {
   notes: string;
   active: boolean;
   created_at: string;
+  package: string | null;
+  tiers: number[];
+  bonus_cents: number;
   businesses?: Business;
 }
+
+export interface RateRow {
+  package: string;
+  label: string;
+  tier: number;
+  comp_cents: number;
+  fee_cents: number;
+  sort: number;
+}
+
+let rateCache: RateRow[] | null = null;
+export async function loadRates(): Promise<RateRow[]> {
+  if (rateCache) return rateCache;
+  const { data } = await supabase.from('rate_card').select('*').order('sort').order('tier');
+  rateCache = (data as RateRow[]) ?? [];
+  return rateCache;
+}
+
+export const rateFor = (rates: RateRow[], pkg: string | null, tier: number) =>
+  rates.find((r) => r.package === pkg && r.tier === tier) ?? null;
+
+// What this creator tier gets for this offer (rate card amount plus any bonus the restaurant added).
+export const offerComp = (o: Offer, tier: number, rates: RateRow[]) => {
+  const r = rateFor(rates, o.package, tier);
+  return r ? r.comp_cents + (o.bonus_cents ?? 0) : o.comp_cents;
+};
+
+export const TIER_LABEL: Record<number, string> = { 1: 'Tier 1 · under 5K', 2: 'Tier 2 · 5K–10K', 3: 'Tier 3 · 10K+' };
 
 export type ClaimStatus =
   | 'booked'
@@ -59,7 +98,9 @@ export type ClaimStatus =
   | 'approved'
   | 'changes_requested'
   | 'cancelled'
-  | 'expired';
+  | 'expired'
+  | 'no_post'
+  | 'no_show';
 
 export interface Claim {
   id: string;
@@ -77,6 +118,13 @@ export interface Claim {
   review_note: string | null;
   reviewed_at: string | null;
   created_at: string;
+  package: string | null;
+  tier: number | null;
+  fee_cents: number;
+  deadline_at: string | null;
+  changes_count: number;
+  auto_approved: boolean;
+  approved_at: string | null;
   offers?: Offer;
   businesses?: Business;
   profiles?: Profile;
@@ -111,6 +159,8 @@ export const STATUS_LABEL: Record<ClaimStatus, string> = {
   changes_requested: 'Changes requested',
   cancelled: 'Cancelled',
   expired: 'Expired',
+  no_post: 'No post',
+  no_show: 'No-show',
 };
 
 export const errMsg = (e: unknown) => {
@@ -119,6 +169,7 @@ export const errMsg = (e: unknown) => {
 };
 
 export const postDeadline = (c: Claim) => {
+  if (c.deadline_at) return new Date(c.deadline_at);
   if (!c.redeemed_at || !c.offers) return null;
   return new Date(new Date(c.redeemed_at).getTime() + c.offers.post_window_hours * 3600_000);
 };

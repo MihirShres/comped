@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
 import { Spinner, TabBar } from './ui';
 import AuthPage from './pages/Auth';
+import Rules from './pages/Rules';
+import Admin from './pages/Admin';
 import Discover from './pages/creator/Discover';
 import OfferDetail from './pages/creator/OfferDetail';
 import Visits from './pages/creator/Visits';
@@ -29,16 +31,24 @@ export default function App() {
   if (!session || !profile) {
     return (
       <div className="app">
-        <AuthPage />
+        <Routes>
+          <Route path="/rules" element={<Rules />} />
+          <Route path="*" element={<AuthPage />} />
+        </Routes>
       </div>
     );
   }
+
+  const admin = profile.is_admin;
 
   if (profile.role === 'business') {
     if (!business) {
       return (
         <div className="app">
-          <BusinessSetup />
+          <Routes>
+            <Route path="/rules" element={<Rules />} />
+            <Route path="*" element={<BusinessSetup />} />
+          </Routes>
         </div>
       );
     }
@@ -51,9 +61,11 @@ export default function App() {
           <Route path="/redeem" element={<Redeem />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/settings" element={<BusinessSetup editing />} />
+          <Route path="/rules" element={<Rules />} />
+          {admin && <Route path="/admin" element={<Admin />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        <TabBar role="business" />
+        <TabBar role="business" admin={admin} />
       </div>
     );
   }
@@ -67,9 +79,11 @@ export default function App() {
         <Route path="/visits/:id" element={<VisitDetail />} />
         <Route path="/wallet" element={<Wallet />} />
         <Route path="/profile" element={<CreatorProfile />} />
+        <Route path="/rules" element={<Rules />} />
+        {admin && <Route path="/admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <TabBar role="creator" />
+      <TabBar role="creator" admin={admin} />
     </div>
   );
 }

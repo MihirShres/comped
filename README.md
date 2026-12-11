@@ -50,3 +50,16 @@ Open http://localhost:5173. The `.env` file already points at your project. The 
 - Automatic post verification through the Instagram API mentions endpoint
 - Mark overdue posts as `expired` with a scheduled function
 - Admin view for you to approve new creators and businesses
+
+## v2: rate card, rules and admin (December 2026)
+
+- **Rate card and tiers:** offers are built from four packages. The comp depends on the creator's tier (under 5K, 5K–10K, 10K+ followers), set in the `rate_card` table.
+- **Rules enforced in the database:** one open visit for new creators, one visit per restaurant every 60 days, cancel up to 4 hours ahead, one fix request per post, disclosure confirmation on submit.
+- **Timers:** a scheduled job (`run_timers`, every 15 minutes) auto-approves posts after 72 hours, gives a strike for a missed post deadline, and expires unused bookings.
+- **Strikes:** first strike suspends for 30 days, second removes the creator.
+- **Follower codes:** each creator gets a code; restaurants log it on the Redeem screen and see customers per creator.
+- **Fees:** $10 or $20 is recorded per approved collab. Nothing is charged yet (no Stripe).
+- **Admin screen:** accounts with `is_admin` get an Admin tab to set tiers, suspend creators, pause businesses, settle disputes and read reports.
+- **Not built yet:** card billing, and the Instagram/TikTok connection for automatic checks. Follower counts are still self-reported.
+
+Free Supabase projects pause after about a week with no activity. If the app stops loading data, restore the project from the Supabase dashboard.

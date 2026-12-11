@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, fmtWhen, type Claim } from '../../lib';
+import { supabase, money, fmtWhen, errMsg, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Logo, Spinner, StatusPill } from '../../ui';
+
+interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } }
 
 export default function Dashboard() {
   const { business } = useAuth();
   const [claims, setClaims] = useState<Claim[] | null>(null);
+  const [codes, setCodes] = useState<Redemption[]>([]);
   const [activeOffers, setActiveOffers] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!business) return;
     supabase
       .from('claims')
@@ -24,20 +27,37 @@ export default function Dashboard() {
       });
     supabase.from('offers').select('id', { count: 'exact', head: true }).eq('business_id', business.id).eq('active', true)
       .then(({ count }) => setActiveOffers(count ?? 0));
+    supabase.from('code_redemptions').select('id, creator_id, created_at, profiles(handle)').eq('business_id', business.id)
+      .then(({ data }) => setCodes((data as unknown as Redemption[]) ?? []));
   }, [business]);
+  useEffect(load, [load]);
+
+  async function noShow(c: Claim) {
+    setError(null);
+    const { error } = await supabase.rpc('mark_no_show', { p_claim_id: c.id });
+    if (error) return setError(errMsg(error));
+    load();
+  }
 
   if (!business) return null;
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
   const all = claims ?? [];
-  const thisMonth = all.filter((c) => c.redeemed_at && new Date(c.redeemed_at) >= monthStart);
+  const inMonth = (iso: string | null) => !!iso && new Date(iso) >= monthStart;
+  const thisMonth = all.filter((c) => inMonth(c.redeemed_at));
   const used = thisMonth.reduce((s, c) => s + Math.min(c.bill_cents ?? 0, c.comp_cents), 0);
+  const fees = all.filter((c) => c.status === 'approved' && inMonth(c.approved_at)).reduce((s, c) => s + (c.fee_cents ?? 0), 0);
   const budget = business.monthly_budget_cents;
   const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0;
   const upcoming = all.filter((c) => c.status === 'booked');
   const toReview = all.filter((c) => c.status === 'submitted');
   const live = all.filter((c) => c.status === 'approved').length;
+  const byCreator = new Map<string, number>();
+  codes.forEach((r) => {
+    const h = r.profiles?.handle ?? 'creator';
+    byCreator.set(h, (byCreator.get(h) ?? 0) + 1);
+  });
 
   return (
     <div className="page grey">
@@ -51,16 +71,19 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {business.paused && <p className="note warn">Your listing is paused by Comped. Creators can't see your offers.</p>}
+
       <div className="card pad">
         <div className="row-between"><span className="muted small">Food credit remaining</span></div>
         <div className="big-number dark">{money(Math.max(0, budget - used))} <span className="muted unit">of {money(budget)}</span></div>
         <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Budget used"><div style={{ width: pct + '%' }} /></div>
       </div>
 
-      <div className="stat-grid three">
+      <div className="stat-grid two">
         <div className="stat white"><strong>{thisMonth.length}</strong><span>Visits this month</span></div>
         <div className="stat white"><strong>{live}</strong><span>Posts approved</span></div>
-        <div className="stat white"><strong>{activeOffers}</strong><span>Live offers</span></div>
+        <div className="stat white"><strong>{codes.length}</strong><span>Customers from codes</span></div>
+        <div className="stat white"><strong>{money(fees)}</strong><span>Comped fees this month (not charged in pilot)</span></div>
       </div>
 
       {toReview.length > 0 && (
@@ -74,22 +97,39 @@ export default function Dashboard() {
       ) : upcoming.length === 0 ? (
         <Empty
           title={activeOffers ? 'No bookings yet' : 'Post your first offer'}
-          body={activeOffers ? 'When creators claim your offer, their visits appear here.' : 'Set a comp amount and what you want posted. Creators nearby can claim it right away.'}
+          body={activeOffers ? 'When creators claim your offer, their visits appear here.' : 'Pick a package and nearby creators can claim it right away.'}
           action={!activeOffers ? <Link className="btn dark inline" to="/offers/new">Create an offer</Link> : undefined}
         />
       ) : (
         <div className="card list-card">
-          {upcoming.map((c) => (
-            <div className="row" key={c.id}>
-              <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
-              <div className="row-main">
-                <div className="row-title">@{c.profiles?.handle}</div>
-                <div className="row-meta">{fmtWhen(c.visit_at)} · {c.offers?.deliverables}</div>
+          {upcoming.map((c) => {
+            const late = new Date(c.visit_at).getTime() < Date.now() - 3600_000;
+            return (
+              <div className="row" key={c.id}>
+                <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
+                <div className="row-main">
+                  <div className="row-title">@{c.profiles?.handle}</div>
+                  <div className="row-meta">{fmtWhen(c.visit_at)} · {c.offers?.deliverables} · up to {money(c.comp_cents)}</div>
+                </div>
+                {late ? <button className="btn small secondary" onClick={() => noShow(c)}>No-show</button> : <StatusPill status={c.status} />}
               </div>
-              <StatusPill status={c.status} />
-            </div>
-          ))}
+            );
+          })}
         </div>
+      )}
+
+      {byCreator.size > 0 && (
+        <>
+          <h2 className="section-title">Customers by creator</h2>
+          <div className="card list-card">
+            {Array.from(byCreator.entries()).sort((a, b) => b[1] - a[1]).map(([h, n]) => (
+              <div className="row" key={h}>
+                <div className="row-main"><div className="row-title">@{h}</div></div>
+                <div className="row-value">{n} customer{n === 1 ? '' : 's'}</div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

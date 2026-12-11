@@ -1,14 +1,22 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase, money2, fmtWhen, errMsg, postDeadline, hoursLeft, type Claim } from '../../lib';
+import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo, Spinner, StatusPill } from '../../ui';
 
 export default function VisitDetail() {
   const { id } = useParams();
+  const { profile, refresh } = useAuth();
   const [c, setC] = useState<Claim | null>(null);
   const [url, setUrl] = useState('');
+  const [d1, setD1] = useState(false);
+  const [d2, setD2] = useState(false);
+  const [d3, setD3] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [report, setReport] = useState('');
+  const [reported, setReported] = useState(false);
 
   const load = useCallback(() => {
     if (!id) return;
@@ -20,7 +28,7 @@ export default function VisitDetail() {
   }, [id]);
   useEffect(load, [load]);
 
-  // refresh while waiting on the restaurant so status updates appear
+  // Refresh while waiting on the restaurant so status changes appear.
   useEffect(() => {
     if (!c || !['booked', 'submitted'].includes(c.status)) return;
     const t = setInterval(load, 15000);
@@ -30,19 +38,30 @@ export default function VisitDetail() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!c) return;
+    if (!(d1 && d2 && d3)) return setError('Confirm all three disclosure checks first.');
     setBusy(true);
     setError(null);
-    const { error } = await supabase.rpc('submit_post', { p_claim_id: c.id, p_url: url.trim() });
+    const { error } = await supabase.rpc('submit_post', { p_claim_id: c.id, p_url: url.trim(), p_disclosed: true });
     setBusy(false);
     if (error) return setError(errMsg(error));
     load();
   }
 
   async function cancel() {
-    if (!c || !window.confirm('Cancel this visit? Your spot goes back to other creators.')) return;
+    if (!c) return;
+    setError(null);
     const { error } = await supabase.rpc('cancel_claim', { p_claim_id: c.id });
     if (error) return setError(errMsg(error));
     load();
+  }
+
+  async function sendReport(e: FormEvent) {
+    e.preventDefault();
+    if (!c || !report.trim()) return;
+    const { error } = await supabase.rpc('report_problem', { p_claim_id: c.id, p_body: report.trim() });
+    if (error) return setError(errMsg(error));
+    setReported(true);
+    setReporting(false);
   }
 
   if (!c) return <div className="page"><Header title="" back="/visits" />{error ? <ErrorNote msg={error} /> : <Spinner />}</div>;
@@ -50,9 +69,11 @@ export default function VisitDetail() {
   const o = c.offers!;
   const deadline = postDeadline(c);
   const covered = c.bill_cents != null ? Math.min(c.bill_cents, c.comp_cents) : null;
+  const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
+  const visited = !['booked', 'cancelled', 'expired', 'no_show'].includes(c.status);
   const steps = [
     { label: 'Offer claimed', done: true },
-    { label: 'Show your code at the restaurant', done: c.status !== 'booked' && c.status !== 'cancelled' },
+    { label: 'Show your code at the restaurant', done: visited },
     { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status) },
     { label: 'Approved by the restaurant', done: c.status === 'approved' },
   ];
@@ -87,28 +108,39 @@ export default function VisitDetail() {
       )}
 
       {c.status === 'changes_requested' && c.review_note && (
-        <div className="note warn"><strong>The restaurant asked for changes:</strong> {c.review_note}</div>
+        <div className="note warn"><strong>The restaurant asked for one fix:</strong> {c.review_note}</div>
       )}
+      {c.status === 'no_post' && <p className="note warn">The post deadline passed, so this visit counted as a strike.</p>}
+      {c.status === 'no_show' && <p className="note warn">The restaurant marked this visit as a no-show, which counted as a strike.</p>}
 
       {(c.status === 'redeemed' || c.status === 'changes_requested') && (
         <form className="form card pad" onSubmit={submit}>
           <h2 className="section-title tight">Submit your post</h2>
           {deadline && (
-            <p className="small muted">
-              {hoursLeft(deadline) > 0 ? `Due in ${hoursLeft(deadline)} hrs` : 'Past due — post as soon as you can'} · Tag {b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} and add #ad
-            </p>
+            <p className="small muted">{hoursLeft(deadline) > 0 ? `Due in ${hoursLeft(deadline)} hrs` : 'Due now'} · Keep it up for 30 days</p>
           )}
           <label className="field">
             <span>Link to your post</span>
             <input type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/…" required />
           </label>
+          <div className="field">
+            <span>Disclosure checks</span>
+            <label className="check"><input type="checkbox" checked={d1} onChange={(e) => setD1(e.target.checked)} /><span>My caption starts with "Free meal from {tag} #ad"</span></label>
+            <label className="check"><input type="checkbox" checked={d2} onChange={(e) => setD2(e.target.checked)} /><span>The video says or shows that the meal was free</span></label>
+            <label className="check"><input type="checkbox" checked={d3} onChange={(e) => setD3(e.target.checked)} /><span>Each Story has the disclosure on screen and tags {tag}</span></label>
+          </div>
           <ErrorNote msg={error} />
           <button className="btn dark" disabled={busy}>{busy ? 'Submitting…' : 'Submit for review'}</button>
         </form>
       )}
 
-      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. The restaurant will review it shortly.</p>}
-      {c.status === 'approved' && <p className="note good">Approved — nice work. This counts toward your on-time record.</p>}
+      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. The restaurant has 72 hours to review; after that it approves automatically.</p>}
+      {c.status === 'approved' && (
+        <div className="note good">
+          Approved{c.auto_approved ? ' automatically' : ''} — nice work.
+          {profile?.promo_code && <> Tell your followers to show code <strong>{profile.promo_code}</strong> at {b.name}{b.follower_perk ? ` for: ${b.follower_perk}` : ''}.</>}
+        </div>
+      )}
       {c.post_url && c.post_url.startsWith('https://') && (
         <a className="link-btn" href={c.post_url} target="_blank" rel="noreferrer">Open your post ↗</a>
       )}
@@ -116,8 +148,19 @@ export default function VisitDetail() {
       {c.status === 'booked' && (
         <>
           <ErrorNote msg={error} />
-          <button className="link-btn danger" onClick={cancel}>Cancel visit</button>
+          <button className="link-btn danger" onClick={() => { cancel(); refresh(); }}>Cancel visit (up to 4 hours before)</button>
         </>
+      )}
+
+      {reported ? (
+        <p className="note">Thanks — Comped will look into it.</p>
+      ) : reporting ? (
+        <form className="form" onSubmit={sendReport}>
+          <label className="field"><span>What went wrong?</span><textarea rows={3} maxLength={600} value={report} onChange={(e) => setReport(e.target.value)} required /></label>
+          <button className="btn secondary">Send to Comped</button>
+        </form>
+      ) : (
+        <button className="link-btn" onClick={() => setReporting(true)}>Report a problem with this visit</button>
       )}
     </div>
   );

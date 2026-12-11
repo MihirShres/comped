@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { supabase, money, errMsg, fmtFollowers, safePhoto, type Offer, type Claim } from '../../lib';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { supabase, money, errMsg, safePhoto, loadRates, offerComp, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo, Spinner } from '../../ui';
 
@@ -28,6 +28,7 @@ export default function OfferDetail() {
   const nav = useNavigate();
   const { profile } = useAuth();
   const [offer, setOffer] = useState<Offer | null>(null);
+  const [rates, setRates] = useState<RateRow[]>([]);
   const [existing, setExisting] = useState<Claim | null>(null);
   const [dayIdx, setDayIdx] = useState(0);
   const [time, setTime] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export default function OfferDetail() {
 
   useEffect(() => {
     if (!id || !profile) return;
+    loadRates().then(setRates);
     supabase.from('offers').select('*, businesses(*)').eq('id', id).maybeSingle().then(({ data, error }) => {
       if (error) setError(error.message);
       setOffer(data as Offer);
@@ -45,7 +47,8 @@ export default function OfferDetail() {
       .select('*')
       .eq('offer_id', id)
       .eq('creator_id', profile.id)
-      .neq('status', 'cancelled')
+      .in('status', ['booked', 'redeemed', 'submitted', 'changes_requested', 'approved'])
+      .limit(1)
       .maybeSingle()
       .then(({ data }) => setExisting((data as Claim) ?? null));
   }, [id, profile]);
@@ -71,8 +74,11 @@ export default function OfferDetail() {
 
   if (!offer) return <div className="page"><Header title="" back="/" />{error ? <ErrorNote msg={error} /> : <Spinner />}</div>;
   const b = offer.businesses!;
+  const tier = profile?.tier ?? 1;
   const left = offer.spots_total - offer.spots_claimed;
-  const tooSmall = (profile?.followers ?? 0) < offer.min_followers;
+  const eligible = (offer.tiers ?? [1, 2, 3]).includes(tier);
+  const blocked = profile?.status !== 'active';
+  const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
 
   return (
     <div className="page no-pad-top">
@@ -89,13 +95,14 @@ export default function OfferDetail() {
       {b.is_demo && <p className="note warn">Sample listing — shows how an offer works. It can't be claimed.</p>}
 
       <div className="card table">
-        <div className="tr"><span>Comp value</span><strong>{money(offer.comp_cents)}</strong></div>
+        <div className="tr"><span>Your comp</span><strong>{money(offerComp(offer, tier, rates))} of food</strong></div>
         <div className="tr"><span>You post</span><strong>{offer.deliverables}</strong></div>
         <div className="tr"><span>Post within</span><strong>{offer.post_window_hours} hours of visit</strong></div>
-        <div className="tr"><span>Tag</span><strong>{b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} + #ad</strong></div>
-        {offer.min_followers > 0 && <div className="tr"><span>Minimum followers</span><strong>{fmtFollowers(offer.min_followers)}</strong></div>}
+        <div className="tr"><span>Tag and disclose</span><strong>Free meal from {tag} #ad</strong></div>
+        <div className="tr"><span>Your tier</span><strong>{TIER_LABEL[tier]}</strong></div>
       </div>
       {offer.notes && <p className="note">{offer.notes}</p>}
+      <p className="small muted">The comp covers your bill up to that amount. Extra, alcohol and tip are on you. <Link className="inline-link" to="/rules">All rules</Link></p>
 
       {existing ? (
         <div className="sticky-cta">
@@ -128,10 +135,11 @@ export default function OfferDetail() {
             </>
           )}
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
+          {!eligible && <p className="note warn">This offer isn't open to your tier.</p>}
+          {blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
           <ErrorNote msg={error} />
-          {tooSmall && <p className="muted small">This offer needs {fmtFollowers(offer.min_followers)}+ followers. Update your profile if that's out of date.</p>}
           <div className="sticky-cta">
-            <button className="btn dark" disabled={!time || busy || left <= 0 || b.is_demo} onClick={claim}>
+            <button className="btn dark" disabled={!time || busy || left <= 0 || b.is_demo || !eligible || blocked} onClick={claim}>
               {busy ? 'Claiming…' : time && day ? `Claim for ${slotDate(time).toLocaleDateString([], { weekday: 'short' })}, ${label12(time)}` : 'Pick a time'}
             </button>
           </div>

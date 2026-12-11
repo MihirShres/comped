@@ -11,6 +11,9 @@ export default function Redeem() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Claim | null>(null);
   const [today, setToday] = useState<Claim[]>([]);
+  const [promo, setPromo] = useState('');
+  const [promoErr, setPromoErr] = useState<string | null>(null);
+  const [promoOk, setPromoOk] = useState<string | null>(null);
 
   const load = useCallback(() => {
     if (!business) return;
@@ -38,21 +41,33 @@ export default function Redeem() {
     load();
   }
 
+  async function logPromo(e: FormEvent) {
+    e.preventDefault();
+    setPromoErr(null);
+    setPromoOk(null);
+    const { data, error } = await supabase.rpc('log_follower_code', { p_code: promo.trim() });
+    if (error) return setPromoErr(errMsg(error));
+    setPromoOk(`Logged — sent by @${data as string}.${business?.follower_perk ? ' Perk: ' + business.follower_perk : ''}`);
+    setPromo('');
+  }
+
   const covered = done ? Math.min(done.bill_cents ?? 0, done.comp_cents) : 0;
 
   return (
     <div className="page">
-      <Header title="Redeem a visit" kicker="At the table" />
-      <p className="muted">Ask the creator for their 6-character code, then enter the bill total before tip.</p>
+      <Header title="Redeem" kicker="At the table" />
+
+      <h2 className="section-title tight">A creator's visit</h2>
+      <p className="muted small">Ask the creator for their 6-character visit code, then enter the bill total before tip. Alcohol isn't covered.</p>
       <form className="form" onSubmit={redeem}>
-        <label className="field"><span>Creator code</span>
+        <label className="field"><span>Visit code</span>
           <input className="code-input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={6} autoCapitalize="characters" autoComplete="off" required placeholder="A1B2C3" />
         </label>
         <label className="field"><span>Bill total before tip ($)</span>
           <input inputMode="decimal" value={bill} onChange={(e) => setBill(e.target.value)} required placeholder="36.50" />
         </label>
         <ErrorNote msg={error} />
-        <button className="btn dark" disabled={busy}>{busy ? 'Checking…' : 'Redeem'}</button>
+        <button className="btn dark" disabled={busy}>{busy ? 'Checking…' : 'Redeem visit'}</button>
       </form>
 
       {done && (
@@ -62,6 +77,17 @@ export default function Redeem() {
           <div className="tr total"><span>Creator pays</span><strong>{money2((done.bill_cents ?? 0) - covered)} + tip</strong></div>
         </div>
       )}
+
+      <h2 className="section-title">A follower's code</h2>
+      <p className="muted small">When a customer shows a creator's code (like MIA10), log it here so you can see which creators send you customers.</p>
+      <form className="form" onSubmit={logPromo}>
+        <label className="field"><span>Follower code</span>
+          <input value={promo} onChange={(e) => setPromo(e.target.value.toUpperCase())} maxLength={12} autoCapitalize="characters" autoComplete="off" required placeholder="MIA10" />
+        </label>
+        <ErrorNote msg={promoErr} />
+        {promoOk && <p className="note good" role="status">{promoOk}</p>}
+        <button className="btn secondary">Log customer</button>
+      </form>
 
       {today.length > 0 && (
         <>

@@ -18,6 +18,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
   const [color, setColor] = useState(COLORS[0]);
   const [budget, setBudget] = useState('500');
   const [description, setDescription] = useState('');
+  const [perk, setPerk] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,6 +34,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     setColor(business.brand_color);
     setBudget(String(Math.round(business.monthly_budget_cents / 100)));
     setDescription(business.description ?? '');
+    setPerk(business.follower_perk ?? '');
     setPhoto(business.photo_url);
   }, [business]);
 
@@ -50,6 +52,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
       brand_color: color,
       monthly_budget_cents: Math.max(0, Math.round(parseFloat(budget || '0') * 100)),
       description: description.trim(),
+      follower_perk: perk.trim(),
       photo_url: photo,
     };
     const { error } = business
@@ -112,6 +115,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             ))}
           </div>
         </div>
+        <label className="field"><span>Perk for followers who show a creator's code</span><input value={perk} onChange={(e) => setPerk(e.target.value)} maxLength={80} placeholder="e.g. Free chips and salsa" /></label>
         <label className="field"><span>Monthly food-credit budget ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
         <ErrorNote msg={error} />
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Create business'}</button>

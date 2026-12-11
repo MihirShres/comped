@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, safePhoto, type Offer } from '../../lib';
+import { supabase, money, safePhoto, loadRates, offerComp, type Offer, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Logo, Spinner } from '../../ui';
 
@@ -10,8 +10,11 @@ export default function Discover() {
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
+  const [rates, setRates] = useState<RateRow[]>([]);
+  const tier = profile?.tier ?? 1;
 
   useEffect(() => {
+    loadRates().then(setRates);
     supabase
       .from('offers')
       .select('*, businesses(*)')
@@ -19,12 +22,12 @@ export default function Discover() {
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) setError(error.message);
-        const open = ((data as Offer[]) ?? []).filter((o) => o.spots_claimed < o.spots_total);
+        const open = ((data as Offer[]) ?? []).filter((o) => o.spots_claimed < o.spots_total && !o.businesses?.paused && (o.tiers ?? [1, 2, 3]).includes(tier));
         // real listings first, samples after
         open.sort((a, b) => Number(a.businesses?.is_demo) - Number(b.businesses?.is_demo));
         setOffers(open);
       });
-  }, []);
+  }, [tier]);
 
   const categories = useMemo(() => {
     const set = new Set((offers ?? []).map((o) => o.businesses?.category).filter(Boolean) as string[]);
@@ -67,6 +70,10 @@ export default function Discover() {
         )}
       </header>
 
+      {profile?.status === 'suspended' && (
+        <Link to="/profile" className="note warn">Your account is suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''}. You can browse but not claim.</Link>
+      )}
+      {profile?.status === 'removed' && <p className="note warn">Your account was removed after two strikes. Contact Comped if you think this is a mistake.</p>}
       {!profile?.handle && (
         <Link to="/profile" className="banner">Add your Instagram or TikTok handle to start claiming offers →</Link>
       )}
@@ -84,7 +91,7 @@ export default function Discover() {
               <Link key={o.id} to={`/offer/${o.id}`} className="feature-card">
                 <div className="feature-img" style={{ background: tint(o.businesses?.brand_color) }}>
                   {safePhoto(o.businesses?.photo_url) && <img src={safePhoto(o.businesses?.photo_url)!} alt="" />}
-                  <span className="chip-white">{money(o.comp_cents)} comp</span>
+                  <span className="chip-white">{money(offerComp(o, tier, rates))} comp</span>
                   {o.businesses?.is_demo && <span className="chip-sample">Sample</span>}
                   {o.businesses && <div className="feature-logo"><Logo business={o.businesses} size={44} /></div>}
                 </div>
@@ -105,7 +112,7 @@ export default function Discover() {
                       <div className="row-title">{o.businesses?.name}</div>
                       <div className="row-meta">{[o.businesses?.neighborhood, o.deliverables].filter(Boolean).join(' · ')}{o.businesses?.is_demo ? ' · Sample' : ''}</div>
                     </div>
-                    <div className="row-value">{money(o.comp_cents)}</div>
+                    <div className="row-value">{money(offerComp(o, tier, rates))}</div>
                   </Link>
                 ))}
               </div>

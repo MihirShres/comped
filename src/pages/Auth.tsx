@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase, errMsg, type Role } from '../lib';
 import { ErrorNote } from '../ui';
 
@@ -8,6 +9,7 @@ export default function AuthPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkEmail, setCheckEmail] = useState(false);
@@ -15,6 +17,7 @@ export default function AuthPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (mode === 'signup' && !agree) return setError('Please confirm you are 18 or older and agree to the rules.');
     setBusy(true);
     try {
       if (mode === 'signup') {
@@ -83,6 +86,12 @@ export default function AuthPage() {
           <span>Password</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
         </label>
+        {mode === 'signup' && (
+          <label className="check">
+            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+            <span>I'm 18 or older and agree to the <Link to="/rules" className="inline-link">Comped rules</Link>.</span>
+          </label>
+        )}
         <ErrorNote msg={error} />
         <button className="btn primary" disabled={busy}>{busy ? 'One sec…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
       </form>

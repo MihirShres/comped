@@ -68,8 +68,8 @@ const Icon = {
   ),
 };
 
-export function TabBar({ role }: { role: 'creator' | 'business' }) {
-  const tabs =
+export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; admin?: boolean }) {
+  const base =
     role === 'creator'
       ? [
           { to: '/', label: 'Discover', icon: Icon.discover, end: true },
@@ -83,6 +83,7 @@ export function TabBar({ role }: { role: 'creator' | 'business' }) {
           { to: '/redeem', label: 'Redeem', icon: Icon.redeem },
           { to: '/reviews', label: 'Reviews', icon: Icon.reviews },
         ];
+  const tabs = admin ? [...base, { to: '/admin', label: 'Admin', icon: Icon.profile }] : base;
   return (
     <nav className="tabbar" aria-label="Main">
       {tabs.map((t) => (
