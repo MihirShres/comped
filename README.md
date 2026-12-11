@@ -63,3 +63,12 @@ Open http://localhost:5173. The `.env` file already points at your project. The 
 - **Not built yet:** card billing, and the Instagram/TikTok connection for automatic checks. Follower counts are still self-reported.
 
 Free Supabase projects pause after about a week with no activity. If the app stops loading data, restore the project from the Supabase dashboard.
+
+## v3 (Dec 2026)
+
+- Logged-out landing page (`/`), sign-up at `/join`, creator onboarding on first sign-in.
+- Restaurant pages: photo gallery, hours, website, dishes, rating, past creator posts, save (heart).
+- Per-visit messages, inbox with notifications (bookings, approvals, deadline reminders, strikes, follower-code uses).
+- Two-way star ratings; creator public profile at `/creator/:id` with "customers sent", posts approved and strikes.
+- "Request a restaurant" wishlist for creators; tallied in the Admin "Requests" tab.
+- Database: `notifications`, `messages`, `saved_offers`, `restaurant_requests`; stats columns on `profiles`/`businesses` are set only by triggers.

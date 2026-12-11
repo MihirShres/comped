@@ -35,11 +35,12 @@ export default function Wallet() {
 
   return (
     <div className="page">
-      <Header title="Wallet" />
+      <Header title="My comps" />
+      <p className="muted small">A record of the free food you've received through Comped. It isn't money you can spend.</p>
       <div className="balance-card">
         <div className="row-between"><span className="wordmark light">comped</span><span className="small">Creator</span></div>
         <div>
-          <div className="small">Total comped</div>
+          <div className="small">Food comped so far</div>
           <div className="big-number">{money2(total)}</div>
         </div>
         <div className="small">{list.length} visit{list.length === 1 ? '' : 's'} redeemed</div>

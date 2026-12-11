@@ -23,6 +23,13 @@ export interface Profile {
   strikes: number;
   promo_code: string | null;
   is_admin: boolean;
+  bio: string;
+  city: string;
+  rating_avg: number | null;
+  rating_count: number;
+  posts_approved: number;
+  posts_on_time: number;
+  customers_sent: number;
 }
 
 export interface Business {
@@ -40,6 +47,12 @@ export interface Business {
   description: string;
   follower_perk: string;
   paused: boolean;
+  hours: string;
+  website: string;
+  menu_highlights: string;
+  gallery: string[];
+  rating_avg: number | null;
+  rating_count: number;
 }
 
 export const safePhoto = (url: string | null | undefined) => (url && url.startsWith('https://') ? url : null);
@@ -143,6 +156,8 @@ export interface Claim {
   changes_count: number;
   auto_approved: boolean;
   approved_at: string | null;
+  creator_rating: number | null;
+  business_rating: number | null;
   offers?: Offer;
   businesses?: Business;
   profiles?: Profile;
@@ -193,3 +208,31 @@ export const postDeadline = (c: Claim) => {
 };
 
 export const hoursLeft = (d: Date) => Math.round((d.getTime() - Date.now()) / 3600_000);
+
+export interface Notice { id: string; title: string; body: string; link: string; read: boolean; created_at: string }
+export interface Message { id: string; claim_id: string; sender_id: string; body: string; created_at: string }
+
+export const mapsUrl = (b: { name: string; address: string; neighborhood: string }) =>
+  'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([b.name, b.address || b.neighborhood].filter(Boolean).join(', '));
+
+export const profileUrl = (p: { handle: string | null; platform: string | null }) => {
+  const h = (p.handle ?? '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '');
+  if (!h) return null;
+  return p.platform === 'tiktok' ? `https://www.tiktok.com/@${h}` : `https://www.instagram.com/${h}/`;
+};
+
+export const galleryOf = (b: { photo_url: string | null; gallery: string[] | null; category: string }) => {
+  const list = [...(b.gallery ?? []), b.photo_url].filter((u): u is string => !!u && u.startsWith('https://'));
+  const unique = Array.from(new Set(list));
+  if (unique.length) return unique;
+  const fallback = coverPhoto(b);
+  return fallback ? [fallback] : [];
+};
+
+export const timeAgo = (iso: string) => {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 1) return 'now';
+  if (m < 60) return m + 'm';
+  if (m < 1440) return Math.round(m / 60) + 'h';
+  return Math.round(m / 1440) + 'd';
+};

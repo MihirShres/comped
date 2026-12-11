@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
-import { supabase, money2, fmtWhen, errMsg, postDeadline, hoursLeft, type Claim } from '../../lib';
+import { supabase, money2, fmtWhen, errMsg, postDeadline, hoursLeft, mapsUrl, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { ErrorNote, Header, Logo, Spinner, StatusPill } from '../../ui';
+import { ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
+import Thread from '../../components/Thread';
 
 export default function VisitDetail() {
   const { id } = useParams();
@@ -55,6 +56,14 @@ export default function VisitDetail() {
     load();
   }
 
+  async function rate(n: number) {
+    if (!c) return;
+    setError(null);
+    const { error } = await supabase.rpc('rate_business', { p_claim_id: c.id, p_stars: n });
+    if (error) return setError(errMsg(error));
+    setC({ ...c, business_rating: n });
+  }
+
   async function sendReport(e: FormEvent) {
     e.preventDefault();
     if (!c || !report.trim()) return;
@@ -88,6 +97,9 @@ export default function VisitDetail() {
           <div className="code" aria-label={'Code ' + c.code.split('').join(' ')}>{c.code}</div>
           <div className="small muted">Covers up to {money2(c.comp_cents)} of your bill. Tip is on you.</div>
         </div>
+      )}
+      {c.status === 'booked' && b.address && (
+        <a className="btn secondary" href={mapsUrl(b)} target="_blank" rel="noreferrer">Directions to {b.name} ↗</a>
       )}
 
       <div className="card steps">
@@ -144,6 +156,16 @@ export default function VisitDetail() {
       {c.post_url && c.post_url.startsWith('https://') && (
         <a className="link-btn" href={c.post_url} target="_blank" rel="noreferrer">Open your post ↗</a>
       )}
+
+      {visited && c.status !== 'no_post' && (
+        <div className="card pad">
+          <div className="row-title">{c.business_rating ? 'Your rating' : `How was ${b.name}?`}</div>
+          <StarInput value={c.business_rating} onPick={rate} label={`Rate ${b.name}`} />
+          <p className="small muted">Rates how they treated you as a creator. It’s separate from your post.</p>
+        </div>
+      )}
+
+      {profile && !['cancelled', 'expired'].includes(c.status) && <Thread claimId={c.id} me={profile.id} otherName={b.name} />}
 
       {c.status === 'booked' && (
         <>

@@ -3,7 +3,8 @@ import { supabase, money, fmtWhen, fmtFollowers, errMsg, type Business, type Cla
 import { ErrorNote, Header, Spinner, StatusPill } from '../ui';
 
 interface Report { id: string; claim_id: string; body: string; resolved: boolean; created_at: string; profiles?: { handle: string | null; full_name: string; role: string } }
-type Tab = 'creators' | 'businesses' | 'visits' | 'reports';
+interface Req { id: string; name: string; area: string; created_at: string }
+type Tab = 'creators' | 'businesses' | 'visits' | 'reports' | 'requests';
 
 export default function Admin() {
   const [tab, setTab] = useState<Tab>('creators');
@@ -11,6 +12,7 @@ export default function Admin() {
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
+  const [requests, setRequests] = useState<Req[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -22,6 +24,8 @@ export default function Admin() {
       .then(({ data }) => setClaims((data as Claim[]) ?? []));
     supabase.from('reports').select('*, profiles(handle, full_name, role)').order('created_at', { ascending: false })
       .then(({ data }) => setReports((data as unknown as Report[]) ?? []));
+    supabase.from('restaurant_requests').select('id, name, area, created_at').order('created_at', { ascending: false })
+      .then(({ data }) => setRequests((data as Req[]) ?? []));
   }, []);
   useEffect(load, [load]);
 
@@ -33,6 +37,13 @@ export default function Admin() {
   }
 
   const openReports = reports.filter((r) => !r.resolved);
+  const tally = new Map<string, [string, number, string]>();
+  requests.forEach((r) => {
+    const k = r.name.trim().toLowerCase();
+    const cur = tally.get(k);
+    tally.set(k, [cur?.[0] ?? r.name, (cur?.[1] ?? 0) + 1, cur?.[2] || r.area]);
+  });
+  const wanted = Array.from(tally.values()).sort((a, b) => b[1] - a[1]);
   const approved = claims.filter((c) => c.status === 'approved');
   const fees = approved.reduce((s, c) => s + (c.fee_cents ?? 0), 0);
   const finished = claims.filter((c) => ['approved', 'no_post'].includes(c.status));
@@ -49,7 +60,7 @@ export default function Admin() {
       </div>
 
       <div className="chips" role="tablist">
-        {(['creators', 'businesses', 'visits', 'reports'] as Tab[]).map((t) => (
+        {(['creators', 'businesses', 'visits', 'reports', 'requests'] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={'chip' + (tab === t ? ' on' : '')} onClick={() => setTab(t)}>
             {t[0].toUpperCase() + t.slice(1)}{t === 'reports' && openReports.length ? ` (${openReports.length})` : ''}
           </button>
@@ -125,6 +136,18 @@ export default function Admin() {
             </div>
           ))}
           {claims.length === 0 && <p className="muted">No visits yet.</p>}
+        </div>
+      )}
+
+      {tab === 'requests' && (
+        <div className="stack">
+          <p className="small muted">Restaurants creators asked for, most requested first. Use it to decide who to invite.</p>
+          {wanted.map(([name, n, area]) => (
+            <div className="card pad" key={name}>
+              <div className="row-between"><div><div className="row-title">{name}</div>{area && <div className="row-meta">{area}</div>}</div><strong>{n} request{n === 1 ? '' : 's'}</strong></div>
+            </div>
+          ))}
+          {wanted.length === 0 && <p className="muted">No requests yet.</p>}
         </div>
       )}
 

@@ -1,7 +1,7 @@
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useState, type ReactNode } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Business, ClaimStatus } from './lib';
-import { STATUS_LABEL, coverPhoto } from './lib';
+import { STATUS_LABEL, coverPhoto, supabase } from './lib';
 
 export function Logo({ business, size = 44 }: { business: Pick<Business, 'name' | 'brand_color'>; size?: number }) {
   const initials = business.name
@@ -74,7 +74,7 @@ export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; 
       ? [
           { to: '/', label: 'Discover', icon: Icon.discover, end: true },
           { to: '/visits', label: 'Visits', icon: Icon.visits },
-          { to: '/wallet', label: 'Wallet', icon: Icon.wallet },
+          { to: '/wallet', label: 'My comps', icon: Icon.wallet },
           { to: '/profile', label: 'Profile', icon: Icon.profile },
         ]
       : [
@@ -137,4 +137,56 @@ export function Thumb({ business, size = 52 }: { business: Pick<Business, 'photo
   const src = coverPhoto(business);
   if (!src || failed) return <Logo business={business} size={size} />;
   return <img className="thumb" style={{ width: size, height: size }} src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
+}
+
+// Bell with an unread count; opens the inbox.
+export function Bell() {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const load = () => supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('read', false)
+      .then(({ count }) => { if (live) setN(count ?? 0); });
+    load();
+    const t = setInterval(load, 30000);
+    return () => { live = false; clearInterval(t); };
+  }, []);
+  return (
+    <Link to="/inbox" className="bell" aria-label={n ? `Notifications, ${n} unread` : 'Notifications'}>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+      {n > 0 && <span className="bell-dot">{n > 9 ? '9+' : n}</span>}
+    </Link>
+  );
+}
+
+const STAR = 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z';
+
+// Read-only rating line, e.g. "4.8 (12)".
+export function Rating({ avg, count }: { avg: number | null; count: number }) {
+  if (!count || avg == null) return <span className="rating muted">New</span>;
+  return (
+    <span className="rating" aria-label={`Rated ${Number(avg).toFixed(1)} out of 5 from ${count} ratings`}>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d={STAR} fill="#C8881A" /></svg>
+      {Number(avg).toFixed(1)} <span className="muted">({count})</span>
+    </span>
+  );
+}
+
+// Tappable 1 to 5 stars.
+export function StarInput({ value, onPick, label }: { value: number | null; onPick: (n: number) => void; label: string }) {
+  return (
+    <div className="stars" role="radiogroup" aria-label={label}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button type="button" key={n} role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => onPick(n)}>
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d={STAR} fill={value != null && n <= value ? '#C8881A' : 'none'} stroke={value != null && n <= value ? '#C8881A' : '#B5AFA5'} strokeWidth="1.6" strokeLinejoin="round" /></svg>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// One photo that hides itself if it fails to load.
+export function Photo({ src, className }: { src: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return <img className={className} src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
 }

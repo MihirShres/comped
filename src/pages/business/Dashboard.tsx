@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, money, fmtWhen, errMsg, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { Empty, ErrorNote, Logo, Spinner, StatusPill } from '../../ui';
+import { Bell, Empty, ErrorNote, Logo, Rating, Spinner, StatusPill } from '../../ui';
 
 interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } }
 
@@ -53,6 +53,8 @@ export default function Dashboard() {
   const upcoming = all.filter((c) => c.status === 'booked');
   const toReview = all.filter((c) => c.status === 'submitted');
   const live = all.filter((c) => c.status === 'approved').length;
+  const toRate = all.filter((c) => c.status === 'approved' && !c.creator_rating).slice(0, 5);
+  const recent = all.filter((c) => c.status !== 'booked').sort((a, b) => +new Date(b.visit_at) - +new Date(a.visit_at)).slice(0, 6);
   const byCreator = new Map<string, number>();
   codes.forEach((r) => {
     const h = r.profiles?.handle ?? 'creator';
@@ -67,7 +69,7 @@ export default function Dashboard() {
             <div className="kicker kicker-row"><Logo business={business} size={22} />{business.name}</div>
             <h1>{new Date().toLocaleDateString([], { month: 'long' })}</h1>
           </div>
-          <Link to="/settings" className="btn small secondary">Settings</Link>
+          <div className="header-actions"><Bell /><Link to="/settings" className="btn small secondary">Settings</Link></div>
         </div>
       </header>
 
@@ -107,15 +109,46 @@ export default function Dashboard() {
             return (
               <div className="row" key={c.id}>
                 <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
-                <div className="row-main">
-                  <div className="row-title">@{c.profiles?.handle}</div>
+                <Link to={'/visit/' + c.id} className="row-main">
+                  <div className="row-title">@{c.profiles?.handle} <Rating avg={c.profiles?.rating_avg ?? null} count={c.profiles?.rating_count ?? 0} /></div>
                   <div className="row-meta">{fmtWhen(c.visit_at)} · {c.offers?.deliverables} · up to {money(c.comp_cents)}</div>
-                </div>
+                  <div className="row-meta">{c.profiles?.customers_sent ?? 0} customers sent · {c.profiles?.posts_approved ?? 0} posts approved</div>
+                </Link>
                 {late ? <button className="btn small secondary" onClick={() => noShow(c)}>No-show</button> : <StatusPill status={c.status} />}
               </div>
             );
           })}
         </div>
+      )}
+
+      {toRate.length > 0 && (
+        <>
+          <h2 className="section-title">Rate these creators</h2>
+          <div className="card list-card">
+            {toRate.map((c) => (
+              <Link className="row" key={c.id} to={'/visit/' + c.id}>
+                <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
+                <div className="row-main"><div className="row-title">@{c.profiles?.handle}</div><div className="row-meta">Post approved · tap to rate</div></div>
+                <div className="row-meta">→</div>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
+      {recent.length > 0 && (
+        <>
+          <h2 className="section-title">Recent visits</h2>
+          <div className="card list-card">
+            {recent.map((c) => (
+              <Link className="row" key={c.id} to={'/visit/' + c.id}>
+                <div className="avatar" aria-hidden="true">{(c.profiles?.handle ?? '?').slice(0, 1).toUpperCase()}</div>
+                <div className="row-main"><div className="row-title">@{c.profiles?.handle}</div><div className="row-meta">{fmtWhen(c.visit_at)}</div></div>
+                <StatusPill status={c.status} />
+              </Link>
+            ))}
+          </div>
+        </>
       )}
 
       {byCreator.size > 0 && (

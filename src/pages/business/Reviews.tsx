@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
@@ -115,7 +116,7 @@ function ReviewCard({ c, onDone }: { c: Claim; onDone: () => void }) {
   return (
     <div className="card pad review-card">
       <div>
-        <div className="row-title">@{c.profiles?.handle}</div>
+        <Link className="row-title inline-link" to={'/creator/' + c.creator_id}>@{c.profiles?.handle}</Link>
         <div className="row-meta">
           {c.profiles?.platform === 'tiktok' ? 'TikTok' : 'Instagram'} · {fmtFollowers(c.profiles?.followers ?? 0)} followers · Tier {c.tier ?? c.profiles?.tier} · {money2(Math.min(c.bill_cents ?? 0, c.comp_cents))} comped
         </div>

@@ -1,0 +1,62 @@
+import { useState, type FormEvent } from 'react';
+import { supabase, errMsg, TIER_LABEL } from '../../lib';
+import { useAuth } from '../../auth';
+import { ErrorNote } from '../../ui';
+
+// First-run setup for creators: nothing can be claimed without a handle and follower count.
+export default function Onboarding({ onSkip }: { onSkip: () => void }) {
+  const { profile, refresh } = useAuth();
+  const [platform, setPlatform] = useState<'instagram' | 'tiktok'>('instagram');
+  const [handle, setHandle] = useState('');
+  const [followers, setFollowers] = useState('');
+  const [city, setCity] = useState('');
+  const [bio, setBio] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const count = Math.max(0, parseInt(followers.replace(/[^0-9]/g, '') || '0', 10));
+  const tier = count >= 10000 ? 3 : count >= 5000 ? 2 : 1;
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!profile) return;
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase.from('profiles').update({
+      handle: handle.trim().replace(/^@/, '') || null,
+      platform,
+      followers: count,
+      city: city.trim(),
+      bio: bio.trim(),
+    }).eq('id', profile.id);
+    setBusy(false);
+    if (error) return setError(errMsg(error));
+    await refresh();
+  }
+
+  return (
+    <div className="page auth">
+      <div className="wordmark">comped</div>
+      <h1 className="display">Set up your creator profile</h1>
+      <p className="muted">Restaurants see this when you book. It takes a minute.</p>
+      <form className="form" onSubmit={save}>
+        <div className="field">
+          <span>Where do you post most?</span>
+          <div className="segmented" role="radiogroup" aria-label="Main platform">
+            <button type="button" role="radio" aria-checked={platform === 'instagram'} className={platform === 'instagram' ? 'on' : ''} onClick={() => setPlatform('instagram')}>Instagram</button>
+            <button type="button" role="radio" aria-checked={platform === 'tiktok'} className={platform === 'tiktok' ? 'on' : ''} onClick={() => setPlatform('tiktok')}>TikTok</button>
+          </div>
+        </div>
+        <label className="field"><span>Handle</span><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourhandle" maxLength={40} required autoCapitalize="none" autoCorrect="off" /></label>
+        <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
+        {followers && <p className="note good">{TIER_LABEL[tier]}. Your tier sets how much food each post earns.</p>}
+        <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
+        <label className="field"><span>One line about your content (optional)</span><input value={bio} onChange={(e) => setBio(e.target.value)} placeholder="e.g. Cheap eats around ASU" maxLength={200} /></label>
+        <p className="small muted">Keep the follower count honest. Comped checks, and can change your tier.</p>
+        <ErrorNote msg={error} />
+        <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Start browsing'}</button>
+      </form>
+      <button className="link-btn center-text" onClick={onSkip}>Look around first</button>
+    </div>
+  );
+}

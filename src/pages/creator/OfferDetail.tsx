@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { supabase, money, errMsg, loadRates, offerComp, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
+import { supabase, money, errMsg, loadRates, offerComp, galleryOf, mapsUrl, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
-import { Cover, ErrorNote, Header, Logo, Spinner } from '../../ui';
+import { ErrorNote, Header, Logo, Photo, Rating, Spinner } from '../../ui';
+import { Heart, useSaved } from './Discover';
+
+interface PastPost { handle: string | null; post_url: string; approved_at: string | null }
 
 const TIMES = ['11:30', '12:30', '17:30', '18:30', '19:30', '20:30'];
 
@@ -34,6 +37,13 @@ export default function OfferDetail() {
   const [time, setTime] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [posts, setPosts] = useState<PastPost[]>([]);
+  const { saved, toggle } = useSaved(profile?.id);
+
+  useEffect(() => {
+    if (!offer) return;
+    supabase.rpc('business_posts', { p_business: offer.business_id }).then(({ data }) => setPosts((data as PastPost[]) ?? []));
+  }, [offer]);
 
   useEffect(() => {
     if (!id || !profile) return;
@@ -79,20 +89,47 @@ export default function OfferDetail() {
   const eligible = (offer.tiers ?? [1, 2, 3]).includes(tier);
   const blocked = profile?.status !== 'active';
   const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
+  const photos = galleryOf(b);
+  const menu = (b.menu_highlights ?? '').split('\n').map((m) => m.trim()).filter(Boolean).slice(0, 8);
+  const pastPosts = posts.filter((p) => p.post_url.startsWith('https://'));
 
   return (
     <div className="page no-pad-top">
       <div className="hero" style={{ background: b.brand_color + '33' }}>
-        <Cover business={b} className="hero-photo" />
+        <div className="hero-gallery" aria-label={`Photos, ${photos.length}`}>
+          {photos.map((src) => <Photo key={src} src={src} />)}
+        </div>
         <button className="circle-btn" aria-label="Back" onClick={() => nav(-1)}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16130F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
         </button>
+        <Heart on={saved.has(offer.id)} onToggle={() => toggle(offer.id)} />
+        {photos.length > 1 && <span className="photo-count" aria-hidden="true">Swipe · {photos.length} photos</span>}
       </div>
       <div className="hero-logo"><Logo business={b} size={68} /></div>
       <h1 className="title">{b.name}</h1>
-      <p className="muted">{[b.category, b.neighborhood, b.address].filter(Boolean).join(' · ')}</p>
+      <p className="muted">
+        {!b.is_demo && <><Rating avg={b.rating_avg} count={b.rating_count} /> · </>}
+        {[b.category, b.neighborhood].filter(Boolean).join(' · ')}
+      </p>
       {b.description && <p className="body-text">{b.description}</p>}
-      {b.is_demo && <p className="note warn">Sample listing — shows how an offer works. It can't be claimed.</p>}
+      {b.is_demo && <p className="note warn">Sample listing. This is a made-up place that shows how an offer works. It can't be claimed.</p>}
+
+      {(b.hours || b.address || b.website || b.instagram_handle) && (
+        <div className="card table">
+          {b.hours && <div className="tr"><span>Hours</span><strong>{b.hours}</strong></div>}
+          {b.address && !b.is_demo && <div className="tr"><span>Address</span><a className="inline-link" href={mapsUrl(b)} target="_blank" rel="noreferrer">{b.address} ↗</a></div>}
+          {b.website.startsWith('https://') && <div className="tr"><span>Website</span><a className="inline-link" href={b.website} target="_blank" rel="noreferrer">{b.website.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗</a></div>}
+          {b.instagram_handle && <div className="tr"><span>Instagram</span><strong>{tag}</strong></div>}
+        </div>
+      )}
+      {menu.length > 0 && (
+        <>
+          <h2 className="section-title">Worth ordering</h2>
+          <div className="tags">{menu.map((m) => <span key={m}>{m}</span>)}</div>
+        </>
+      )}
+
+      <h2 className="section-title">The offer</h2>
 
       <div className="card table">
         <div className="tr"><span>Your comp</span><strong>{money(offerComp(offer, tier, rates))} of food</strong></div>
@@ -103,6 +140,21 @@ export default function OfferDetail() {
       </div>
       {offer.notes && <p className="note">{offer.notes}</p>}
       <p className="small muted">The comp covers your bill up to that amount. Extra, alcohol and tip are on you. <Link className="inline-link" to="/rules">All rules</Link></p>
+
+      {pastPosts.length > 0 && (
+        <>
+          <h2 className="section-title">Posts from creators</h2>
+          <div className="list">
+            {pastPosts.map((p) => (
+              <a key={p.post_url} className="row" href={p.post_url} target="_blank" rel="noreferrer">
+                <div className="avatar" aria-hidden="true">{(p.handle ?? '?').slice(0, 1).toUpperCase()}</div>
+                <div className="row-main"><div className="row-title">@{p.handle}</div><div className="row-meta">{p.approved_at ? new Date(p.approved_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''}</div></div>
+                <div className="row-meta">View ↗</div>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
 
       {existing ? (
         <div className="sticky-cta">

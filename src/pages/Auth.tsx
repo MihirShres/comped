@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { supabase, errMsg, STOCK, type Role } from '../lib';
+import { Link, useSearchParams } from 'react-router-dom';
+import { supabase, errMsg, type Role } from '../lib';
 import { ErrorNote } from '../ui';
 
 export default function AuthPage() {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signup');
-  const [role, setRole] = useState<Role>('creator');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<'signin' | 'signup'>(params.get('mode') === 'signin' ? 'signin' : 'signup');
+  const [role, setRole] = useState<Role>(params.get('role') === 'business' ? 'business' : 'creator');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -56,14 +57,10 @@ export default function AuthPage() {
 
   return (
     <div className="page auth">
-      <div className="hero-tiles" aria-hidden="true">
-        <div style={{ background: '#D9CBB8', gridRow: 'span 2' }}><Tile src={STOCK.tacos} /></div>
-        <div style={{ background: '#BFC8BC' }}><Tile src={STOCK.latte} /></div>
-        <div style={{ background: '#C9B7A0' }}><Tile src={STOCK.pizza} /></div>
-      </div>
+      <Link to="/" className="link-btn back">‹ Back</Link>
       <div className="wordmark">comped</div>
-      <h1 className="display">Great food,<br />on the house.</h1>
-      <p className="muted">Local restaurants comp your meal. You share it with your followers.</p>
+      <h1 className="display">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
+      {mode === 'signup' && <p className="muted">{role === 'business' ? 'List your restaurant and post your first offer in a few minutes.' : 'Add your handle next, then start booking comps.'}</p>}
 
       <form onSubmit={submit} className="form">
         {mode === 'signup' && (
@@ -101,10 +98,4 @@ export default function AuthPage() {
       </button>
     </div>
   );
-}
-
-function Tile({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  return <img src={src} alt="" onError={() => setFailed(true)} />;
 }

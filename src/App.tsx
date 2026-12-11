@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
 import { Spinner, TabBar } from './ui';
@@ -16,9 +17,16 @@ import Offers from './pages/business/Offers';
 import NewOffer from './pages/business/NewOffer';
 import Redeem from './pages/business/Redeem';
 import Reviews from './pages/business/Reviews';
+import BusinessVisit from './pages/business/Visit';
+import Landing from './pages/Landing';
+import Inbox from './pages/Inbox';
+import CreatorPublic from './pages/CreatorPublic';
+import Onboarding from './pages/creator/Onboarding';
+import RequestRestaurant from './pages/creator/Request';
 
 export default function App() {
   const { session, profile, business, loading } = useAuth();
+  const [skipped, setSkipped] = useState(false);
 
   if (loading) {
     return (
@@ -33,7 +41,8 @@ export default function App() {
       <div className="app">
         <Routes>
           <Route path="/rules" element={<Rules />} />
-          <Route path="*" element={<AuthPage />} />
+          <Route path="/join" element={<AuthPage />} />
+          <Route path="*" element={<Landing />} />
         </Routes>
       </div>
     );
@@ -61,11 +70,25 @@ export default function App() {
           <Route path="/redeem" element={<Redeem />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/settings" element={<BusinessSetup editing />} />
+          <Route path="/visit/:id" element={<BusinessVisit />} />
+          <Route path="/creator/:id" element={<CreatorPublic />} />
+          <Route path="/inbox" element={<Inbox />} />
           <Route path="/rules" element={<Rules />} />
           {admin && <Route path="/admin" element={<Admin />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <TabBar role="business" admin={admin} />
+      </div>
+    );
+  }
+
+  if (!profile.handle && !skipped) {
+    return (
+      <div className="app">
+        <Routes>
+          <Route path="/rules" element={<Rules />} />
+          <Route path="*" element={<Onboarding onSkip={() => setSkipped(true)} />} />
+        </Routes>
       </div>
     );
   }
@@ -79,6 +102,9 @@ export default function App() {
         <Route path="/visits/:id" element={<VisitDetail />} />
         <Route path="/wallet" element={<Wallet />} />
         <Route path="/profile" element={<CreatorProfile />} />
+        <Route path="/inbox" element={<Inbox />} />
+        <Route path="/request" element={<RequestRestaurant />} />
+        <Route path="/creator/:id" element={<CreatorPublic />} />
         <Route path="/rules" element={<Rules />} />
         {admin && <Route path="/admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
