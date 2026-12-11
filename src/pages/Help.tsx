@@ -61,7 +61,8 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
   {
     title: 'Account and privacy',
     items: [
-      ['How do I change my password?', 'Open Account and use “Change password”.'],
+      ['Can I sign in with Google or Apple?', 'Yes. Tap “Continue with Apple” or “Continue with Google” on the sign in page. The first time, you pick creator or business and confirm you are 18 or older. You stay signed in on that device until you sign out. If you already joined with email and your Google or Apple email is the same, it opens that same account.'],
+      ['How do I change my password?', 'Open Account and use “Change password”. If you joined with Google or Apple you don’t need one, but you can add one there.'],
       ['How do I delete my account?', 'Open Account and use “Delete my account”. Deletion is done by hand and your account and data are removed within 30 days.'],
       ['What can other people see about me?', 'Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts, strikes and customers sent. Only the two sides of a visit can see its messages, bill and code. Your email is never shown to other users.'],
       ['Does Comped send email or push notifications?', 'Comped does not send automatic emails or push notifications. Updates show up in your inbox inside the app. A reply to a support message comes by email from a person.'],
