@@ -7,10 +7,9 @@ import { ErrorNote, Header } from '../ui';
 // The published rate card, used only if the live one can't be loaded.
 export const FALLBACK_RATES: RateRow[] = (
   [
-    ['stories', '3 Stories', [1500, 2500, 4000], 1000],
-    ['reel', '1 Reel or TikTok', [3000, 5000, 8000], 2000],
-    ['reel_stories', '1 Reel + 3 Stories', [4000, 6500, 10000], 2000],
-    ['full', '1 Reel + 1 TikTok + 3 Stories', [5500, 8500, 12500], 2000],
+    ['stories', '1 Instagram Story', [1000, 1200, 1500], 1000],
+    ['video', '1 TikTok (30s+)', [2000, 2500, 3000], 2000],
+    ['video_stories', '1 TikTok + 1 Story', [2500, 3200, 4000], 2000],
   ] as [string, string, number[], number][]
 ).flatMap(([pkg, label, comps, fee], i) => comps.map((comp_cents, t) => ({ package: pkg, label, tier: t + 1, comp_cents, fee_cents: fee, sort: i + 1 })));
 
@@ -134,7 +133,7 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 }
 
 const STEPS = [
-  ['Post an offer', 'Pick a package, such as one Reel plus three Stories, and which creator tiers can claim it. The rate card sets the comp amount.'],
+  ['Post an offer', 'Pick a package, such as one TikTok or one Instagram Story, and which creator tiers can claim it. The rate card sets the comp amount.'],
   ['A creator claims it', 'They get a code that is good for 7 days and walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
   ['Enter their code at the table', 'Type the creator’s 6-digit code and the bill before tip. You take the comp off at your own register.'],
   ['Count customers', 'Nothing to approve: Comped checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
@@ -255,7 +254,7 @@ export default function ForRestaurants() {
         <li><strong>Free during the pilot.</strong> You are not charged anything by Comped.</li>
         <li><strong>Fees are tracked, not charged.</strong> The app records $10 per approved post for a Stories package and $20 per approved post for any package with a video, so you can see what fees would be.</li>
         <li><strong>Nothing owed when a creator doesn’t post.</strong> No approved post, no fee.</li>
-        <li><strong>Your real cost is the food.</strong> The comp is set by the rate card below, at menu price.</li>
+        <li><strong>Your real cost is the food.</strong> The comp is set by the rate card below, at menu price. A TikTok is worth more than a Story because it stays up and reaches new people.</li>
       </ul>
       <div className="card table rate-table">
         <div className="tr head"><span>Package</span><span>Under 5K</span><span>5K–10K</span><span>10K+</span></div>

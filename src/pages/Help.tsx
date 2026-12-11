@@ -18,7 +18,7 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
   {
     title: 'For creators',
     items: [
-      ['How much is a comp worth?', 'The rate card sets it by package and follower tier. 3 Stories: $15, $25 or $40. 1 Reel or TikTok: $30, $50 or $80. 1 Reel + 3 Stories: $40, $65 or $100. 1 Reel + 1 TikTok + 3 Stories: $55, $85 or $125. The three amounts are for under 5K, 5K to 10K, and 10K and up.'],
+      ['How much is a comp worth?', 'The rate card sets it by what you post and your follower tier: under 5K, 5K to 10K, or 10K and up. A TikTok is worth more than a Story because it stays up and reaches new people. See the full rate card on the Rules page.'],
       ['What does the comp cover?', 'Food and non-alcoholic drinks up to the comp amount. You pay the rest, plus alcohol and the tip.'],
       ['How is my tier decided?', 'By follower count: tier 1 is under 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. Comped can adjust your tier after checking your account.'],
       ['How do I use my comp at the restaurant?', 'Claim the offer to get a code. It is good for 7 days and you don’t need a reservation: walk in on a day the restaurant allows and show the code to your server. The restaurant enters it with the bill and takes the comp off at its own register.'],

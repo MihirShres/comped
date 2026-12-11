@@ -23,7 +23,7 @@ export default function Rules() {
       {rates.length === 0 && <p className="small muted">The rate card is loading. If it doesn’t appear, check your connection and reload.</p>}
       {rates.length > 0 && (
         <>
-          <p className="small muted">Food and non-alcoholic drinks at menu price. Tip is always on the creator.</p>
+          <p className="small muted">Food and non-alcoholic drinks at menu price. Tip is always on the creator. A TikTok is worth more than a Story because it stays up and reaches new people.</p>
           <div className="card table rate-table">
             <div className="tr head"><span>Package</span><span>Under 5K</span><span>5K–10K</span><span>10K+</span></div>
             {packages.map(([key, label]) => (
@@ -40,7 +40,7 @@ export default function Rules() {
       <ul className="rules">
         <li>You must be 18 or older with a public account. Your tier comes from your follower count and can be adjusted by Comped.</li>
         <li>The comp covers your bill up to the offer amount. Anything above it, alcohol and the tip are yours to pay.</li>
-        <li>Post within 48 hours of your visit, tag the restaurant, and keep Reels and TikToks up for 30 days.</li>
+        <li>Post within 48 hours of your visit, tag the restaurant, and keep videos up for 30 days.</li>
         <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad", say or show it in the video, and put it on screen in each Story.</li>
         <li>Reviews are your honest opinion. Comped can ask for one fix if a requirement is missing, never for a nicer review.</li>
         <li>No reservation needed. Claiming an offer gives you a code that is good for 7 days; walk in on a day the restaurant allows. If you won’t use it, give the code up.</li>

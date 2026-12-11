@@ -11,6 +11,9 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // Plain guidance for picking a package. Matched to the rate card by its label, so nothing is assumed about package ids.
 const GUIDE = [
+  { when: 'New opening', label: '1 TikTok + 1 Story', why: 'The biggest package: a video that stays up plus a Story for today. Fits when you want the most attention on one moment.' },
+  { when: 'Slow weekday', label: '1 Instagram Story', why: 'The lowest comp. Stories disappear after 24 hours, so pick the walk-in days you want busier.' },
+  { when: 'New menu item', label: '1 TikTok (30s+)', why: 'One video that stays on the creator’s profile and keeps getting found. Name the dish in the notes so they order and film it.' },
   { when: 'New opening', label: '1 Reel + 1 TikTok + 3 Stories', why: 'The widest package: a video on both platforms plus Stories. Fits when you want the most posts about one moment.' },
   { when: 'Slow weekday', label: '3 Stories', why: 'The lowest comp. Stories disappear after 24 hours, so pick the walk-in days you want busier.' },
   { when: 'New menu item', label: '1 Reel or TikTok', why: 'One video that stays on the creator’s profile. Name the dish in the notes so they order and film it.' },
@@ -96,7 +99,7 @@ export default function NewOffer() {
   const pkgLabel = packages.find(([k]) => k === pkg)?.[1] ?? '';
   const shownTier = tiers.includes(previewTier) ? previewTier : tiers[0] ?? 1;
   const spotsLeft = Math.max(0, spots - claimed);
-  const guide = GUIDE.map((g) => ({ ...g, key: packages.find(([, l]) => norm(l) === norm(g.label))?.[0] ?? null }));
+  const guide = GUIDE.map((g) => ({ ...g, key: packages.find(([, l]) => norm(l) === norm(g.label))?.[0] ?? null })).filter((g) => g.key);
 
   return (
     <div className="page">

@@ -11,7 +11,7 @@ const STEPS = {
     ['Post within 48 hours', 'Tag the restaurant, say the meal was free, and submit the link.'],
   ],
   business: [
-    ['Post an offer', 'Pick a package, like one Reel plus three Stories. The rate card sets the comp, so there is no haggling.'],
+    ['Post an offer', 'Pick a package, like one TikTok or one Instagram Story. The rate card sets the comp, so there is no haggling.'],
     ['Creators book', 'Local creators claim a spot and a time. You see who is coming and their track record.'],
     ['Enter the code', 'Type their code and the bill. Take the comp off at your own register.'],
     ['Nothing to approve', 'Comped checks every post. No post means a strike for the creator and no fee for you.'],
@@ -29,9 +29,9 @@ const FAQ = [
 
 // Made-up rows for the example results panel. Not real accounts or numbers.
 const EXAMPLE = [
-  { handle: 'miaeats', posted: '1 Reel + 3 Stories', n: 14 },
-  { handle: 'asu.eats', posted: '1 Reel or TikTok', n: 9 },
-  { handle: 'phxbites', posted: '3 Stories', n: 4 },
+  { handle: 'miaeats', posted: '1 TikTok + 1 Story', n: 14 },
+  { handle: 'asu.eats', posted: '1 TikTok', n: 9 },
+  { handle: 'phxbites', posted: '1 Story', n: 4 },
 ];
 const EXAMPLE_TOTAL = EXAMPLE.reduce((sum, r) => sum + r.n, 0);
 const EXAMPLE_MAX = Math.max(...EXAMPLE.map((r) => r.n));
@@ -162,7 +162,7 @@ export default function Landing() {
       {(!ratesReady || packages.length > 0) && (
         <>
           <h2 className="section-title">What a post is worth</h2>
-          <p className="small muted">Food at menu price, by package and follower count. Same card for every restaurant.</p>
+          <p className="small muted">Food at menu price, by package and follower count. Same card for every restaurant. A TikTok is worth more than a Story because it stays up and reaches new people.</p>
           {packages.length > 0 ? (
             <>
               <div className="card table rate-table">

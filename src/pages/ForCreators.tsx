@@ -5,7 +5,7 @@ import { Header } from '../ui';
 import { LeadForm, useRates } from './ForRestaurants';
 
 const OWE = [
-  ['The post', 'Publish the package you claimed, such as 3 Stories or 1 Reel, and tag the restaurant. Keep Reels and TikToks up for 30 days.'],
+  ['The post', 'Publish the package you claimed, such as 1 Story or 1 TikTok, and tag the restaurant. Keep videos up for 30 days.'],
   ['The disclosure', 'Start the caption with “Free meal from @restaurant #ad”. Say or show it in a video and put it on screen in each Story.'],
   ['On time', 'Post within 48 hours of your visit and submit the link in Comped.'],
   ['Your honest opinion', 'Nobody can ask you for a nicer review. Comped can ask for one fix if a requirement is missing.'],
@@ -37,7 +37,7 @@ export default function ForCreators() {
       <p className="small muted">A pilot in Tempe and Scottsdale, Arizona.</p>
 
       <h2 className="section-title" id="get">What you get, by tier</h2>
-      <p className="small muted">Comp per visit, by package and your follower count. Food and non-alcoholic drinks at menu price.</p>
+      <p className="small muted">Comp per visit, by package and your follower count. Food and non-alcoholic drinks at menu price. A TikTok is worth more than a Story because it stays up and reaches new people.</p>
       <div className="card table rate-table">
         <div className="tr head"><span>Package</span><span>Under 5K</span><span>5K–10K</span><span>10K+</span></div>
         {packages.map(([key, label]) => (
