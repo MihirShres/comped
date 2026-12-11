@@ -5,8 +5,8 @@
 begin;
 
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data, raw_app_meta_data, created_at, updated_at)
-select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email, '', u.created_at,
-       jsonb_build_object('role', 'business', 'full_name', u.full_name), '{}'::jsonb, u.created_at, u.created_at
+select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email, '', t.created_at,
+       jsonb_build_object('role', 'business', 'full_name', u.full_name), '{}'::jsonb, t.created_at, t.created_at
 from (values
   ('7d273afa-8125-459d-9cf9-327bc591a408'::uuid, 'sample1@sample.comped.invalid', 'Old Town Birria Co.'),
   ('58cd405e-719d-4b6d-b4a4-5ac2c21c7257'::uuid, 'sample2@sample.comped.invalid', 'Ironwood Ramen'),
