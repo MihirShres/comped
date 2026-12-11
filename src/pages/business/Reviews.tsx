@@ -180,10 +180,10 @@ function ReviewCard({ c, business, onDone }: { c: Claim; business: Business; onD
         {CHECKS.map((label, i) => (
           <label className="check" key={label}>
             <input type="checkbox" checked={ticks[i]} onChange={() => setTicks((cur) => cur.map((v, j) => (j === i ? !v : v)))} />
-            <span>{label}{i === 0 ? ` (${tag})` : i === 1 ? ` (caption starts “${disclosureLine(business)}”)` : c.offers?.deliverables ? ` (${c.offers.deliverables})` : ''}</span>
+            <span>{i === 0 ? <strong>Required: </strong> : null}{label}{i === 0 ? ` (${tag})` : i === 1 ? ` (caption starts “${disclosureLine(business)}”)` : c.offers?.deliverables ? ` (${c.offers.deliverables})` : ''}</span>
           </label>
         ))}
-        <p className="small muted">This list is for you and isn't saved. You can approve without ticking it. Ask for a fix when something is missing, not for a nicer review.</p>
+        <p className="small muted">Confirm the tag before you approve: tags show up in your Instagram notifications, or open the post. If it's missing, ask for a fix. Ask for a fix when something is missing, not for a nicer review.</p>
       </fieldset>
       {asking && (
         <>
@@ -202,7 +202,7 @@ function ReviewCard({ c, business, onDone }: { c: Claim; business: Business; onD
       {!canAskFix && <p className="small muted">You already asked for one fix on this post, so you can approve it now, or it auto-approves. If something is still wrong, report a problem from the visit page.</p>}
       <div className="btn-row">
         {canAskFix && <button className="btn secondary" disabled={busy} onClick={() => (asking ? review(false) : setAsking(true))}>{asking ? 'Send request' : 'Ask for one fix'}</button>}
-        <button className="btn brand-btn" disabled={busy} onClick={() => review(true)}>Approve</button>
+        <button className="btn brand-btn" disabled={busy || !ticks[0]} onClick={() => review(true)}>{ticks[0] ? 'Approve' : 'Confirm the tag to approve'}</button>
       </div>
       {asking && <button type="button" className="link-btn" onClick={() => { setAsking(false); setNote(''); setError(null); }}>Never mind, don't ask for a fix</button>}
       {blocked ? <p className="small muted">This creator can't claim your offers anymore.</p> : <button className="link-btn" onClick={block}>Don't show my offers to this creator again</button>}

@@ -126,7 +126,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           </label>
           <label className="field"><span>Neighborhood</span><input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Mill Ave, Tempe" maxLength={60} /></label>
           <label className="field"><span>Address</span><input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} autoComplete="street-address" /></label>
-          <label className="field"><span>Instagram handle creators should tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
+          <label className="field"><span>Instagram handle creators must tag (required)</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" required pattern="@?[A-Za-z0-9._]{1,30}" title="Your Instagram handle, letters, numbers, dots and underscores" /></label>
           <p className="small muted biz-help">Every post has to start with “Free meal from {ig.trim() ? '@' + ig.trim().replace(/^@/, '') : name.trim() || 'your business'} #ad”, so check the handle is exact.</p>
           <div className="field">
             <span>Logo color</span>

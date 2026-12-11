@@ -20,6 +20,12 @@ function linkWarning(raw: string) {
   return 'This doesn’t look like an Instagram or TikTok link starting with https://. You can still submit it, but check the restaurant will be able to open it.';
 }
 
+// The restaurant's @handle, or its name when it has not added one.
+const tagLabel = (c: Claim) => {
+  const h = c.businesses?.instagram_handle?.replace(/^@/, '');
+  return h ? '@' + h : c.businesses?.name ?? 'the restaurant';
+};
+
 const stamp = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
 
@@ -60,7 +66,8 @@ export default function VisitDetail() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!c) return;
-    if (!(d1 && d2 && d3)) return setError('Confirm all three disclosure checks first.');
+    if (!d3) return setError(`Tag ${tagLabel(c)} in your post before you submit. It is required.`);
+    if (!(d1 && d2)) return setError('Confirm both disclosure checks first.');
     setBusy(true);
     setError(null);
     const { error } = await supabase.rpc('submit_post', { p_claim_id: c.id, p_url: url.trim(), p_disclosed: true });
@@ -206,6 +213,14 @@ export default function VisitDetail() {
               <span className="small">Due {stamp(deadline.toISOString())}. Keep the post up for 30 days.</span>
             </div>
           )}
+          <div className="caption-box tag-box">
+            <div className="small muted">Required: tag the restaurant in every Story and post</div>
+            <div className="caption-text">{tag}</div>
+            {b.instagram_handle
+              ? <CopyButton text={tag} label="Copy handle" className="btn small secondary" />
+              : <p className="small muted">This restaurant hasn't added its Instagram handle yet. Add a location sticker with its name, and message Comped.</p>}
+            <p className="small muted">On a Story, use the mention sticker or type {tag}. The restaurant checks the tag before it approves.</p>
+          </div>
           <div className="caption-box">
             <div className="small muted">Start your caption with</div>
             <div className="caption-text">{disclosureLine(b)}</div>
@@ -219,13 +234,13 @@ export default function VisitDetail() {
             {urlWarn && <p className="note warn">{urlWarn}</p>}
           </div>
           <div className="field">
-            <span>Disclosure checks</span>
+            <span>Before you submit</span>
+            <label className="check"><input type="checkbox" checked={d3} onChange={(e) => setD3(e.target.checked)} required /><span><strong>Required:</strong> I tagged {tag} in every Story and post</span></label>
             <label className="check"><input type="checkbox" checked={d1} onChange={(e) => setD1(e.target.checked)} /><span>My caption starts with "Free meal from {tag} #ad"</span></label>
-            <label className="check"><input type="checkbox" checked={d2} onChange={(e) => setD2(e.target.checked)} /><span>The video says or shows that the meal was free</span></label>
-            <label className="check"><input type="checkbox" checked={d3} onChange={(e) => setD3(e.target.checked)} /><span>Each Story has the disclosure on screen and tags {tag}</span></label>
+            <label className="check"><input type="checkbox" checked={d2} onChange={(e) => setD2(e.target.checked)} /><span>Each Story or video says or shows that the meal was free</span></label>
           </div>
           <ErrorNote msg={error} />
-          <button className="btn dark" disabled={busy}>{busy ? 'Submitting…' : 'Submit for review'}</button>
+          <button className="btn dark" disabled={busy || !d3}>{busy ? 'Submitting…' : d3 ? 'Submit for review' : 'Tag the restaurant to submit'}</button>
           <p className="small muted">Not sure it will pass? <Link className="inline-link" to="/guide">Check the creator guide</Link></p>
         </form>
       )}
