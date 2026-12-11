@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase, errMsg, safePhoto } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo } from '../../ui';
@@ -157,6 +157,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
         <ErrorNote msg={error} />
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Create business'}</button>
       </form>
+      {editing && <Link className="link-btn" to="/account">Account, password and support</Link>}
       <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </div>
   );

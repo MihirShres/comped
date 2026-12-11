@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, money, fmtWhen, errMsg, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { Bell, Empty, ErrorNote, Logo, Rating, Spinner, StatusPill } from '../../ui';
+import { Bell, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, StatusPill, Verified } from '../../ui';
 
 interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } }
 
@@ -55,6 +55,14 @@ export default function Dashboard() {
   const live = all.filter((c) => c.status === 'approved').length;
   const toRate = all.filter((c) => c.status === 'approved' && !c.creator_rating).slice(0, 5);
   const recent = all.filter((c) => c.status !== 'booked').sort((a, b) => +new Date(b.visit_at) - +new Date(a.visit_at)).slice(0, 6);
+  const checklist = [
+    { label: 'Add a cover photo', done: !!business.photo_url, to: '/settings' },
+    { label: 'Add hours and dishes worth ordering', done: !!business.hours && !!business.menu_highlights, to: '/settings' },
+    { label: 'Set a perk for followers who show a code', done: !!business.follower_perk, to: '/settings' },
+    { label: 'Post your first offer', done: activeOffers > 0 || all.length > 0, to: '/offers/new' },
+    { label: 'Invite a creator', done: all.length > 0, to: '/creators' },
+  ];
+  const todo = checklist.filter((t) => !t.done);
   const byCreator = new Map<string, number>();
   codes.forEach((r) => {
     const h = r.profiles?.handle ?? 'creator';
@@ -66,7 +74,7 @@ export default function Dashboard() {
       <header className="header">
         <div className="header-row">
           <div>
-            <div className="kicker kicker-row"><Logo business={business} size={22} />{business.name}</div>
+            <div className="kicker kicker-row"><Logo business={business} size={22} />{business.name}<Verified on={business.verified} /></div>
             <h1>{new Date().toLocaleDateString([], { month: 'long' })}</h1>
           </div>
           <div className="header-actions"><Bell /><Link to="/settings" className="btn small secondary">Settings</Link></div>
@@ -74,6 +82,18 @@ export default function Dashboard() {
       </header>
 
       {business.paused && <p className="note warn">Your listing is paused by Comped. Creators can't see your offers.</p>}
+
+      {claims !== null && todo.length > 0 && (
+        <div className="card pad">
+          <div className="row-between"><strong>Finish setting up</strong><span className="small muted">{checklist.length - todo.length} of {checklist.length} done</span></div>
+          {checklist.map((t) => (
+            <Link key={t.label} to={t.to} className={'step' + (t.done ? ' done' : '')}>
+              <span className="dot" aria-hidden="true">{t.done ? '✓' : ''}</span>
+              <span>{t.label}{t.done && <span className="sr-only"> (done)</span>}</span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="card pad">
         <div className="row-between"><span className="muted small">Food credit remaining</span></div>
@@ -87,6 +107,12 @@ export default function Dashboard() {
         <div className="stat white"><strong>{codes.length}</strong><span>Customers from codes</span></div>
         <div className="stat white"><strong>{money(fees)}</strong><span>Comped fees this month (not charged in pilot)</span></div>
       </div>
+
+      <div className="shortcut-grid">
+        <Link to="/results" className="card pad shortcut"><strong>Results</strong><span className="small muted">Posts and customers per creator</span></Link>
+        <Link to="/creators" className="card pad shortcut"><strong>Find creators</strong><span className="small muted">Browse track records and invite</span></Link>
+      </div>
+      <InstallHint />
 
       {toReview.length > 0 && (
         <Link to="/reviews" className="banner">{toReview.length} post{toReview.length > 1 ? 's' : ''} waiting for your review →</Link>

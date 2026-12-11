@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase, money, errMsg, loadRates, offerComp, galleryOf, mapsUrl, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
-import { ErrorNote, Header, Logo, Photo, Rating, Spinner } from '../../ui';
+import { ErrorNote, Header, Logo, Photo, Rating, Spinner, Verified } from '../../ui';
 import { Heart, useSaved } from './Discover';
 
 interface PastPost { handle: string | null; post_url: string; approved_at: string | null }
@@ -38,6 +38,7 @@ export default function OfferDetail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [posts, setPosts] = useState<PastPost[]>([]);
+  const [invited, setInvited] = useState(false);
   const { saved, toggle } = useSaved(profile?.id);
 
   useEffect(() => {
@@ -47,6 +48,8 @@ export default function OfferDetail() {
 
   useEffect(() => {
     if (!id || !profile) return;
+    supabase.from('invites').select('id').eq('offer_id', id).eq('creator_id', profile.id).limit(1)
+      .then(({ data }) => setInvited(!!data?.length));
     loadRates().then(setRates);
     supabase.from('offers').select('*, businesses(*)').eq('id', id).maybeSingle().then(({ data, error }) => {
       if (error) setError(error.message);
@@ -106,11 +109,12 @@ export default function OfferDetail() {
         {photos.length > 1 && <span className="photo-count" aria-hidden="true">Swipe · {photos.length} photos</span>}
       </div>
       <div className="hero-logo"><Logo business={b} size={68} /></div>
-      <h1 className="title">{b.name}</h1>
+      <h1 className="title">{b.name} <Verified on={b.verified} /></h1>
       <p className="muted">
         {!b.is_demo && <><Rating avg={b.rating_avg} count={b.rating_count} /> · </>}
         {[b.category, b.neighborhood].filter(Boolean).join(' · ')}
       </p>
+      {invited && <p className="note good">{b.name} invited you to this offer.</p>}
       {b.description && <p className="body-text">{b.description}</p>}
       {b.is_demo && <p className="note warn">Sample listing. This is a made-up place that shows how an offer works. It can't be claimed.</p>}
 

@@ -72,3 +72,12 @@ Free Supabase projects pause after about a week with no activity. If the app sto
 - Two-way star ratings; creator public profile at `/creator/:id` with "customers sent", posts approved and strikes.
 - "Request a restaurant" wishlist for creators; tallied in the Admin "Requests" tab.
 - Database: `notifications`, `messages`, `saved_offers`, `restaurant_requests`; stats columns on `profiles`/`businesses` are set only by triggers.
+
+## v4 (Dec 2026)
+
+- Account page (change password, contact Comped, request deletion), Terms and Privacy drafts (not lawyer-reviewed).
+- Restaurant Results page (posts, customers and food comped per creator) and a creator directory with invites (10 a day).
+- Verified badges set by an admin; a creator's badge resets when their handle or follower count changes.
+- Offer editing, setup checklist on the dashboard, new-offer and spot-reopened notifications.
+- Creator extras: caption opener to copy, add-to-calendar file, follower-code line to copy, "You're invited" on Discover.
+- Not built: password reset by email (needs the Supabase Site URL set), email/push notifications, billing, Instagram/TikTok connection.

@@ -86,12 +86,13 @@ export default function AuthPage() {
         {mode === 'signup' && (
           <label className="check">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            <span>I'm 18 or older and agree to the <Link to="/rules" className="inline-link">Comped rules</Link>.</span>
+            <span>I'm 18 or older and agree to the <Link to="/rules" className="inline-link">rules</Link>, <Link to="/terms" className="inline-link">terms</Link> and <Link to="/privacy" className="inline-link">privacy notice</Link>.</span>
           </label>
         )}
         <ErrorNote msg={error} />
         <button className="btn primary" disabled={busy}>{busy ? 'One sec…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
       </form>
+      {mode === 'signin' && <p className="small muted center-text">Forgot your password? Email-based reset isn’t on yet during the pilot. Ask whoever invited you to Comped and we’ll reset it.</p>}
       <button className="link-btn center-text" onClick={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }}>
         {mode === 'signup' ? 'Already have an account? ' : 'New here? '}
         <strong>{mode === 'signup' ? 'Sign in' : 'Create an account'}</strong>

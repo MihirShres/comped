@@ -314,3 +314,26 @@ a.row-main { min-width: 0; }
 .gallery-item button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 16px; border: none; background: rgba(22, 19, 15, 0.75); color: #FFF; font-size: 18px; line-height: 1; }
 .gallery-add { border: 1px dashed #C9C3B8; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--muted); cursor: pointer; }
 .gallery-add:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* v4: account, legal, results, directory, verification */
+.verified { display: inline-flex; vertical-align: -2px; }
+.legal h2 { font-size: 17px; margin-top: 8px; }
+.legal p { margin: 0; color: #3B3731; }
+.foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+.btn.danger-btn { background: var(--danger); color: #FFF; }
+.install { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.install .link-btn { flex: none; min-height: 44px; font-weight: 600; }
+.shortcut-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.shortcut { gap: 2px; }
+a.step { text-decoration: none; }
+.results-table .tr { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); align-items: center; min-height: 48px; }
+.results-table .tr > :not(:first-child) { text-align: right; }
+.results-table .tr.head > span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.results-table .tr > span:first-child { color: var(--ink); overflow-wrap: anywhere; }
+a.creator-head { text-decoration: none; }
+.invite-row { background: var(--brand-soft); border-radius: 14px; padding-left: 10px; padding-right: 12px; }
+.caption-box { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.caption-text { font-weight: 600; overflow-wrap: anywhere; }
+.rules.tight { margin: 0; padding-left: 18px; font-size: 14px; color: #4F4A43; display: flex; flex-direction: column; gap: 4px; }
+.btn-row > a.btn { flex: 1; }
+.segmented.three { grid-template-columns: repeat(3, 1fr); }

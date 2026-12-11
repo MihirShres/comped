@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase, fmtFollowers, profileUrl, TIER_LABEL, type Profile } from '../lib';
-import { ErrorNote, Header, Rating, Spinner } from '../ui';
+import { ErrorNote, Header, Rating, Spinner, Verified } from '../ui';
 
 interface Post { business_name: string; post_url: string; approved_at: string | null }
 
@@ -31,12 +31,13 @@ export default function CreatorPublic() {
       <div className="creator-head">
         <div className="avatar big" aria-hidden="true">{(p.handle ?? p.full_name ?? '?').slice(0, 1).toUpperCase()}</div>
         <div>
-          <div className="row-title">{p.full_name}</div>
+          <div className="row-title">{p.full_name} <Verified on={p.verified} /></div>
           <div className="row-meta">{fmtFollowers(p.followers)} followers · {TIER_LABEL[p.tier]?.split(' · ')[0]}</div>
           <Rating avg={p.rating_avg} count={p.rating_count} />
         </div>
       </div>
       {p.bio && <p className="body-text">{p.bio}</p>}
+      {!p.verified && <p className="small muted">Follower count is self-reported and not yet checked by Comped.</p>}
       {p.status !== 'active' && <p className="note warn">This creator is currently {p.status}.</p>}
 
       <div className="stat-grid two">

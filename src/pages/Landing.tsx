@@ -112,6 +112,10 @@ export default function Landing() {
         <Link to="/join" className="btn dark">Create an account</Link>
         <Link to="/rules" className="link-btn center-text">Read all the rules</Link>
       </div>
+      <footer className="foot small muted">
+        <span>© 2026 Comped · Tempe, AZ</span>
+        <span><Link to="/terms" className="inline-link">Terms</Link> · <Link to="/privacy" className="inline-link">Privacy</Link></span>
+      </footer>
     </div>
   );
 }

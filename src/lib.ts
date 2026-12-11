@@ -30,6 +30,7 @@ export interface Profile {
   posts_approved: number;
   posts_on_time: number;
   customers_sent: number;
+  verified: boolean;
 }
 
 export interface Business {
@@ -53,6 +54,7 @@ export interface Business {
   gallery: string[];
   rating_avg: number | null;
   rating_count: number;
+  verified: boolean;
 }
 
 export const safePhoto = (url: string | null | undefined) => (url && url.startsWith('https://') ? url : null);
@@ -235,4 +237,33 @@ export const timeAgo = (iso: string) => {
   if (m < 60) return m + 'm';
   if (m < 1440) return Math.round(m / 60) + 'h';
   return Math.round(m / 1440) + 'd';
+};
+
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The caption opener every post must start with.
+export const disclosureLine = (b: { name: string; instagram_handle: string }) =>
+  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad`;
+
+// A calendar file for a booked visit, as a link the phone can open.
+export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { name: string; address: string }) => {
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const start = new Date(c.visit_at);
+  const end = new Date(start.getTime() + 90 * 60000);
+  const esc = (s: string) => s.replace(/[\\,;]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Comped//EN', 'BEGIN:VEVENT',
+    `UID:${c.id}@comped`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+    `SUMMARY:${esc('Comped visit: ' + b.name)}`, `LOCATION:${esc(b.address || b.name)}`,
+    `DESCRIPTION:${esc('Show code ' + c.code + ' to your server. Post within 48 hours of the visit.')}`,
+    'END:VEVENT', 'END:VCALENDAR',
+  ];
+  return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
 };

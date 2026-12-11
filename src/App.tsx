@@ -19,6 +19,10 @@ import Redeem from './pages/business/Redeem';
 import Reviews from './pages/business/Reviews';
 import BusinessVisit from './pages/business/Visit';
 import Landing from './pages/Landing';
+import Legal from './pages/Legal';
+import Account from './pages/Account';
+import Results from './pages/business/Results';
+import Creators from './pages/business/Creators';
 import Inbox from './pages/Inbox';
 import CreatorPublic from './pages/CreatorPublic';
 import Onboarding from './pages/creator/Onboarding';
@@ -41,6 +45,8 @@ export default function App() {
       <div className="app">
         <Routes>
           <Route path="/rules" element={<Rules />} />
+          <Route path="/terms" element={<Legal kind="terms" />} />
+          <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/join" element={<AuthPage />} />
           <Route path="*" element={<Landing />} />
         </Routes>
@@ -56,6 +62,8 @@ export default function App() {
         <div className="app">
           <Routes>
             <Route path="/rules" element={<Rules />} />
+          <Route path="/terms" element={<Legal kind="terms" />} />
+          <Route path="/privacy" element={<Legal kind="privacy" />} />
             <Route path="*" element={<BusinessSetup />} />
           </Routes>
         </div>
@@ -71,9 +79,15 @@ export default function App() {
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/settings" element={<BusinessSetup editing />} />
           <Route path="/visit/:id" element={<BusinessVisit />} />
+          <Route path="/offers/:id/edit" element={<NewOffer />} />
+          <Route path="/results" element={<Results />} />
+          <Route path="/creators" element={<Creators />} />
+          <Route path="/account" element={<Account />} />
           <Route path="/creator/:id" element={<CreatorPublic />} />
           <Route path="/inbox" element={<Inbox />} />
           <Route path="/rules" element={<Rules />} />
+          <Route path="/terms" element={<Legal kind="terms" />} />
+          <Route path="/privacy" element={<Legal kind="privacy" />} />
           {admin && <Route path="/admin" element={<Admin />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -87,6 +101,8 @@ export default function App() {
       <div className="app">
         <Routes>
           <Route path="/rules" element={<Rules />} />
+          <Route path="/terms" element={<Legal kind="terms" />} />
+          <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="*" element={<Onboarding onSkip={() => setSkipped(true)} />} />
         </Routes>
       </div>
@@ -104,8 +120,11 @@ export default function App() {
         <Route path="/profile" element={<CreatorProfile />} />
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/request" element={<RequestRestaurant />} />
+        <Route path="/account" element={<Account />} />
         <Route path="/creator/:id" element={<CreatorPublic />} />
         <Route path="/rules" element={<Rules />} />
+          <Route path="/terms" element={<Legal kind="terms" />} />
+          <Route path="/privacy" element={<Legal kind="privacy" />} />
         {admin && <Route path="/admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

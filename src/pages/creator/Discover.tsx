@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, money, loadRates, offerComp, type Offer, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
-import { Bell, Cover, Empty, ErrorNote, Logo, Rating, Spinner, Thumb } from '../../ui';
+import { Bell, Cover, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, Thumb, Verified } from '../../ui';
 
 type Sort = 'new' | 'comp' | 'rating';
 
@@ -46,7 +46,14 @@ export default function Discover() {
   const [sort, setSort] = useState<Sort>('new');
   const [rates, setRates] = useState<RateRow[]>([]);
   const { saved, toggle } = useSaved(profile?.id);
+  const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const tier = profile?.tier ?? 1;
+
+  useEffect(() => {
+    if (!profile) return;
+    supabase.from('invites').select('offer_id').eq('creator_id', profile.id)
+      .then(({ data }) => setInvitedIds(new Set(((data as { offer_id: string }[]) ?? []).map((i) => i.offer_id))));
+  }, [profile]);
 
   useEffect(() => {
     loadRates().then(setRates);
@@ -80,6 +87,7 @@ export default function Discover() {
       (sort === 'comp' ? comp(b) - comp(a) : sort === 'rating' ? Number(b.businesses?.rating_avg ?? 0) - Number(a.businesses?.rating_avg ?? 0) : 0));
   }, [offers, q, cat, sort, saved, tier, rates]);
 
+  const invites = (offers ?? []).filter((o) => invitedIds.has(o.id));
   const featured = shown.slice(0, 4);
   const rest = shown.slice(4);
   const anyDemo = shown.some((o) => o.businesses?.is_demo);
@@ -116,6 +124,25 @@ export default function Discover() {
         <Link to="/profile" className="banner">Add your Instagram or TikTok handle to start claiming offers →</Link>
       )}
 
+      {invites.length > 0 && (
+        <>
+          <h2 className="section-title tight">You’re invited</h2>
+          <div className="list">
+            {invites.map((o) => (
+              <Link key={o.id} to={`/offer/${o.id}`} className="row invite-row">
+                {o.businesses && <Thumb business={o.businesses} size={56} />}
+                <div className="row-main">
+                  <div className="row-title">{o.businesses?.name} <Verified on={o.businesses?.verified} /></div>
+                  <div className="row-meta">Asked for you · {o.deliverables}</div>
+                </div>
+                <div className="row-value">{money(offerComp(o, tier, rates))}</div>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+      <InstallHint />
+
       <ErrorNote msg={error} />
       {offers === null ? (
         <Spinner />
@@ -143,7 +170,7 @@ export default function Discover() {
                   <Heart on={saved.has(o.id)} onToggle={() => toggle(o.id)} />
                   {o.businesses && <div className="feature-logo"><Logo business={o.businesses} size={44} /></div>}
                 </div>
-                <div className="card-title">{o.businesses?.name}</div>
+                <div className="card-title">{o.businesses?.name} <Verified on={o.businesses?.verified} /></div>
                 <div className="card-meta">
                   {o.businesses?.is_demo ? 'Sample · ' : <><Rating avg={o.businesses?.rating_avg ?? null} count={o.businesses?.rating_count ?? 0} /> · </>}
                   {[o.businesses?.category, o.businesses?.neighborhood].filter(Boolean).join(' · ')}

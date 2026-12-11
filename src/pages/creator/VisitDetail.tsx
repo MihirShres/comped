@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
-import { supabase, money2, fmtWhen, errMsg, postDeadline, hoursLeft, mapsUrl, type Claim } from '../../lib';
+import { supabase, money2, fmtWhen, errMsg, postDeadline, hoursLeft, mapsUrl, icsHref, disclosureLine, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
+import { CopyButton, ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
 import Thread from '../../components/Thread';
 
 export default function VisitDetail() {
@@ -98,8 +98,21 @@ export default function VisitDetail() {
           <div className="small muted">Covers up to {money2(c.comp_cents)} of your bill. Tip is on you.</div>
         </div>
       )}
-      {c.status === 'booked' && b.address && (
-        <a className="btn secondary" href={mapsUrl(b)} target="_blank" rel="noreferrer">Directions to {b.name} ↗</a>
+      {c.status === 'booked' && (
+        <div className="btn-row">
+          {b.address && <a className="btn secondary" href={mapsUrl(b)} target="_blank" rel="noreferrer">Directions ↗</a>}
+          <a className="btn secondary" href={icsHref(c, b)} download={`comped-${b.name.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.ics`}>Add to calendar</a>
+        </div>
+      )}
+      {c.status === 'booked' && (
+        <div className="card pad">
+          <strong>Before you go</strong>
+          <ul className="rules tight">
+            <li>Covers food and non-alcoholic drinks up to {money2(c.comp_cents)}. Bring a card for the rest and the tip.</li>
+            <li>Film while you’re there: the food, the space, one clip of you eating.</li>
+            <li>Running late or can’t make it? Message below, or cancel at least 4 hours ahead.</li>
+          </ul>
+        </div>
       )}
 
       <div className="card steps">
@@ -131,6 +144,11 @@ export default function VisitDetail() {
           {deadline && (
             <p className="small muted">{hoursLeft(deadline) > 0 ? `Due in ${hoursLeft(deadline)} hrs` : 'Due now'} · Keep it up for 30 days</p>
           )}
+          <div className="caption-box">
+            <div className="small muted">Start your caption with</div>
+            <div className="caption-text">{disclosureLine(b)}</div>
+            <CopyButton text={disclosureLine(b)} label="Copy caption opener" className="btn small secondary" />
+          </div>
           <label className="field">
             <span>Link to your post</span>
             <input type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/…" required />
@@ -152,6 +170,12 @@ export default function VisitDetail() {
           Approved{c.auto_approved ? ' automatically' : ''} — nice work.
           {profile?.promo_code && <> Tell your followers to show code <strong>{profile.promo_code}</strong> at {b.name}{b.follower_perk ? ` for: ${b.follower_perk}` : ''}.</>}
         </div>
+      )}
+      {c.status === 'approved' && profile?.promo_code && (
+        <CopyButton
+          text={`Show code ${profile.promo_code} at ${b.name}${b.follower_perk ? ' for: ' + b.follower_perk : ''}.`}
+          label="Copy a line for your followers"
+        />
       )}
       {c.post_url && c.post_url.startsWith('https://') && (
         <a className="link-btn" href={c.post_url} target="_blank" rel="noreferrer">Open your post ↗</a>

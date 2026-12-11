@@ -52,7 +52,12 @@ export default function Offers() {
                   {o.spots_claimed}/{o.spots_total} spots claimed · tiers {tiers.join(', ')} · post within {o.post_window_hours}h
                 </div>
                 <div className="days">{DAY_LABELS.map((d, i) => <span key={i} className={o.visit_days.includes(i) ? 'on' : ''}>{d}</span>)}</div>
-                <button className="btn secondary small" onClick={() => toggle(o)}>{o.active ? 'Pause offer' : 'Resume offer'}</button>
+                {o.notes && <div className="small muted">“{o.notes}”</div>}
+                <div className="btn-row wrap">
+                  <button className="btn secondary small" onClick={() => toggle(o)}>{o.active ? 'Pause offer' : 'Resume offer'}</button>
+                  <Link className="btn secondary small" to={`/offers/${o.id}/edit`}>Edit</Link>
+                  {o.active && o.spots_claimed < o.spots_total && <Link className="btn secondary small" to="/creators">Invite creators</Link>}
+                </div>
               </div>
             );
           })}

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, errMsg, TIER_LABEL } from '../../lib';
-import { Bell, Rating } from '../../ui';
+import { Bell, CopyButton, Rating, Verified } from '../../ui';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header } from '../../ui';
 
@@ -57,7 +57,7 @@ export default function CreatorProfile() {
       <Header title="Profile" kicker={session?.user.email} right={<Bell />} />
 
       <div className="card pad track">
-        <div className="row-between"><strong>Your track record</strong><Rating avg={profile.rating_avg} count={profile.rating_count} /></div>
+        <div className="row-between"><strong>Your track record <Verified on={profile.verified} /></strong><Rating avg={profile.rating_avg} count={profile.rating_count} /></div>
         <div className="stat-grid three">
           <div className="stat"><strong>{profile.customers_sent}</strong><span>Customers sent</span></div>
           <div className="stat"><strong>{profile.posts_approved}</strong><span>Posts approved</span></div>
@@ -75,6 +75,8 @@ export default function CreatorProfile() {
         <p className="note warn">Suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''} after a missed post or no-show.</p>
       )}
       {profile.status === 'removed' && <p className="note warn">Removed after two strikes.</p>}
+      {profile.promo_code && <CopyButton text={profile.promo_code} label={`Copy your code: ${profile.promo_code}`} />}
+      {!profile.verified && profile.handle && <p className="note">Not verified yet. Comped checks new accounts and follower counts by hand. Changing your handle or follower count resets the badge.</p>}
       {profile.promo_code && <p className="small muted">Followers show your code at a restaurant you've posted about. The restaurant logs it, so they can see the customers you sent.</p>}
 
       <form className="form" onSubmit={save}>
@@ -98,6 +100,7 @@ export default function CreatorProfile() {
       <Link className="link-btn" to={'/creator/' + profile.id}>See your profile as restaurants see it</Link>
       <Link className="link-btn" to="/request">Request a restaurant</Link>
       <Link className="link-btn" to="/rules">How Comped works and the rules</Link>
+      <Link className="link-btn" to="/account">Account, password and support</Link>
       <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </div>
   );

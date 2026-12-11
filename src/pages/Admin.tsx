@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, money, fmtWhen, fmtFollowers, errMsg, type Business, type Claim, type Profile } from '../lib';
-import { ErrorNote, Header, Spinner, StatusPill } from '../ui';
+import { ErrorNote, Header, Spinner, StatusPill, Verified } from '../ui';
+import { profileUrl } from '../lib';
 
-interface Report { id: string; claim_id: string; body: string; resolved: boolean; created_at: string; profiles?: { handle: string | null; full_name: string; role: string } }
+interface Report { id: string; claim_id: string | null; body: string; resolved: boolean; created_at: string; profiles?: { handle: string | null; full_name: string; role: string } }
 interface Req { id: string; name: string; area: string; created_at: string }
 type Tab = 'creators' | 'businesses' | 'visits' | 'reports' | 'requests';
 
@@ -75,7 +76,7 @@ export default function Admin() {
             <div className="card pad" key={p.id}>
               <div className="row-between">
                 <div>
-                  <div className="row-title">{p.handle ? '@' + p.handle : p.full_name || 'No handle yet'}</div>
+                  <div className="row-title">{p.handle ? '@' + p.handle : p.full_name || 'No handle yet'} <Verified on={p.verified} /></div>
                   <div className="row-meta">{p.platform ?? 'no platform'} · {fmtFollowers(p.followers)} followers · {p.strikes} strike{p.strikes === 1 ? '' : 's'} · code {p.promo_code ?? '—'}</div>
                 </div>
                 <span className={'pill ' + (p.status === 'active' ? 'pill-approved' : 'pill-changes_requested')}>{p.status}</span>
@@ -90,6 +91,8 @@ export default function Admin() {
                   ? <button className="btn small secondary" onClick={() => call('admin_set_creator', { p_id: p.id, p_tier: null, p_status: 'suspended', p_clear_strikes: false })}>Suspend</button>
                   : <button className="btn small secondary" onClick={() => call('admin_set_creator', { p_id: p.id, p_tier: null, p_status: 'active', p_clear_strikes: true })}>Reinstate</button>}
                 {p.status !== 'removed' && <button className="btn small secondary" onClick={() => call('admin_set_creator', { p_id: p.id, p_tier: null, p_status: 'removed', p_clear_strikes: false })}>Remove</button>}
+                {p.handle && <button className="btn small secondary" onClick={() => call('admin_verify', { p_kind: 'creator', p_id: p.id, p_on: !p.verified })}>{p.verified ? 'Unverify' : 'Verify'}</button>}
+                {profileUrl(p) && <a className="link-btn" href={profileUrl(p)!} target="_blank" rel="noreferrer">Check account ↗</a>}
               </div>
             </div>
           ))}
@@ -103,12 +106,15 @@ export default function Admin() {
             <div className="card pad" key={b.id}>
               <div className="row-between">
                 <div>
-                  <div className="row-title">{b.name}</div>
-                  <div className="row-meta">{[b.category, b.neighborhood].filter(Boolean).join(' · ')}</div>
+                  <div className="row-title">{b.name} <Verified on={b.verified} /></div>
+                  <div className="row-meta">{[b.category, b.neighborhood, b.address].filter(Boolean).join(' · ')}</div>
                 </div>
                 <span className={'pill ' + (b.paused ? 'pill-changes_requested' : 'pill-approved')}>{b.paused ? 'paused' : 'live'}</span>
               </div>
-              <button className="btn small secondary" onClick={() => call('admin_set_business', { p_id: b.id, p_paused: !b.paused })}>{b.paused ? 'Unpause' : 'Pause listing'}</button>
+              <div className="btn-row wrap">
+                <button className="btn small secondary" onClick={() => call('admin_set_business', { p_id: b.id, p_paused: !b.paused })}>{b.paused ? 'Unpause' : 'Pause listing'}</button>
+                <button className="btn small secondary" onClick={() => call('admin_verify', { p_kind: 'business', p_id: b.id, p_on: !b.verified })}>{b.verified ? 'Unverify' : 'Verify'}</button>
+              </div>
             </div>
           ))}
           {businesses.length === 0 && <p className="muted">No real businesses yet. Sample listings aren't shown here.</p>}
@@ -156,7 +162,7 @@ export default function Admin() {
           {reports.map((r) => (
             <div className="card pad" key={r.id}>
               <div className="row-meta">{r.profiles?.handle ? '@' + r.profiles.handle : r.profiles?.full_name} ({r.profiles?.role}) · {fmtWhen(r.created_at)}</div>
-              <div>{r.body}</div>
+              <div>{r.claim_id ? '' : <span className="pill pill-booked">Support</span>} {r.body}</div>
               {r.resolved ? <span className="small muted">Resolved</span> : <button className="btn small secondary" onClick={() => call('admin_resolve_report', { p_id: r.id })}>Mark resolved</button>}
             </div>
           ))}

@@ -190,3 +190,47 @@ export function Photo({ src, className }: { src: string; className?: string }) {
   if (failed) return null;
   return <img className={className} src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
 }
+
+// Small check badge for accounts Comped has checked.
+export function Verified({ on, label = 'Verified by Comped' }: { on?: boolean | null; label?: string }) {
+  if (!on) return null;
+  return (
+    <span className="verified" role="img" aria-label={label} title={label}>
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1E4D3B" /><path d="m7.5 12.3 3 3 6-6.4" fill="none" stroke="#FFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </span>
+  );
+}
+
+// Button that copies text and says so.
+export function CopyButton({ text, label, className = 'btn secondary' }: { text: string; label: string; className?: string }) {
+  const [state, setState] = useState<'idle' | 'done' | 'fail'>('idle');
+  return (
+    <button type="button" className={className} onClick={async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = false; }
+      setState(ok ? 'done' : 'fail');
+      setTimeout(() => setState('idle'), 2000);
+    }}>
+      <span aria-live="polite">{state === 'done' ? 'Copied' : state === 'fail' ? 'Couldn’t copy. Select it instead.' : label}</span>
+    </button>
+  );
+}
+
+// One-time tip to put the web app on the home screen.
+export function InstallHint() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    try {
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+      if (!standalone && !localStorage.getItem('comped-install-hint')) setShow(true);
+    } catch { /* storage unavailable: skip the tip */ }
+  }, []);
+  if (!show) return null;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return (
+    <div className="note install">
+      <span><strong>Use Comped like an app.</strong> {ios ? 'Tap Share, then “Add to Home Screen”.' : 'Open your browser menu and tap “Add to Home screen”.'}</span>
+      <button type="button" className="link-btn" aria-label="Dismiss tip" onClick={() => { try { localStorage.setItem('comped-install-hint', '1'); } catch { /* ignore */ } setShow(false); }}>Got it</button>
+    </div>
+  );
+}

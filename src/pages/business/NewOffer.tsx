@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { supabase, money, DAY_LABELS, errMsg, loadRates, rateFor, type RateRow } from '../../lib';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { supabase, money, DAY_LABELS, errMsg, loadRates, rateFor, type Offer, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Spinner } from '../../ui';
 
@@ -10,6 +10,8 @@ const BONUSES = [0, 500, 1000, 2000];
 export default function NewOffer() {
   const { business } = useAuth();
   const nav = useNavigate();
+  const { id } = useParams();
+  const [claimed, setClaimed] = useState(0);
   const [rates, setRates] = useState<RateRow[] | null>(null);
   const [pkg, setPkg] = useState('video_stories');
   const [tiers, setTiers] = useState<number[]>([1, 2, 3]);
@@ -21,6 +23,20 @@ export default function NewOffer() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => { loadRates().then(setRates); }, []);
+  useEffect(() => {
+    if (!id || !business) return;
+    supabase.from('offers').select('*').eq('id', id).eq('business_id', business.id).maybeSingle().then(({ data }) => {
+      const o = data as Offer | null;
+      if (!o) return nav('/offers', { replace: true });
+      setPkg(o.package ?? 'video_stories');
+      setTiers(o.tiers ?? [1, 2, 3]);
+      setBonus(o.bonus_cents ?? 0);
+      setSpots(o.spots_total);
+      setDays(o.visit_days);
+      setNotes(o.notes ?? '');
+      setClaimed(o.spots_claimed);
+    });
+  }, [id, business, nav]);
 
   const toggle = (list: number[], v: number) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v].sort());
 
@@ -31,23 +47,16 @@ export default function NewOffer() {
     if (tiers.length === 0) return setError('Pick at least one creator tier.');
     setBusy(true);
     setError(null);
-    const { error } = await supabase.from('offers').insert({
-      business_id: business.id,
-      package: pkg,
-      tiers,
-      bonus_cents: bonus,
-      spots_total: spots,
-      visit_days: days,
-      notes: notes.trim(),
-      comp_cents: 1500,
-      deliverables: 'Set by package',
-    });
+    const fields = { tiers, bonus_cents: bonus, spots_total: spots, visit_days: days, notes: notes.trim() };
+    const { error } = id
+      ? await supabase.from('offers').update(fields).eq('id', id)
+      : await supabase.from('offers').insert({ ...fields, business_id: business.id, package: pkg, comp_cents: 1500, deliverables: 'Set by package' });
     setBusy(false);
     if (error) return setError(errMsg(error));
     nav('/offers');
   }
 
-  if (!rates) return <div className="page"><Header title="New offer" back="/offers" /><Spinner /></div>;
+  if (!rates) return <div className="page"><Header title={id ? 'Edit offer' : 'New offer'} back="/offers" /><Spinner /></div>;
   const packages = Array.from(new Map(rates.map((r) => [r.package, r.label])).entries());
   const fee = rateFor(rates, pkg, 1)?.fee_cents ?? 0;
   const comps = [1, 2, 3].map((t) => (rateFor(rates, pkg, t)?.comp_cents ?? 0) + bonus);
@@ -55,10 +64,11 @@ export default function NewOffer() {
 
   return (
     <div className="page">
-      <Header title="New offer" back="/offers" />
+      <Header title={id ? 'Edit offer' : 'New offer'} back="/offers" />
+      {id && <p className="note">Changes apply to new bookings. Creators who already booked keep the comp they booked at.</p>}
       <form className="form" onSubmit={publish}>
         <label className="field"><span>Package: what the creator posts</span>
-          <select value={pkg} onChange={(e) => setPkg(e.target.value)}>{packages.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          <select value={pkg} disabled={!!id} onChange={(e) => setPkg(e.target.value)}>{packages.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         </label>
 
         <div className="field">
@@ -85,7 +95,7 @@ export default function NewOffer() {
         <div className="field">
           <span>Creator spots</span>
           <div className="stepper">
-            <button type="button" aria-label="Fewer spots" onClick={() => setSpots((s) => Math.max(1, s - 1))}>−</button>
+            <button type="button" aria-label="Fewer spots" onClick={() => setSpots((s) => Math.max(1, claimed, s - 1))}>−</button>
             <strong aria-live="polite">{spots}</strong>
             <button type="button" aria-label="More spots" onClick={() => setSpots((s) => Math.min(100, s + 1))}>+</button>
           </div>
@@ -111,7 +121,7 @@ export default function NewOffer() {
         </div>
         <p className="small muted">Creators post within 48 hours. Fees are tracked but not charged during the pilot.</p>
         <ErrorNote msg={error} />
-        <button className="btn dark" disabled={busy}>{busy ? 'Publishing…' : 'Publish offer'}</button>
+        <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Publish offer'}</button>
       </form>
     </div>
   );
