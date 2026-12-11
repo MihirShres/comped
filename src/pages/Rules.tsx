@@ -43,7 +43,8 @@ export default function Rules() {
         <li>Post within 48 hours of your visit, tag the restaurant, and keep Reels and TikToks up for 30 days.</li>
         <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad", say or show it in the video, and put it on screen in each Story.</li>
         <li>Reviews are your honest opinion. A restaurant can ask for one fix if a requirement is missing, never for a nicer review.</li>
-        <li>Cancel at least 4 hours ahead. A no-show or a missed post is a strike. One strike suspends you for 30 days; a second removes you.</li>
+        <li>No reservation needed. Claiming an offer gives you a code that is good for 7 days; walk in on a day the restaurant allows. If you won’t use it, give the code up.</li>
+        <li>A missed post is a strike. Letting two codes expire unused within 90 days is also a strike. One strike suspends you for 30 days; a second removes you.</li>
         <li>Until your first post is approved you can hold one open visit. You can visit the same restaurant once every 60 days.</li>
         <li>A free meal in exchange for a post may count as taxable income. Check with a tax professional.</li>
       </ul>
@@ -55,7 +56,7 @@ export default function Rules() {
         <li>Review each post within 72 hours. You can approve it or ask for one fix. With no answer it approves automatically.</li>
         <li>Fee per approved collab: $10 for Stories, $20 for any package with a video. Nothing is owed if the creator doesn't post. During the pilot, fees are tracked but not charged.</li>
         <li>You may repost the content on your own social pages with credit. Using it in paid ads needs the creator's agreement.</li>
-        <li>You may not ask for a positive review, and you must honor a booked visit.</li>
+        <li>You may not ask for a positive review, and you must honor an active code on the days your offer allows.</li>
       </ul>
 
       <nav className="link-row small" aria-label="More information">

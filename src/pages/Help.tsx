@@ -21,8 +21,8 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['How much is a comp worth?', 'The rate card sets it by package and follower tier. 3 Stories: $15, $25 or $40. 1 Reel or TikTok: $30, $50 or $80. 1 Reel + 3 Stories: $40, $65 or $100. 1 Reel + 1 TikTok + 3 Stories: $55, $85 or $125. The three amounts are for under 5K, 5K to 10K, and 10K and up.'],
       ['What does the comp cover?', 'Food and non-alcoholic drinks up to the comp amount. You pay the rest, plus alcohol and the tip.'],
       ['How is my tier decided?', 'By follower count: tier 1 is under 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. Comped can adjust your tier after checking your account.'],
-      ['How do I use my comp at the restaurant?', 'Book a visit time to get a code. Show the code to your server. The restaurant enters it with the bill and takes the comp off at its own register.'],
-      ['Can I cancel a visit?', 'Yes, at least 4 hours ahead. A no-show is a strike.'],
+      ['How do I use my comp at the restaurant?', 'Claim the offer to get a code. It is good for 7 days and you don’t need a reservation: walk in on a day the restaurant allows and show the code to your server. The restaurant enters it with the bill and takes the comp off at its own register.'],
+      ['Do I need to book a time?', 'No. Your code is good for 7 days. If you won’t use it, give it up from the visit page so the spot reopens. Letting two codes expire unused within 90 days is a strike.'],
       ['What is my follower code?', 'A code you share with your followers. When a follower shows it at the restaurant, the restaurant logs it, and it counts as a customer you sent. Restaurants see that number on your track record.'],
     ],
   },
@@ -51,11 +51,11 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
   {
     title: 'Strikes and disputes',
     items: [
-      ['What causes a strike?', 'A no-show, or a visit where the post is missed.'],
+      ['What causes a strike?', 'A visit where the post is missed, or letting two codes expire unused within 90 days.'],
       ['What happens after a strike?', 'One strike suspends a creator for 30 days. A second strike removes them.'],
       ['I got a strike and I think it’s wrong. What can I do?', 'Use “Report a problem” on that visit and explain what happened. Comped reviews reports by hand.'],
       ['The restaurant asked for a change I don’t agree with.', 'A restaurant can ask for one fix when a requirement is missing, never for a nicer review. If the request is about your opinion, report it on that visit.'],
-      ['The creator didn’t show up. What do I do?', 'Mark the visit as a no-show. The creator gets a strike and no fee is tracked for that visit.'],
+      ['The creator never came in. What do I do?', 'Nothing. Their code expires after 7 days and the spot reopens. No fee is tracked. A creator who lets two codes expire within 90 days gets a strike.'],
     ],
   },
   {

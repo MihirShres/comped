@@ -135,14 +135,14 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 
 const STEPS = [
   ['Post an offer', 'Pick a package, such as one Reel plus three Stories, and which creator tiers can claim it. The rate card sets the comp amount.'],
-  ['A creator books a time', 'You see who is coming, their follower count, rating, past posts and strikes before they arrive.'],
+  ['A creator claims it', 'They get a code that is good for 7 days and walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
   ['Enter their code at the table', 'Type the creator’s 6-digit code and the bill before tip. You take the comp off at your own register.'],
   ['Review the post and count customers', 'Approve the post or ask for one fix. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
 ];
 
 const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
-  ['Strikes', 'A no-show or a missed post is a strike. One strike suspends the creator for 30 days. A second removes them.'],
+  ['Strikes', 'A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
   ['One fix request', 'If a requirement is missing, you can ask for one fix before you approve.'],
   ['You choose the tiers', 'Each offer is open only to the follower tiers you pick.'],
   ['Block a creator', 'A blocked creator can’t book your offers again.'],
@@ -156,7 +156,7 @@ const FAQ = [
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. You can ask for one fix only when a requirement is missing, such as the tag or the disclosure.'],
   ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad”, and creators confirm it before they can submit.'],
   ['How long do I have to review a post?', '72 hours. You can approve it or ask for one fix. With no answer it approves automatically.'],
-  ['What if the creator doesn’t show up?', 'Mark the visit as a no-show. The creator gets a strike and you owe nothing.'],
+  ['What if the creator never comes in?', 'Nothing for you to do. The code expires after 7 days, the spot reopens, and you owe nothing. A creator who lets two codes expire within 90 days gets a strike.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],
   ['Where is Comped available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
 ];

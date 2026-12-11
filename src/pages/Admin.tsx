@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, fmtWhen, fmtFollowers, errMsg, profileUrl, STATUS_LABEL, type Business, type Claim, type ClaimStatus } from '../lib';
+import { supabase, money, fmtWhen, fmtFollowers, errMsg, profileUrl, STATUS_LABEL, type Business, type Claim, type ClaimStatus, visitWhen } from '../lib';
 import { CopyButton, Empty, ErrorNote, Header, Rating, Spinner, StatusPill, Verified } from '../ui';
 import Overview, { type Jump } from '../components/admin/Overview';
 import Leads from '../components/admin/Leads';
@@ -269,7 +269,7 @@ export default function Admin() {
                 <div className="row-between">
                   <div>
                     <div className="row-title">{c.profiles?.handle ? '@' + c.profiles.handle : c.profiles?.full_name || 'Creator'} at {c.businesses?.name ?? 'unknown business'}</div>
-                    <div className="row-meta">{fmtWhen(c.visit_at)} · {c.offers?.deliverables ?? 'Package not set'} · {money(c.comp_cents)} comp · fee {money(c.fee_cents)}</div>
+                    <div className="row-meta">{visitWhen(c)} · {c.offers?.deliverables ?? 'Package not set'} · {money(c.comp_cents)} comp · fee {money(c.fee_cents)}</div>
                     {isStuck(c) && <div className="row-meta"><strong>In review for over 48 hours.</strong> Submitted {fmtWhen(c.submitted_at!)}.</div>}
                   </div>
                   <StatusPill status={c.status} />
@@ -284,7 +284,7 @@ export default function Admin() {
               </div>
             ))}
             {shownClaims.length === 0 && (
-              <Empty title={claims.length ? 'No visits match' : 'No visits yet'} body={claims.length ? 'Change the search or the status.' : 'Booked visits show up here.'} />
+              <Empty title={claims.length ? 'No visits match' : 'No visits yet'} body={claims.length ? 'Change the search or the status.' : 'Claimed offers show up here.'} />
             )}
           </>
         )}

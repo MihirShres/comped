@@ -94,6 +94,7 @@ export interface Offer {
   package: string | null;
   tiers: number[];
   bonus_cents: number;
+  visit_note: string;
   businesses?: Business;
 }
 
@@ -161,6 +162,8 @@ export interface Claim {
   approved_at: string | null;
   creator_rating: number | null;
   business_rating: number | null;
+  coming_at: string | null;
+  coming_note: string;
   offers?: Offer;
   businesses?: Business;
   profiles?: Profile;
@@ -188,12 +191,12 @@ export const fmtWhen = (iso: string) => {
 export const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 export const STATUS_LABEL: Record<ClaimStatus, string> = {
-  booked: 'Booked',
+  booked: 'Code active',
   redeemed: 'Post due',
   submitted: 'In review',
   approved: 'Approved',
   changes_requested: 'Changes requested',
-  cancelled: 'Cancelled',
+  cancelled: 'Given up',
   expired: 'Expired',
   no_post: 'No post',
   no_show: 'No-show',
@@ -268,3 +271,17 @@ export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { 
   ];
   return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
 };
+
+// claims.visit_at is the code's expiry until the code is used, then the time of the visit.
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+export const expiresLabel = (iso: string) => {
+  const days = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400_000);
+  if (days <= 0) return 'Code expires today';
+  return `Code good until ${shortDay(iso)}`;
+};
+export const visitWhen = (c: Pick<Claim, 'status' | 'visit_at' | 'created_at'>) =>
+  c.status === 'booked' ? expiresLabel(c.visit_at)
+    : c.status === 'cancelled' || c.status === 'expired' ? `Claimed ${shortDay(c.created_at)}`
+    : fmtWhen(c.visit_at);
+export const comingToday = (c: Pick<Claim, 'coming_at' | 'status'>) =>
+  c.status === 'booked' && !!c.coming_at && new Date(c.coming_at).toDateString() === new Date().toDateString();

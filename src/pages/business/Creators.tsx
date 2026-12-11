@@ -161,7 +161,7 @@ export default function Creators() {
                   <div className="row-title">{who?.handle ? '@' + who.handle : 'Creator'}</div>
                   <div className="row-meta wrap">{what?.deliverables ?? 'Offer'} · invited {ago === 'now' ? 'just now' : ago + ' ago'}</div>
                 </Link>
-                {!claim ? <span className="pill">Not booked yet</span>
+                {!claim ? <span className="pill">Not claimed yet</span>
                   : claim.status === 'cancelled' ? <span className="pill pill-cancelled">Booked, then cancelled</span>
                   : <span className="pill pill-approved">{claim.status === 'booked' ? 'Booked' : 'Booked · ' + STATUS_LABEL[claim.status]}</span>}
               </div>

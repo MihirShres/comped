@@ -5,7 +5,7 @@ import { Header } from '../ui';
 import { LeadForm, useRates } from './ForRestaurants';
 
 const OWE = [
-  ['The post', 'Publish the package you booked, such as 3 Stories or 1 Reel, and tag the restaurant. Keep Reels and TikToks up for 30 days.'],
+  ['The post', 'Publish the package you claimed, such as 3 Stories or 1 Reel, and tag the restaurant. Keep Reels and TikToks up for 30 days.'],
   ['The disclosure', 'Start the caption with “Free meal from @restaurant #ad”. Say or show it in a video and put it on screen in each Story.'],
   ['On time', 'Post within 48 hours of your visit and submit the link in Comped.'],
   ['Your honest opinion', 'Nobody can ask you for a nicer review. A restaurant can ask for one fix if a requirement is missing.'],
@@ -15,7 +15,7 @@ const FAQ = [
   ['Do I get paid?', 'No. You get a comped meal, not money. Comped never holds or moves money.'],
   ['What does the comp cover?', 'Food and non-alcoholic drinks at menu price, up to the comp amount. You pay anything above it, plus alcohol and the tip.'],
   ['How is my tier set?', 'By your follower count: tier 1 is under 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. Comped can adjust it after checking your account.'],
-  ['What if I can’t make my visit?', 'Cancel at least 4 hours ahead and nothing happens. A no-show is a strike.'],
+  ['Do I have to book a time?', 'No. Claiming an offer gives you a code that is good for 7 days. Walk in on a day the restaurant allows. If you won’t use it, give the code up and nothing happens. Letting two codes expire within 90 days is a strike.'],
   ['What happens if I miss the 48-hour deadline?', 'A missed post is a strike. One strike suspends you for 30 days. A second removes you.'],
   ['How many visits can I book?', 'Until your first post is approved you can hold one open visit. You can visit the same restaurant once every 60 days.'],
   ['Does Comped post for me or connect to my account?', 'No. You post on Instagram or TikTok yourself and paste the link into Comped.'],

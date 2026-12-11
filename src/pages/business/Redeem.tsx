@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money2, fmtWhen, errMsg, timeAgo, type Claim } from '../../lib';
+import { supabase, money2, errMsg, timeAgo, type Claim, expiresLabel, comingToday } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header } from '../../ui';
-import { Avatar, cleanMoneyInput, fmtTime, isToday, parseCents } from '../../components/business/shared';
+import { Avatar, cleanMoneyInput, parseCents } from '../../components/business/shared';
 
 interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } | null }
 interface Done { bill: number; covered: number; handle: string | null }
@@ -39,7 +39,8 @@ export default function Redeem() {
   const billCents = parseCents(bill);
   const match = code.length === 6 ? booked.find((c) => c.code?.toUpperCase() === code) ?? null : null;
   const previewOff = match && billCents != null ? Math.min(billCents, match.comp_cents) : null;
-  const today = booked.filter((c) => isToday(c.visit_at));
+  const today = booked.filter((c) => comingToday(c));
+  const others = booked.filter((c) => !comingToday(c));
 
   async function redeem(e: FormEvent) {
     e.preventDefault();
@@ -125,9 +126,9 @@ export default function Redeem() {
             </label>
             <p id="code-help" className="small muted biz-help" aria-live="polite">
               {match
-                ? `Matches @${match.profiles?.handle ?? 'creator'}, booked for ${fmtWhen(match.visit_at)}. Comp up to ${money2(match.comp_cents)}.`
+                ? `Matches @${match.profiles?.handle ?? 'creator'}. ${expiresLabel(match.visit_at)}. Comp up to ${money2(match.comp_cents)}.`
                 : code.length === 6
-                  ? 'No booked visit matches this code. Check each character with the creator. O and 0, or I and 1, are easy to mix up.'
+                  ? 'No active code matches this. Check each character with the creator. O and 0, or I and 1, are easy to mix up.'
                   : 'Letters and numbers only. Capitals and spaces are handled for you.'}
             </p>
             <label className="field"><span>Bill total before tip</span>
@@ -156,9 +157,9 @@ export default function Redeem() {
         </>
       )}
 
-      <h2 className="section-title">Expected today</h2>
+      <h2 className="section-title">Who might come in</h2>
       {today.length === 0 ? (
-        <p className="small muted">No visits booked for today.</p>
+        <p className="small muted">{others.length === 0 ? 'No creators have an active code right now.' : `Nobody has said they’re coming today. ${others.length} creator${others.length === 1 ? ' has' : 's have'} an active code and can walk in any open day.`}</p>
       ) : (
         <>
           <div className="card list-card">
@@ -167,7 +168,7 @@ export default function Redeem() {
                 <Avatar handle={c.profiles?.handle} />
                 <div className="row-main">
                   <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                  <div className="row-meta">{fmtTime(c.visit_at)} · comp up to {money2(c.comp_cents)}</div>
+                  <div className="row-meta">Coming today{c.coming_note ? ` · ${c.coming_note}` : ''} · comp up to {money2(c.comp_cents)}</div>
                 </div>
               </div>
             ))}

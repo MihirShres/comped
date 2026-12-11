@@ -15,7 +15,7 @@ export default function StaffGuide() {
 
       <section className="card pad">
         <h2 className="biz-card-title">What a Comped visit is</h2>
-        <p className="body-text">A local creator booked a free meal here through Comped. In return they post about us within 48 hours. They arrive at a booked time and show a 6-character visit code on their phone.</p>
+        <p className="body-text">A local creator claimed a free meal here through Comped. In return they post about us within 48 hours. They can walk in on any day our offer allows, with no reservation, and show a 6-character visit code on their phone. Some will send a heads-up first, which shows on the dashboard.</p>
       </section>
 
       <section className="card pad">
@@ -46,7 +46,7 @@ export default function StaffGuide() {
         <ul className="rules tight">
           <li>Read it back one character at a time. Zero and the letter O are easy to swap.</li>
           <li>“Already used” means the visit was redeemed before. Each code works once.</li>
-          <li>“No visit with that code” means the booking is at a different restaurant, was cancelled, or the code was typed wrong.</li>
+          <li>“No visit with that code” means the code is for a different restaurant, was given up, or was typed wrong. “This code expired” means it is more than 7 days old.</li>
           <li>Still stuck? Get a manager. Don't comp the meal without a code that redeems.</li>
         </ul>
       </section>
@@ -61,8 +61,8 @@ export default function StaffGuide() {
       </section>
 
       <section className="card pad">
-        <h2 className="biz-card-title">When to mark a no-show</h2>
-        <p className="body-text">If a creator hasn't arrived an hour after their booked time, a manager can open the visit in Comped and mark a no-show. Check messages first in case they said they are running late. A no-show gives the creator a strike, so only mark it when they really didn't come.</p>
+        <h2 className="biz-card-title">If a creator never comes in</h2>
+        <p className="body-text">Nothing to do. A code lasts 7 days. If the creator doesn’t use it, it expires by itself and the spot goes back to other creators. A creator who lets two codes expire within 90 days gets a strike automatically.</p>
       </section>
 
       <div className="biz-no-print stack">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase, money, errMsg, loadRates, offerComp, galleryOf, mapsUrl, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
@@ -7,12 +7,6 @@ import { Heart, useSaved } from './Discover';
 import { ShareButton, dayRange, pushRecent } from '../../components/creator/shared';
 
 interface PastPost { handle: string | null; post_url: string; approved_at: string | null }
-
-const TIMES = ['11:30', '12:30', '17:30', '18:30', '19:30', '20:30'];
-const TIME_GROUPS = [
-  { label: 'Lunch', times: TIMES.filter((t) => Number(t.split(':')[0]) < 15) },
-  { label: 'Dinner', times: TIMES.filter((t) => Number(t.split(':')[0]) >= 15) },
-];
 
 // Turns the package label ("1 Reel + 3 Stories") into concrete things to do.
 function postChecklist(label: string, tag: string, hours: number) {
@@ -34,23 +28,6 @@ function postChecklist(label: string, tag: string, hours: number) {
   return items;
 }
 
-function nextDays(allowed: number[]) {
-  const out: Date[] = [];
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  for (let i = 0; i < 14 && out.length < 5; i++) {
-    const day = new Date(d);
-    day.setDate(d.getDate() + i);
-    if (allowed.includes(day.getDay())) out.push(day);
-  }
-  return out;
-}
-
-const label12 = (t: string) => {
-  const [h, m] = t.split(':').map(Number);
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}${h < 12 ? ' AM' : ' PM'}`;
-};
-
 export default function OfferDetail() {
   const { id } = useParams();
   const nav = useNavigate();
@@ -58,8 +35,6 @@ export default function OfferDetail() {
   const [offer, setOffer] = useState<Offer | null>(null);
   const [rates, setRates] = useState<RateRow[]>([]);
   const [existing, setExisting] = useState<Claim | null>(null);
-  const [dayIdx, setDayIdx] = useState(0);
-  const [time, setTime] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [posts, setPosts] = useState<PastPost[]>([]);
@@ -95,20 +70,11 @@ export default function OfferDetail() {
       .then(({ data }) => setExisting((data as Claim) ?? null));
   }, [id, profile]);
 
-  const days = useMemo(() => (offer ? nextDays(offer.visit_days) : []), [offer]);
-  const day = days[dayIdx];
-  const slotDate = (t: string) => {
-    const d = new Date(day);
-    const [h, m] = t.split(':').map(Number);
-    d.setHours(h, m, 0, 0);
-    return d;
-  };
-
   async function claim() {
-    if (!offer || !day || !time) return;
+    if (!offer) return;
     setBusy(true);
     setError(null);
-    const { data, error } = await supabase.rpc('claim_offer', { p_offer_id: offer.id, p_visit_at: slotDate(time).toISOString() });
+    const { data, error } = await supabase.rpc('claim_offer', { p_offer_id: offer.id });
     setBusy(false);
     if (error) return setError(errMsg(error));
     nav(`/visits/${(data as Claim).id}`, { replace: true });
@@ -218,9 +184,9 @@ export default function OfferDetail() {
             <dt>One fix</dt>
             <dd>The restaurant has 72 hours to review. They can approve or ask for one fix. If they do nothing, the post is approved automatically.</dd>
             <dt>Strikes</dt>
-            <dd>A no-show or a missed post is a strike. One strike is a 30-day suspension. Two and your account is removed.</dd>
-            <dt>Cancelling</dt>
-            <dd>Cancel at least 4 hours before your visit so the spot can go to someone else.</dd>
+            <dd>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike is a 30-day suspension. Two and your account is removed.</dd>
+            <dt>If you can’t go</dt>
+            <dd>Your code is good for 7 days. If you won’t use it, give it up from the visit page so the spot can go to someone else. Letting two codes expire within 90 days is a strike.</dd>
           </dl>
         </details>
       </div>
@@ -247,45 +213,22 @@ export default function OfferDetail() {
         </div>
       ) : (
         <>
-          <h2 className="section-title">Pick a visit time</h2>
-          {openDays && <p className="small muted">Open for visits {openDays}. Showing the next {days.length} open day{days.length === 1 ? '' : 's'}.</p>}
-          {days.length === 0 ? (
-            <p className="muted">No visit days open right now.</p>
-          ) : (
-            <>
-              <div className="tabs-line" role="tablist" aria-label="Visit day">
-                {days.map((d, i) => (
-                  <button key={d.toISOString()} role="tab" aria-selected={i === dayIdx} className={i === dayIdx ? 'on' : ''} onClick={() => { setDayIdx(i); setTime(null); }}>
-                    {i === 0 && d.toDateString() === new Date().toDateString() ? 'Today' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}
-                  </button>
-                ))}
-              </div>
-              {TIME_GROUPS.map((g) => (
-                <div key={g.label} className="cr-time-group" role="group" aria-label={g.label}>
-                  <div className="cr-time-label">{g.label}</div>
-                  <div className="time-grid">
-                    {g.times.map((t) => {
-                      const past = day && slotDate(t) < new Date();
-                      return (
-                        <button key={t} type="button" disabled={past} aria-pressed={time === t} className={'time' + (time === t ? ' on' : '')} onClick={() => setTime(t)}>
-                          {label12(t)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-              <p className="small muted">Times are when you arrive. Greyed-out times have already passed.</p>
-            </>
-          )}
+          <h2 className="section-title">When you can go</h2>
+          <div className="card table">
+            <div className="tr"><span>Walk in</span><strong>{openDays ? openDays : 'Any day they’re open'}</strong></div>
+            <div className="tr"><span>Your code lasts</span><strong>7 days from when you claim</strong></div>
+            {offer.visit_note && <div className="tr"><span>From the restaurant</span><strong>{offer.visit_note}</strong></div>}
+            {b.hours && <div className="tr"><span>Hours</span><strong>{b.hours}</strong></div>}
+          </div>
+          <p className="small muted">No reservation needed. Claim the offer, walk in on a day above, and show your code. If you won’t use it, give the code up so another creator can have the spot. Letting two codes expire within 90 days is a strike.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
           {!eligible && <p className="note warn">This offer isn't open to your tier.</p>}
           {blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
-            <button className="btn dark" disabled={!time || busy || left <= 0 || b.is_demo || !eligible || blocked} onClick={claim}>
-              {busy ? 'Claiming…' : time && day ? `Claim for ${slotDate(time).toLocaleDateString([], { weekday: 'short' })}, ${label12(time)}` : 'Pick a time'}
+            <button className="btn dark" disabled={busy || left <= 0 || b.is_demo || !eligible || blocked} onClick={claim}>
+              {busy ? 'Claiming…' : 'Claim and get my code'}
             </button>
           </div>
         </>

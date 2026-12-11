@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Claim } from '../../lib';
+import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Claim, expiresLabel, visitWhen, comingToday } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Rating, Spinner, StarInput, StatusPill } from '../../ui';
 import Thread from '../../components/Thread';
@@ -10,9 +10,9 @@ interface Step { label: string; at: string | null; state: 'done' | 'next' | 'tod
 
 // The visit as a list of steps, with times where the database has them.
 function timeline(c: Claim, deadline: Date | null): Step[] {
-  const steps: Step[] = [{ label: 'Booked', at: c.created_at, state: 'done', note: 'Visit set for ' + fmtDateTime(c.visit_at) }];
-  if (c.status === 'cancelled') return [...steps, { label: 'Cancelled', at: null, state: 'bad', note: 'No comp was used.' }];
-  if (c.status === 'expired') return [...steps, { label: 'Expired', at: null, state: 'bad', note: c.redeemed_at ? undefined : 'The code was never redeemed.' }];
+  const steps: Step[] = [{ label: 'Claimed', at: c.created_at, state: 'done', note: c.status === 'booked' ? expiresLabel(c.visit_at) + '. They can walk in any open day.' : undefined }];
+  if (c.status === 'cancelled') return [...steps, { label: 'Code given up', at: null, state: 'bad', note: 'The creator gave the code up. No comp was used.' }];
+  if (c.status === 'expired') return [...steps, { label: 'Expired', at: null, state: 'bad', note: c.redeemed_at ? undefined : 'The code wasn’t used within 7 days. The spot reopened.' }];
   if (c.status === 'no_show') return [...steps, { label: 'No-show', at: null, state: 'bad', note: 'The creator got a strike. No comp was used.' }];
 
   const redeemed = !!c.redeemed_at;
@@ -88,12 +88,11 @@ export default function BusinessVisit() {
   const p = c.profiles;
   const handle = '@' + (p?.handle ?? 'creator');
   const deadline = postDeadline(c);
-  const late = c.status === 'booked' && new Date(c.visit_at).getTime() < Date.now() - 3600_000;
   const covered = c.bill_cents != null ? Math.min(c.bill_cents, c.comp_cents) : null;
 
   return (
     <div className="page">
-      <Header title={handle} back kicker={fmtWhen(c.visit_at)} right={<StatusPill status={c.status} />} />
+      <Header title={handle} back kicker={visitWhen(c)} right={<StatusPill status={c.status} />} />
 
       <Link to={'/creator/' + c.creator_id} className="card pad">
         <div className="row-between">
@@ -134,8 +133,8 @@ export default function BusinessVisit() {
         </ol>
       </section>
 
-      {c.status === 'booked' && !late && <Link to="/redeem" className="btn dark">Enter their code when they arrive</Link>}
-      {late && <button className="btn secondary" onClick={() => call('mark_no_show', { p_claim_id: c.id })}>They never came: mark no-show</button>}
+      {comingToday(c) && <p className="note good" role="status">{handle} said they’re coming in today{c.coming_note ? `: “${c.coming_note}”` : ''}.</p>}
+      {c.status === 'booked' && <Link to="/redeem" className="btn dark">Enter their code when they arrive</Link>}
       {c.status === 'submitted' && <Link to="/reviews" className="btn dark">Review their post</Link>}
       {c.post_url?.startsWith('https://') && <a className="btn secondary" href={c.post_url} target="_blank" rel="noreferrer">Open post ↗</a>}
 

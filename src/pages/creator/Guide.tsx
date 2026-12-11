@@ -101,14 +101,14 @@ export default function Guide() {
       <section id="strikes" className="cr-guide-sec">
         <h2 className="section-title">What earns a strike</h2>
         <div className="card table">
-          <div className="tr"><span>No-show</span><strong>You booked and didn’t come</strong></div>
+          <div className="tr"><span>Two expired codes</span><strong>You let two codes run out unused within 90 days</strong></div>
           <div className="tr"><span>Missed post</span><strong>No post submitted before the deadline</strong></div>
         </div>
         <div className="card table">
           <div className="tr"><span>1 strike</span><strong>Suspended for 30 days</strong></div>
           <div className="tr"><span>2 strikes</span><strong>Account removed</strong></div>
         </div>
-        <p className="body-text">Can’t make it? Cancel from the visit page at least 4 hours before your booked time. That is not a strike, and the spot goes to another creator.</p>
+        <p className="body-text">Not going to use a code? Give it up from the visit page any time before it expires. That is not a strike, and the spot goes to another creator. You never need a reservation: a code is good for 7 days on the days the restaurant allows.</p>
         <p className="small muted">Your strikes and their reasons are listed on your <Link className="inline-link" to="/profile">profile</Link>.</p>
       </section>
 
@@ -118,7 +118,7 @@ export default function Guide() {
           <li><strong>You have one code.</strong> It is on your profile and stays the same for every restaurant.</li>
           <li><strong>Share it once a post is approved.</strong> Tell followers to show the code at that restaurant. Some restaurants add a perk for followers who do, shown on the offer page.</li>
           <li><strong>The restaurant logs it at the register.</strong> Each time counts as one customer sent.</li>
-          <li><strong>The count shows on your profile.</strong> Restaurants see “Customers sent” when you book and when they choose who to invite.</li>
+          <li><strong>The count shows on your profile.</strong> Restaurants see “Customers sent” when you claim an offer and when they choose who to invite.</li>
         </ol>
         <p className="note">Comped only counts codes a restaurant logs. Views, likes and follower growth aren’t tracked.</p>
       </section>

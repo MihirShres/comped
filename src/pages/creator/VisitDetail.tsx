@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { supabase, money2, fmtWhen, errMsg, postDeadline, mapsUrl, icsHref, disclosureLine, type Claim } from '../../lib';
+import { supabase, money2, fmtWhen, errMsg, postDeadline, mapsUrl, disclosureLine, visitWhen, expiresLabel, comingToday, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { CopyButton, ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
+import { dayRange } from '../../components/creator/shared';
 import Thread from '../../components/Thread';
 import { fmtLeft, useNow } from '../../components/creator/shared';
 
@@ -31,6 +32,7 @@ export default function VisitDetail() {
   const [d2, setD2] = useState(false);
   const [d3, setD3] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [comingNote, setComingNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [report, setReport] = useState('');
@@ -63,6 +65,14 @@ export default function VisitDetail() {
     setError(null);
     const { error } = await supabase.rpc('submit_post', { p_claim_id: c.id, p_url: url.trim(), p_disclosed: true });
     setBusy(false);
+    if (error) return setError(errMsg(error));
+    load();
+  }
+
+  async function announce() {
+    if (!c) return;
+    setError(null);
+    const { error } = await supabase.rpc('announce_visit', { p_claim_id: c.id, p_note: comingNote.trim() });
     if (error) return setError(errMsg(error));
     load();
   }
@@ -100,10 +110,11 @@ export default function VisitDetail() {
   const covered = c.bill_cents != null ? Math.min(c.bill_cents, c.comp_cents) : null;
   const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
   const visited = !['booked', 'cancelled', 'expired', 'no_show'].includes(c.status);
+  const days = dayRange(o.visit_days);
   const live = ['booked', 'redeemed', 'submitted', 'changes_requested'].includes(c.status);
   const steps = [
     { label: 'Offer claimed', done: true, at: stamp(c.created_at), hint: '' },
-    { label: 'Show your code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: `Booked for ${fmtWhen(c.visit_at)}` },
+    { label: 'Show your code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: c.status === 'booked' ? expiresLabel(c.visit_at) + '. No reservation needed' : '' },
     { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status), at: stamp(c.submitted_at), hint: c.status === 'changes_requested' ? 'Make the one fix and resubmit' : `Within ${o.post_window_hours} hours of the visit` },
     { label: c.status === 'approved' && c.auto_approved ? 'Approved automatically' : 'Approved by the restaurant', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'They have 72 hours to review' },
   ];
@@ -111,23 +122,37 @@ export default function VisitDetail() {
   const msLeft = deadline ? deadline.getTime() - now : null;
   const timeLeft = msLeft != null ? fmtLeft(msLeft) : null;
   const urlWarn = linkWarning(url);
-  const tooLate = new Date(c.visit_at).getTime() - now < 4 * 3600_000;
 
   return (
     <div className="page">
-      <Header title={b.name} back="/visits" kicker={<span className="kicker-row"><Logo business={b} size={22} />{fmtWhen(c.visit_at)}</span>} right={<StatusPill status={c.status} />} />
+      <Header title={b.name} back="/visits" kicker={<span className="kicker-row"><Logo business={b} size={22} />{visitWhen(c)}</span>} right={<StatusPill status={c.status} />} />
 
       {c.status === 'booked' && (
         <div className="code-card">
           <div className="small muted">Show this code to your server</div>
           <div className="code" aria-label={'Code ' + c.code.split('').join(' ')}>{c.code}</div>
           <div className="small muted">Covers up to {money2(c.comp_cents)} of your bill. Tip is on you.</div>
+          <div className="small muted">{expiresLabel(c.visit_at)}{days ? ` · Walk in ${days}` : ''}</div>
+        </div>
+      )}
+      {c.status === 'booked' && o.visit_note && <p className="note"><strong>From {b.name}:</strong> {o.visit_note}</p>}
+      {c.status === 'booked' && (
+        <div className="card pad">
+          <strong>{comingToday(c) ? 'They know you’re coming today' : 'Going today?'}</strong>
+          {comingToday(c) ? (
+            <p className="small muted" role="status">{b.name} got a heads-up{c.coming_note ? `: “${c.coming_note}”` : ''}. Just show your code when you order.</p>
+          ) : (
+            <>
+              <p className="small muted">Optional. A heads-up helps the restaurant, but you can also just walk in.</p>
+              <label className="field"><span>Roughly when (optional)</span><input value={comingNote} onChange={(e) => setComingNote(e.target.value)} maxLength={80} placeholder="e.g. around 6pm, two of us" /></label>
+              <button type="button" className="btn secondary" onClick={announce}>Tell them I’m coming today</button>
+            </>
+          )}
         </div>
       )}
       {c.status === 'booked' && (
         <div className="btn-row">
           {b.address && <a className="btn secondary" href={mapsUrl(b)} target="_blank" rel="noreferrer">Directions ↗</a>}
-          <a className="btn secondary" href={icsHref(c, b)} download={`comped-${b.name.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.ics`}>Add to calendar</a>
         </div>
       )}
       {c.status === 'booked' && (
@@ -136,7 +161,7 @@ export default function VisitDetail() {
           <ul className="rules tight">
             <li>Covers food and non-alcoholic drinks up to {money2(c.comp_cents)}. Bring a card for the rest and the tip.</li>
             <li>Film while you’re there: the food, the space, one clip of you eating.</li>
-            <li>Running late or can’t make it? Message below, or cancel at least 4 hours ahead.</li>
+            <li>Not going to use it? Give the code up below so another creator gets the spot. Letting two codes expire within 90 days is a strike.</li>
           </ul>
         </div>
       )}
@@ -236,17 +261,16 @@ export default function VisitDetail() {
         <>
           <ErrorNote msg={error} />
           {confirming ? (
-            <div className="card pad cr-confirm" role="group" aria-label="Confirm cancelling">
-              <strong>Cancel this visit?</strong>
-              <p className="small muted">Your spot at {b.name} on {fmtWhen(c.visit_at)} opens up for another creator. Visits can be cancelled up to 4 hours before the booked time.</p>
-              {tooLate && <p className="note warn">Your visit is less than 4 hours away, so cancelling may not go through. Message the restaurant above instead.</p>}
+            <div className="card pad cr-confirm" role="group" aria-label="Confirm giving up the code">
+              <strong>Give up this code?</strong>
+              <p className="small muted">Your spot at {b.name} opens up for another creator. There’s no penalty for giving a code up before it expires.</p>
               <div className="btn-row cr-btn-row">
-                <button type="button" className="btn secondary" onClick={() => setConfirming(false)}>Keep visit</button>
-                <button type="button" className="btn danger-btn" onClick={() => { cancel(); refresh(); }}>Yes, cancel</button>
+                <button type="button" className="btn secondary" onClick={() => setConfirming(false)}>Keep my code</button>
+                <button type="button" className="btn danger-btn" onClick={() => { cancel(); refresh(); }}>Yes, give it up</button>
               </div>
             </div>
           ) : (
-            <button type="button" className="link-btn danger" onClick={() => setConfirming(true)}>Cancel visit (up to 4 hours before)</button>
+            <button type="button" className="link-btn danger" onClick={() => setConfirming(true)}>I won’t use this code</button>
           )}
         </>
       )}

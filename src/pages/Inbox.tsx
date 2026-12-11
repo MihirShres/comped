@@ -50,7 +50,7 @@ export default function Inbox() {
       {items === null ? (
         <SkeletonList rows={5} label="Loading notifications" />
       ) : items.length === 0 ? (
-        <Empty title="Nothing yet" body="Bookings, approvals, messages and deadline reminders show up here." icon={ICON.default} />
+        <Empty title="Nothing yet" body="Claims, approvals, messages and deadline reminders show up here." icon={ICON.default} />
       ) : (
         groups.map((g) => (
           <section key={g.label} className="stack" aria-label={g.label}>

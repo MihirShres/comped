@@ -6,7 +6,7 @@ import { Photo, Skeleton } from '../ui';
 const STEPS = {
   creator: [
     ['Pick a spot', 'Browse open comps near you. Each one shows what you get and what you post.'],
-    ['Book a time', 'Choose a visit time. You get a 6-digit code.'],
+    ['Claim it', 'You get a 6-character code that is good for 7 days. No reservation.'],
     ['Eat', 'Show the code at the table. The comp comes off your bill. You cover the tip.'],
     ['Post within 48 hours', 'Tag the restaurant, say the meal was free, and submit the link.'],
   ],
@@ -39,9 +39,9 @@ const EXAMPLE_MAX = Math.max(...EXAMPLE.map((r) => r.n));
 const RULES = [
   ['48 hrs', 'Creators post within 48 hours of the visit, or it counts as a missed post.'],
   ['72 hrs', 'Restaurants approve the post or ask for one fix within 72 hours. After that it is approved automatically.'],
-  ['2 strikes', 'A no-show or a missed post is a strike and a 30-day suspension. A second strike removes the creator.'],
+  ['2 strikes', 'A missed post is a strike and a 30-day suspension. A second strike removes the creator.'],
   ['#ad', 'Every caption starts with “Free meal from @restaurant #ad”, so followers know the meal was free.'],
-  ['4 hrs', 'Plans change. Creators can cancel a visit up to 4 hours before it starts.'],
+  ['7 days', 'A code lasts 7 days. Creators walk in when it suits them, or give the code up so the spot reopens.'],
 ];
 
 const Check = (
@@ -125,7 +125,7 @@ export default function Landing() {
         <h3>Eat at local spots. Post about it.</h3>
         <ul className="lp-checks">
           <li>{Check}<span>{compRange ? `Comps from ${compRange} a visit, set by the package and your follower count.` : 'The comp is set by the package and your follower count, not by negotiation.'}</span></li>
-          <li>{Check}<span>Book a time, show a 6-digit code at the table, post within 48 hours.</span></li>
+          <li>{Check}<span>Claim an offer, walk in within 7 days, show your code at the table, post within 48 hours.</span></li>
           <li>{Check}<span>Every customer your code brings in goes on your record.</span></li>
         </ul>
         <Link to="/join?role=creator" className="btn dark">Join as a creator</Link>

@@ -12,7 +12,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // Plain guidance for picking a package. Matched to the rate card by its label, so nothing is assumed about package ids.
 const GUIDE = [
   { when: 'New opening', label: '1 Reel + 1 TikTok + 3 Stories', why: 'The widest package: a video on both platforms plus Stories. Fits when you want the most posts about one moment.' },
-  { when: 'Slow weekday', label: '3 Stories', why: 'The lowest comp. Stories disappear after 24 hours, so set the visit days to the days you want busier.' },
+  { when: 'Slow weekday', label: '3 Stories', why: 'The lowest comp. Stories disappear after 24 hours, so pick the walk-in days you want busier.' },
   { when: 'New menu item', label: '1 Reel or TikTok', why: 'One video that stays on the creator’s profile. Name the dish in the notes so they order and film it.' },
 ];
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -33,6 +33,7 @@ export default function NewOffer() {
   const [spots, setSpots] = useState(5);
   const [days, setDays] = useState<number[]>([1, 2, 3, 4]);
   const [notes, setNotes] = useState('');
+  const [visitNote, setVisitNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +49,7 @@ export default function NewOffer() {
       setSpots(o.spots_total);
       setDays(o.visit_days);
       setNotes(o.notes ?? '');
+      setVisitNote(o.visit_note ?? '');
       setClaimed(o.spots_claimed);
     });
   }, [id, business, nav]);
@@ -63,6 +65,7 @@ export default function NewOffer() {
       setSpots(o.spots_total);
       setDays(o.visit_days);
       setNotes(o.notes ?? '');
+      setVisitNote(o.visit_note ?? '');
       setCopied(true);
     });
   }, [from, business]);
@@ -76,7 +79,7 @@ export default function NewOffer() {
     if (tiers.length === 0) return setError('Pick at least one creator tier.');
     setBusy(true);
     setError(null);
-    const fields = { tiers, bonus_cents: bonus, spots_total: spots, visit_days: days, notes: notes.trim() };
+    const fields = { tiers, bonus_cents: bonus, spots_total: spots, visit_days: days, notes: notes.trim(), visit_note: visitNote.trim() };
     const { error } = id
       ? await supabase.from('offers').update(fields).eq('id', id)
       : await supabase.from('offers').insert({ ...fields, business_id: business.id, package: pkg, comp_cents: 1500, deliverables: 'Set by package' });
@@ -98,7 +101,7 @@ export default function NewOffer() {
   return (
     <div className="page">
       <Header title={id ? 'Edit offer' : 'New offer'} back="/offers" />
-      {id && <p className="note">Changes apply to new bookings. Creators who already booked keep the comp they booked at.</p>}
+      {id && <p className="note">Changes apply to new claims. Creators who already claimed keep the comp they claimed at.</p>}
       {copied && <p className="note" role="status">Copied from an existing offer. Change anything you like. Nothing is published until you tap Publish offer.</p>}
       <form className="form" onSubmit={publish}>
         <label className="field"><span>Package: what the creator posts</span>
@@ -151,13 +154,18 @@ export default function NewOffer() {
         </div>
 
         <div className="field">
-          <span>Visit days</span>
+          <span>Days creators can walk in</span>
           <div className="day-picker">
             {DAY_LABELS.map((d, i) => (
               <button type="button" key={i} aria-pressed={days.includes(i)} aria-label={['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i]} className={days.includes(i) ? 'on' : ''} onClick={() => setDays((cur) => toggle(cur, i))}>{d}</button>
             ))}
           </div>
         </div>
+
+        <label className="field"><span>Times to avoid (optional)</span>
+          <input value={visitNote} onChange={(e) => setVisitNote(e.target.value)} maxLength={160} placeholder="e.g. Not Fri or Sat after 6pm. Before 5pm is best." />
+        </label>
+        <p className="small muted">Creators don’t book a time. They get a code that lasts 7 days and walk in on the days above. Some will send a heads-up first, which shows on your dashboard.</p>
 
         <label className="field"><span>Notes for creators (optional)</span>
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={400} rows={3} placeholder="e.g. Try the birria tacos. Table for two max." />
@@ -179,7 +187,7 @@ export default function NewOffer() {
             ) : business && (
               <CreatorsEyeCard business={business} chip={`${money(comps[shownTier - 1])} comp`}>
                 <div className="card-meta">{pkgLabel} · {spotsLeft} spot{spotsLeft === 1 ? '' : 's'} left</div>
-                <div className="card-meta">Visit days: {days.length ? DAY_NAMES.filter((_, i) => days.includes(i)).join(', ') : 'none picked'}</div>
+                <div className="card-meta">Walk in: {days.length ? DAY_NAMES.filter((_, i) => days.includes(i)).join(', ') : 'none picked'}</div>
                 {notes.trim() && <div className="small biz-quote">“{notes.trim()}”</div>}
               </CreatorsEyeCard>
             )}

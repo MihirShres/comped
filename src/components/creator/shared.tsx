@@ -96,15 +96,15 @@ export function nextAction(c: Claim, now: number) {
   const deadline = postDeadline(c);
   const left = deadline ? fmtLeft(deadline.getTime() - now, true) : null;
   switch (c.status) {
-    case 'booked': return 'Show your code';
+    case 'booked': return 'Walk in and show your code';
     case 'redeemed': return !deadline ? 'Submit your post' : left ? `Post due in ${left}` : 'Post is overdue';
     case 'changes_requested': return !deadline ? 'Make the fix and resubmit' : left ? `Fix due in ${left}` : 'Fix is overdue';
     case 'submitted': return 'Waiting on the restaurant';
     case 'approved': return c.business_rating ? 'Approved' : 'Approved. Rate the restaurant';
-    case 'cancelled': return 'Cancelled';
-    case 'expired': return 'Expired';
+    case 'cancelled': return 'You gave this code up';
+    case 'expired': return 'Code expired unused';
     case 'no_post': return 'Post missed. Counted as a strike';
-    case 'no_show': return 'No-show. Counted as a strike';
+    case 'no_show': return 'Counted as a strike';
   }
 }
 

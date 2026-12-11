@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, fmtWhen, loadRates, offerComp, postDeadline, type Offer, type Claim, type RateRow } from '../../lib';
+import { supabase, money, expiresLabel, loadRates, offerComp, postDeadline, type Offer, type Claim, type RateRow } from '../../lib';
 import { useAuth } from '../../auth';
 import { Bell, Cover, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, Thumb, Verified } from '../../ui';
 import { fmtLeft, readRecent, useNow } from '../../components/creator/shared';
@@ -207,9 +207,9 @@ export default function Discover() {
             <Link to={`/visits/${booked.id}`} className="cr-next-card">
               <Thumb business={booked.businesses} size={48} />
               <span className="cr-next-main">
-                <span className="cr-next-kicker">Your next visit</span>
+                <span className="cr-next-kicker">Your active code</span>
                 <span className="cr-next-title">{booked.businesses.name}</span>
-                <span className="cr-next-meta">{fmtWhen(booked.visit_at)} · Show your code</span>
+                <span className="cr-next-meta">{expiresLabel(booked.visit_at)} · Walk in any open day</span>
               </span>
               <span className="cr-next-go" aria-hidden="true">›</span>
             </Link>

@@ -133,7 +133,7 @@ function ReviewCard({ c, business, onDone }: { c: Claim; business: Business; onD
   const reasons = [
     { label: 'Missing tag', text: `Please tag ${tag} in the post.` },
     { label: 'Missing disclosure', text: `Please start the caption with "${disclosureLine(business)}".` },
-    { label: 'Missing Story', text: `A Story is missing. The package was ${c.offers?.deliverables ?? 'set when you booked'}. Please add it.` },
+    { label: 'Missing Story', text: `A Story is missing. The package was ${c.offers?.deliverables ?? 'set by the offer'}. Please add it.` },
     { label: 'Wrong restaurant tagged', text: `The post tags a different restaurant. Please tag ${tag} instead.` },
   ];
   const pick = (text: string) => setNote((cur) => (cur.includes(text) ? cur.replace(text, '').replace(/\s+/g, ' ').trim() : (cur.trim() ? cur.trim() + ' ' : '') + text).slice(0, 500));

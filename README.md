@@ -90,3 +90,9 @@ Free Supabase projects pause after about a week with no activity. If the app sto
 - Restaurant side: Today section, weekly chart, faster Redeem screen, offer duplicate and preview, review checklist, CSV export, table card to print, staff guide.
 - Admin: overview with a needs-attention list, leads, announcements, search and filters, CSV exports.
 - Database: `leads` (anyone can submit, admins read), `admin_announce`, `admin_handle_lead`.
+
+## v6: walk-in window (Dec 2026)
+
+- No booked times. `claim_offer(p_offer_id)` gives a code good for 7 days; `claims.visit_at` is the code's expiry until redeemed, then the visit time.
+- Creators can give a code up any time, or send an optional heads-up (`announce_visit`). Unused codes expire and reopen the spot; two expiries in 90 days is a strike. `mark_no_show` is retired.
+- Offers have `visit_note` ("times to avoid").

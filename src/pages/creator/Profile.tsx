@@ -170,7 +170,7 @@ export default function CreatorProfile() {
         <div className="stat"><strong>{profile.status === 'active' ? 'Active' : profile.status === 'suspended' ? 'Suspended' : 'Removed'}</strong><span>Account status</span></div>
       </div>
       {profile.status === 'suspended' && (
-        <p className="note warn">Suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''} after a missed post or no-show.</p>
+        <p className="note warn">Suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''} after a missed post or two expired codes.</p>
       )}
       {profile.status === 'removed' && <p className="note warn">Removed after two strikes.</p>}
       {strikes.length > 0 && (

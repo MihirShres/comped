@@ -77,11 +77,11 @@ export default function Offers() {
                   <div className="bar biz-bar" role="progressbar" aria-valuenow={o.spots_claimed} aria-valuemin={0} aria-valuemax={o.spots_total} aria-label="Spots claimed"><div style={{ width: pct + '%' }} /></div>
                 </div>
                 <dl className="biz-counts">
-                  <div><dt>Booked</dt><dd>{n.booked}</dd></div>
+                  <div><dt>Active codes</dt><dd>{n.booked}</dd></div>
                   <div><dt>Visited</dt><dd>{n.visited}</dd></div>
                   <div><dt>Posts approved</dt><dd>{n.approved}</dd></div>
                 </dl>
-                {n.cancelled > 0 && <div className="small muted">{n.cancelled} booking{n.cancelled === 1 ? '' : 's'} cancelled.</div>}
+                {n.cancelled > 0 && <div className="small muted">{n.cancelled} code{n.cancelled === 1 ? '' : 's'} given up.</div>}
                 <div className="row-meta">Tiers {tiers.join(', ')} · post within {o.post_window_hours}h</div>
                 <div className="days" role="img" aria-label={'Visit days: ' + (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter((_, i) => o.visit_days.includes(i)).join(', ') || 'none')}>
                   {DAY_LABELS.map((d, i) => <span key={i} aria-hidden="true" className={o.visit_days.includes(i) ? 'on' : ''}>{d}</span>)}

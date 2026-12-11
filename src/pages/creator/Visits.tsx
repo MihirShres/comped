@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, fmtWhen, postDeadline, type Claim } from '../../lib';
+import { supabase, money, visitWhen, postDeadline, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Spinner, StatusPill, Thumb } from '../../ui';
 import { nextAction, useNow } from '../../components/creator/shared';
@@ -8,10 +8,10 @@ import { nextAction, useNow } from '../../components/creator/shared';
 type TabKey = 'upcoming' | 'post' | 'review' | 'past';
 
 const TABS: { key: TabKey; label: string; empty: string }[] = [
-  { key: 'upcoming', label: 'Upcoming', empty: 'No visits booked. Claim an offer on Discover to book one.' },
+  { key: 'upcoming', label: 'Active codes', empty: 'No active codes. Claim an offer on Discover to get one.' },
   { key: 'post', label: 'To post', empty: 'Nothing to post. After a visit, your post shows here with its deadline.' },
   { key: 'review', label: 'In review', empty: 'No posts waiting on a restaurant.' },
-  { key: 'past', label: 'Past', empty: 'Finished and cancelled visits show here.' },
+  { key: 'past', label: 'Past', empty: 'Finished visits and codes you gave up show here.' },
 ];
 
 const tabOf = (c: Claim): TabKey =>
@@ -87,7 +87,7 @@ function VisitRow({ c, now }: { c: Claim; now: number }) {
       {c.businesses && <Thumb business={c.businesses} size={52} />}
       <div className="row-main">
         <div className="row-title">{c.businesses?.name}</div>
-        <div className="row-meta">{fmtWhen(c.visit_at)} · {money(c.comp_cents)}</div>
+        <div className="row-meta">{visitWhen(c)} · {money(c.comp_cents)}</div>
         <div className={'cr-action' + (urgent ? ' urgent' : '')}>{nextAction(c, now)}</div>
       </div>
       <StatusPill status={c.status} />
