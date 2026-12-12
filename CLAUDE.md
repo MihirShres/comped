@@ -9,7 +9,7 @@ Two founders (Mihir and Zain) both work on this repo with Claude. Follow these s
 3. **After changes:**
    - `npx tsc --noEmit` must be clean.
    - Commit with a plain message saying what changed, then `git pull --rebase origin main` and `git push origin main`.
-   - Check that the GitHub Actions "Deploy" run for your commit finished green. The live site is https://mihirshres.github.io/comped/ and updates about 2 minutes after a push.
+   - Check that the GitHub Actions "Deploy to GitHub Pages" run for your commit finished green. The live site is https://mihirshres.github.io/comped/ and updates about 2 minutes after a push.
 4. Tell the person what changed and that it's live.
 
 ## Database (Supabase)
