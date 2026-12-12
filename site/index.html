@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comped</title>
-<meta name="claude:search" content="Marketing page for Comped, a pilot web app in Tempe and Scottsdale, Arizona where restaurants comp a meal for local creators in exchange for social posts and then count the customers each post brings in. It explains a visit in four steps, what each side gives and gets, how customers are counted, the rate card and common questions. The page is light and restrained, in the app's forest green with Inter and Inter Tight, and shows sample app screens in phone frames.">
-<meta name="description" content="Comped lets Tempe and Scottsdale restaurants trade a meal for a creator's post, then counts the customers each post brings in. Free for restaurants during the pilot.">
+<meta name="claude:search" content="Marketing page for Comped, a pilot web app in Tempe and Scottsdale, Arizona where restaurants comp a meal for local creators in exchange for social posts and then count the customers each post brings in. It explains a visit in four steps, what each side gives and gets, how restaurants set offers, how customers are counted, pricing and common questions. The page is light and restrained, in the app's forest green with Inter and Inter Tight, and shows sample app screens in phone frames.">
+<meta name="description" content="Comped lets Tempe and Scottsdale restaurants trade a meal for a creator's post, then counts the customers each post brings in. Free for restaurants. $9.99 a month for creators.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,6 +229,18 @@ tbody td { font-weight: 600; width: 19%; }
 tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .rate-foot { margin-top: 14px; }
 
+.offers td { text-align: left; font-weight: 500; width: auto; padding-left: 16px; }
+.offers thead th { text-align: left; }
+.offers thead th + th { padding-left: 16px; }
+.offers tbody th { white-space: nowrap; font-weight: 600; }
+.offers .off th, .offers .off td { color: #A8A299; }
+.offers .on td { font-weight: 600; }
+.you { display: block; width: fit-content; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-size: 13px; font-weight: 600; }
+.price .amount { font-family: var(--font-head); font-weight: 700; font-size: 48px; line-height: 1; letter-spacing: -0.02em; margin: 6px 0 16px; font-variant-numeric: tabular-nums; }
+.price .amount span { font-family: var(--font-body); font-size: 17px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.price-note { color: var(--ink-2); max-width: 26em; margin-bottom: 28px; }
+.price-foot { margin-top: 20px; }
+
 /* Rules */
 .rules-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 48px; }
 .rules-head > div { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
@@ -334,6 +346,8 @@ footer { padding: 48px 0 56px; }
   tbody th { padding-right: 4px; }
   tbody td { width: auto; }
   th + th, td { padding-left: 14px; }
+  .offers td, .offers thead th + th { padding-left: 10px; font-size: 15px; }
+  .offers tbody th { font-size: 15px; padding-right: 0; }
   summary { font-size: 18px; min-height: 60px; }
   details p { padding-right: 0; }
   .join-grid { grid-template-columns: minmax(0, 1fr); }
@@ -358,7 +372,7 @@ footer { padding: 48px 0 56px; }
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
       <a href="#sides">What you sign up for</a>
-      <a href="#rates">Rate card</a>
+      <a href="#pricing">Pricing</a>
       <a href="#questions">Questions</a>
     </nav>
     <div class="nav-end">
@@ -379,7 +393,7 @@ footer { padding: 48px 0 56px; }
         <a class="btn brand" data-app="/join?role=business">List your restaurant</a>
         <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
       </div>
-      <p class="pilot"><i aria-hidden="true"></i><span>Pilot in Tempe and Scottsdale, Arizona. Free while it runs.</span></p>
+      <p class="pilot"><i aria-hidden="true"></i><span>Pilot in Tempe and Scottsdale, Arizona. Free for restaurants.</span></p>
     </div>
 
     <div>
@@ -411,14 +425,14 @@ footer { padding: 48px 0 56px; }
               </div>
               <div class="ph-section">The offer</div>
               <div class="ph-card">
-                <div class="ph-tr"><span>Your comp</span><strong>$18 of food</strong></div>
-                <div class="ph-tr"><span>You post</span><strong>1 TikTok (30s+)</strong></div>
+                <div class="ph-tr"><span>You get</span><strong>Birria taco plate</strong></div>
+                <div class="ph-tr"><span>You post</span><strong>1 Instagram Reel</strong></div>
                 <div class="ph-tr"><span>Post within</span><strong>48 hours of visit</strong></div>
                 <div class="ph-tr"><span>Tag and disclose</span><strong>Free meal from @oldtownbirria #ad</strong></div>
-                <div class="ph-tr"><span>Your tier</span><strong>Tier 2 · 5K–10K</strong></div>
+                <div class="ph-tr"><span>Open to</span><strong>5K–10K followers</strong></div>
               </div>
               <div class="ph-claim">
-                <p><strong>$18 comp</strong> · 3 spots left</p>
+                <p><strong>Birria taco plate</strong> · 3 spots left</p>
                 <div class="ph-btn">Claim and get my code</div>
               </div>
             </div>
@@ -444,10 +458,9 @@ footer { padding: 48px 0 56px; }
               <div class="ph-section">A creator's visit</div>
               <div class="ph-label">Visit code</div>
               <div class="ph-input code">K7M2QX</div>
-              <div class="ph-muted">Matches @mia.eats. Code good until Sat, Dec 19. Comp up to $18.00.</div>
-              <div class="ph-label">Bill total before tip</div>
-              <div class="ph-input money"><span>$</span>24.60</div>
-              <div class="ph-preview"><strong>Take $18.00 off.</strong><span>Guest pays $6.60 plus tip.</span></div>
+              <div class="ph-muted">Matches @mia.eats. Code good until Sat, Dec 19. Comp: Birria taco plate.</div>
+              <div class="ph-preview"><strong>Take the Birria taco plate off the bill.</strong><span>Guest pays for anything else, plus tip.</span></div>
+              <div class="ph-note">Post due within 48 hours of this visit.</div>
               <div class="ph-btn">Redeem visit</div>
             </div>
             <div class="ph-tabbar" aria-hidden="true">
@@ -469,11 +482,11 @@ footer { padding: 48px 0 56px; }
   <div class="wrap">
     <div class="sec-head">
       <h2>How it works</h2>
-      <p class="sub">One visit, four steps. No booking, no cash, no haggling over price.</p>
+      <p class="sub">One visit, four steps. No booking and no haggling.</p>
     </div>
     <ol class="flow">
-      <li><span class="who">Creator</span><h3>Claims an offer</h3><p>They get a visit code that is good for 7 days.</p></li>
-      <li><span class="who">Restaurant</span><h3>Comps the meal</h3><p>Staff type the code and the bill, then take the comp off.</p></li>
+      <li><span class="who">Restaurant</span><h3>Lists an offer</h3><p>A menu item, the post it wants, and the followers a creator needs.</p></li>
+      <li><span class="who">Creator</span><h3>Claims it and eats</h3><p>They walk in within 7 days and show a code. The item comes off the bill.</p></li>
       <li><span class="who">Creator</span><h3>Posts within 48 hours</h3><p>Tagged, and marked as a free meal with #ad.</p></li>
       <li><span class="who">Restaurant</span><h3>Counts the customers</h3><p>Followers show the creator's code. Staff log it.</p></li>
     </ol>
@@ -490,21 +503,21 @@ footer { padding: 48px 0 56px; }
       <article class="side">
         <h3>If you own a restaurant</h3>
         <dl>
-          <div><dt>You give</dt><dd>A meal worth $8 to $30 per visit. The rate card sets the amount.</dd></div>
+          <div><dt>You give</dt><dd>An item from your menu. You pick it for each offer.</dd></div>
           <div><dt>You get</dt><dd>A tagged post from a local creator, and a count of the customers it sent.</dd></div>
-          <div><dt>You do</dt><dd>Post an offer once. When a creator comes in, staff type a code and the bill.</dd></div>
-          <div><dt>You control</dt><dd>Which creators can claim, a monthly budget, and who to block.</dd></div>
-          <div><dt>It costs</dt><dd>The food. Comped charges nothing during the pilot.</dd></div>
+          <div><dt>You do</dt><dd>List an offer once. When a creator comes in, staff type their code.</dd></div>
+          <div><dt>You choose</dt><dd>The post you want (TikTok video, Instagram Story or Instagram Reel) and the followers a creator needs.</dd></div>
+          <div><dt>It costs</dt><dd>The food. Comped is free for restaurants.</dd></div>
         </dl>
         <a class="btn brand" data-app="/join?role=business">List your restaurant</a>
       </article>
       <article class="side">
         <h3>If you're a creator</h3>
         <dl>
-          <div><dt>You get</dt><dd>A free meal worth $8 to $30, based on what you post and your followers.</dd></div>
-          <div><dt>You give</dt><dd>A Story or a TikTok within 48 hours, tagged and marked as a free meal.</dd></div>
+          <div><dt>You get</dt><dd>A free menu item at each visit. You only see offers your follower count qualifies for.</dd></div>
+          <div><dt>You give</dt><dd>The post the offer asks for, within 48 hours, tagged and marked as a free meal.</dd></div>
           <div><dt>You do</dt><dd>Claim an offer, walk in within 7 days and show your code. No reservation.</dd></div>
-          <div><dt>You pay</dt><dd>The tip, any alcohol, and anything over the comp.</dd></div>
+          <div><dt>It costs</dt><dd>$9.99 a month, plus the tip and anything else you order.</dd></div>
           <div><dt>Know this</dt><dd>Miss a post and you're suspended for 30 days. Miss twice and you're out.</dd></div>
         </dl>
         <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
@@ -553,29 +566,54 @@ footer { padding: 48px 0 56px; }
   </div>
 </section>
 
-<section id="rates">
+<section id="offers">
   <div class="wrap rate-grid">
     <div class="rate-copy">
-      <h2>What a post is worth</h2>
-      <p class="sub">One rate card for every restaurant, paid in food at menu price. The amount depends on what the creator posts and how many followers they have.</p>
-      <p class="sub">It covers food and non-alcoholic drinks. The creator pays the tip.</p>
+      <h2>The restaurant sets the trade</h2>
+      <p class="sub">For each offer, the restaurant picks three things: an item from its menu, the post it wants in return, and how many followers a creator needs.</p>
+      <p class="sub">Creators only see offers that match their follower count. Everything else is hidden, so there is nothing to apply for and nothing to get turned down for.</p>
       <a class="text-link" data-app="/rules">Read all the rules</a>
     </div>
     <div>
       <div class="rate-card">
-        <table>
-          <caption class="sr-only">Comp per visit, by what the creator posts and their follower count</caption>
+        <table class="offers">
+          <caption class="sr-only">Sample offers from one restaurant, by follower count</caption>
           <thead>
-            <tr><th scope="col">Followers</th><th scope="col">Under 5K</th><th scope="col">5K–10K</th><th scope="col">10K+</th></tr>
+            <tr><th scope="col">Followers</th><th scope="col">You post</th><th scope="col">You get</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">1 Instagram Story</th><td>$8</td><td>$10</td><td>$12</td></tr>
-            <tr><th scope="row">1 TikTok (30s+)</th><td>$15</td><td>$18</td><td>$22</td></tr>
-            <tr><th scope="row">1 TikTok + 1 Story</th><td>$20</td><td>$25</td><td>$30</td></tr>
+            <tr class="off"><th scope="row">Under 5K</th><td>1 Instagram Story</td><td>Chips and guacamole</td></tr>
+            <tr class="on"><th scope="row">5K–10K<span class="you">Your offer</span></th><td>1 Instagram Reel</td><td>Birria taco plate</td></tr>
+            <tr class="off"><th scope="row">10K+</th><td>1 TikTok video</td><td>Taco plate and a dessert</td></tr>
           </tbody>
         </table>
       </div>
+      <p class="small rate-foot">Sample offers from a made-up restaurant. A creator with 6,000 followers sees only the middle one. The other two never show up for them.</p>
     </div>
+  </div>
+</section>
+
+<section class="tint" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Pricing</h2>
+      <p class="sub">One plan. Creators pay, restaurants don't.</p>
+    </div>
+    <div class="sides">
+      <article class="side price">
+        <h3>Restaurants</h3>
+        <p class="amount">$0</p>
+        <p class="price-note">No fee, no commission, no contract. Your only cost is the food you comp.</p>
+        <a class="btn brand" data-app="/join?role=business">List your restaurant</a>
+      </article>
+      <article class="side price">
+        <h3>Creators</h3>
+        <p class="amount">$9.99 <span>a month</span></p>
+        <p class="price-note">One membership covers every offer you qualify for. You still pay the tip and anything you order beyond the comped item.</p>
+        <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
+      </article>
+    </div>
+    <p class="small price-foot">Billing isn't switched on yet. Nobody is charged while the pilot runs.</p>
   </div>
 </section>
 
@@ -593,7 +631,7 @@ footer { padding: 48px 0 56px; }
   <div class="wrap join-row">
     <div>
       <h2>Join the pilot</h2>
-      <p>Tempe and Scottsdale, Arizona. Free while the pilot runs.</p>
+      <p>Tempe and Scottsdale, Arizona. Free for restaurants. $9.99 a month for creators, not charged yet.</p>
     </div>
     <div class="join-cta">
       <a class="btn light" data-app="/join?role=business">List your restaurant</a>
@@ -625,12 +663,13 @@ footer { padding: 48px 0 56px; }
 {
   const APP = 'https://mihirshres.github.io/comped';
   const FAQ = [
-    ['What does it cost?', 'During the pilot, only the food you comp. Comped charges nothing. The app shows what a fee would be, $10 per approved Story post and $20 per approved video post, so you can see the number. No post, no fee.'],
-    ['Does Comped handle any money?', 'No. Staff take the comp off at the restaurant’s own register. The creator pays the restaurant for the tip, any alcohol and anything over the comp.'],
+    ['What does it cost?', 'Restaurants pay nothing. Their only cost is the food they comp. Creators pay $9.99 a month. Billing isn’t switched on yet, so nobody is charged while the pilot runs.'],
+    ['Why can’t I see every offer?', 'Each offer is set for a follower range. You only see the ones that match your follower count. The rest are hidden.'],
+    ['Does Comped handle the bill?', 'No. Staff take the comped item off at the restaurant’s own register. The creator pays the restaurant for the tip and anything else they order.'],
     ['What if a creator eats and never posts?', 'They get a strike and are suspended for 30 days. A second strike removes them. Letting two visit codes expire within 90 days is also a strike.'],
     ['Will a post bring in customers?', 'Comped can’t promise that. It counts them. When a follower shows a creator’s code, staff log it, and the results page shows how many customers each creator sent.'],
     ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own. Comped checks each post for the tag and the #ad disclosure, and approves it within 72 hours. The restaurant reviews nothing.'],
-    ['Who can join?', 'Restaurants in Tempe and Scottsdale, Arizona. Creators who are 18 or older with a public account.'],
+    ['Who can join?', 'Restaurants in Tempe and Scottsdale, Arizona. Creators who are 18 or older with a public Instagram or TikTok account.'],
   ];
   const plus = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>';
   document.getElementById('faq-list').innerHTML = FAQ.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}${plus}</summary><p>${a}</p></details>`).join('');
