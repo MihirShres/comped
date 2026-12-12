@@ -59,7 +59,7 @@ export default function Landing() {
 
       <section className="lp-hero">
         <p className="lp-eyebrow">Pilot in Tempe and Scottsdale, Arizona</p>
-        <h1 className="lp-headline">Great food,<br />on the house.</h1>
+        <h1 className="lp-headline">Feed your feed</h1>
         <p className="lead">Local restaurants comp a meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
         <div className="lp-cta">
           <Link to="/join?role=creator" className="btn dark">I’m a creator</Link>
