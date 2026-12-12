@@ -74,13 +74,8 @@ export default function Landing() {
       </section>
 
       <section className="lp-proof" aria-labelledby="lp-proof-title">
-        <h2 id="lp-proof-title">See who walks in.</h2>
-        <p>Every creator gets a code. Followers show it when they visit.</p>
-        <ol className="lp-flow">
-          <li>Creator posts</li>
-          <li>Follower shows the code</li>
-          <li>Restaurant sees the visit</li>
-        </ol>
+        <h2 id="lp-proof-title">Free food. Real posts.</h2>
+        <p>Creators eat, restaurants get seen.</p>
       </section>
 
       <h2 className="section-title">Who it’s for</h2>
