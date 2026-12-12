@@ -55,6 +55,7 @@ export default function Landing() {
       </div>
 
       <section className="lp-hero">
+        <div className="lp-hero-text">
         <p className="lp-eyebrow">Pilot in Tempe and Scottsdale, Arizona</p>
         <h1 className="lp-headline">Feed your feed</h1>
         <p className="lead">Local restaurants comp a meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
@@ -65,6 +66,7 @@ export default function Landing() {
         <div className="lp-links">
           <Link to="/for-restaurants" className="lp-link">For restaurants: see the pitch</Link>
           <Link to="/help" className="lp-link">Help</Link>
+        </div>
         </div>
         <div className="hero-tiles" aria-hidden="true">
           <div style={{ background: '#D9CBB8', gridRow: 'span 2' }}><Photo src={STOCK.tacos} /></div>
@@ -79,6 +81,7 @@ export default function Landing() {
       </section>
 
       <h2 className="section-title">Who it’s for</h2>
+      <div className="lp-aud-grid">
       <article className="card pad lp-aud">
         <span className="lp-aud-label">Creators</span>
         <h3>Eat free. Post about it.</h3>
@@ -98,6 +101,7 @@ export default function Landing() {
         <Link to="/join?role=business" className="btn dark">List your restaurant</Link>
         <Link to="/for-restaurants" className="lp-link">See the pitch</Link>
       </article>
+      </div>
 
       <h2 className="section-title">How it works</h2>
       <div className="segmented" role="radiogroup" aria-label="Show steps for">
@@ -113,8 +117,9 @@ export default function Landing() {
         ))}
       </ol>
 
+      <div className="lp-pair">
       {(!ratesReady || packages.length > 0) && (
-        <>
+        <div className="lp-col">
           <h2 className="section-title">What a post is worth</h2>
           <p className="lp-sub">Paid in food, at menu price. Same for every restaurant.</p>
           {packages.length > 0 ? (
@@ -133,9 +138,10 @@ export default function Landing() {
           ) : (
             <Skeleton rows={4} card label="Loading the rate card" />
           )}
-        </>
+        </div>
       )}
 
+      <div className="lp-col">
       <h2 className="section-title">The rules</h2>
       <dl className="lp-rules">
         {RULES.map(([figure, text]) => (
@@ -143,6 +149,8 @@ export default function Landing() {
         ))}
       </dl>
       <Link to="/rules" className="lp-link">Read all the rules</Link>
+      </div>
+      </div>
 
       <h2 className="section-title">Questions</h2>
       <div className="faq">
