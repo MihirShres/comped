@@ -7,9 +7,9 @@ import { ErrorNote, Header } from '../ui';
 // The published rate card, used only if the live one can't be loaded.
 export const FALLBACK_RATES: RateRow[] = (
   [
-    ['stories', '1 Instagram Story', [1000, 1200, 1500], 1000],
-    ['video', '1 TikTok (30s+)', [2000, 2500, 3000], 2000],
-    ['video_stories', '1 TikTok + 1 Story', [2500, 3200, 4000], 2000],
+    ['stories', '1 Instagram Story', [800, 1000, 1200], 1000],
+    ['video', '1 TikTok (30s+)', [1500, 1800, 2200], 2000],
+    ['video_stories', '1 TikTok + 1 Story', [2000, 2500, 3000], 2000],
   ] as [string, string, number[], number][]
 ).flatMap(([pkg, label, comps, fee], i) => comps.map((comp_cents, t) => ({ package: pkg, label, tier: t + 1, comp_cents, fee_cents: fee, sort: i + 1 })));
 
