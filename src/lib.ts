@@ -97,8 +97,12 @@ export interface Offer {
   tiers: number[];
   bonus_cents: number;
   visit_note: string;
+  // What each follower level gets, set by the restaurant. Keys are '1', '2', '3'. A level with no entry can't see the offer.
+  rewards: Record<string, Reward> | null;
   businesses?: Business;
 }
+
+export interface Reward { item: string; cents: number }
 
 export interface RateRow {
   package: string;
@@ -120,13 +124,18 @@ export async function loadRates(): Promise<RateRow[]> {
 export const rateFor = (rates: RateRow[], pkg: string | null, tier: number) =>
   rates.find((r) => r.package === pkg && r.tier === tier) ?? null;
 
-// What this creator tier gets for this offer (rate card amount plus any bonus the restaurant added).
-export const offerComp = (o: Offer, tier: number, rates: RateRow[]) => {
-  const r = rateFor(rates, o.package, tier);
-  return r ? r.comp_cents + (o.bonus_cents ?? 0) : o.comp_cents;
-};
+// What a creator at this follower level gets for this offer, or null if the restaurant didn't list that level.
+export const offerReward = (o: Pick<Offer, 'rewards'>, tier: number): Reward | null => o.rewards?.[String(tier)] ?? null;
+export const offerOpenTo = (o: Pick<Offer, 'rewards' | 'tiers'>, tier: number) =>
+  o.rewards && Object.keys(o.rewards).length ? !!offerReward(o, tier) : (o.tiers ?? [1, 2, 3]).includes(tier);
+// Menu price of what this follower level gets.
+export const offerComp = (o: Offer, tier: number) => offerReward(o, tier)?.cents ?? o.comp_cents;
 
+export const LEVEL_NAMES = ['Under 5K', '5K–10K', '10K+'];
 export const TIER_LABEL: Record<number, string> = { 1: 'Tier 1 · under 5K', 2: 'Tier 2 · 5K–10K', 3: 'Tier 3 · 10K+' };
+
+// Pricing, decided Dec 2026. Payments aren't built, so nothing is charged yet.
+export const CREATOR_PRICE = '$9.99 a month';
 
 export type ClaimStatus =
   | 'booked'
@@ -148,6 +157,7 @@ export interface Claim {
   visit_at: string;
   status: ClaimStatus;
   comp_cents: number;
+  comp_item?: string;
   bill_cents: number | null;
   redeemed_at: string | null;
   post_url: string | null;
@@ -173,6 +183,10 @@ export interface Claim {
 
 export const money = (cents: number | null | undefined) =>
   '$' + ((cents ?? 0) / 100).toFixed(2).replace(/\.00$/, '');
+
+// "2 tacos (up to $9)" for a claim, or just "up to $9" for one made before restaurants listed items.
+export const compText = (c: Pick<Claim, 'comp_cents' | 'comp_item'>) =>
+  c.comp_item ? `${c.comp_item} (up to ${money2(c.comp_cents)})` : `up to ${money2(c.comp_cents)}`;
 
 export const money2 = (cents: number | null | undefined) => '$' + ((cents ?? 0) / 100).toFixed(2);
 

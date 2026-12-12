@@ -1,4 +1,5 @@
 -- Comped: full current schema, generated from the live Supabase project on 2026-12-11.
+-- Updated by hand on 2026-12-12 to include 0003 (rate card) and 0005 (restaurant sets the comp, no fees).
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
 -- The 8 sample restaurants (is_demo = true) are data, so they are in supabase/seed_sample_restaurants.sql instead.
@@ -48,6 +49,7 @@ create table public.claims (
   visit_at timestamp with time zone not null,
   status text not null default 'booked'::text,
   comp_cents integer not null,
+  comp_item text not null default ''::text,
   bill_cents integer,
   redeemed_at timestamp with time zone,
   post_url text,
@@ -131,7 +133,8 @@ create table public.offers (
   package text,
   tiers integer[] not null default '{1,2,3}'::integer[],
   bonus_cents integer not null default 0,
-  visit_note text not null default ''::text
+  visit_note text not null default ''::text,
+  rewards jsonb not null default '{}'::jsonb
 );
 
 create table public.profiles (
@@ -535,8 +538,8 @@ CREATE OR REPLACE FUNCTION public.claim_offer(p_offer_id uuid)
 AS $function$
 declare
   v_uid uuid := auth.uid();
-  v_offer public.offers; v_biz public.businesses; v_prof public.profiles; v_rate public.rate_card; v_claim public.claims;
-  v_code text; v_comp int; v_fee int := 0;
+  v_offer public.offers; v_biz public.businesses; v_prof public.profiles; v_claim public.claims;
+  v_code text; v_comp int; v_fee int := 0; v_item text := ''; v_reward jsonb;
 begin
   if v_uid is null then raise exception 'Not signed in'; end if;
   select * into v_prof from public.profiles where id = v_uid;
@@ -556,10 +559,11 @@ begin
   end if;
 
   if v_offer.package is not null then
-    if not (v_prof.tier = any (v_offer.tiers)) then raise exception 'This offer is not open to your tier'; end if;
-    select * into v_rate from public.rate_card r where r.package = v_offer.package and r.tier = v_prof.tier;
-    v_comp := v_rate.comp_cents + v_offer.bonus_cents;
-    v_fee := v_rate.fee_cents;
+    v_reward := v_offer.rewards -> (v_prof.tier::text);
+    if v_reward is null then raise exception 'This offer is not open to your follower level'; end if;
+    v_comp := (v_reward ->> 'cents')::int;
+    v_item := v_reward ->> 'item';
+    select coalesce(max(r.fee_cents), 0) into v_fee from public.rate_card r where r.package = v_offer.package and r.tier = v_prof.tier;
   else
     if v_prof.followers < v_offer.min_followers then raise exception 'This offer needs % followers or more', v_offer.min_followers; end if;
     v_comp := v_offer.comp_cents;
@@ -580,8 +584,8 @@ begin
     v_code := upper(substr(md5(gen_random_uuid()::text), 1, 6));
     exit when not exists (select 1 from public.claims where code = v_code);
   end loop;
-  insert into public.claims (code, offer_id, business_id, creator_id, visit_at, comp_cents, package, tier, fee_cents)
-  values (v_code, v_offer.id, v_offer.business_id, v_uid, now() + interval '7 days', v_comp, v_offer.package, v_prof.tier, v_fee)
+  insert into public.claims (code, offer_id, business_id, creator_id, visit_at, comp_cents, comp_item, package, tier, fee_cents)
+  values (v_code, v_offer.id, v_offer.business_id, v_uid, now() + interval '7 days', v_comp, v_item, v_offer.package, v_prof.tier, v_fee)
   returning * into v_claim;
   perform set_config('comped.internal', '1', true);
   update public.offers set spots_claimed = spots_claimed + 1 where id = v_offer.id;
@@ -624,21 +628,42 @@ CREATE OR REPLACE FUNCTION public.fill_offer()
  LANGUAGE plpgsql
  SET search_path TO ''
 AS $function$
-declare v_rate public.rate_card;
+declare
+  v_rate public.rate_card; v_key text; v_val jsonb; v_item text; v_cents int;
+  v_max int := 0; v_tiers int[] := '{}'; v_clean jsonb := '{}'::jsonb;
 begin
   if new.package is null then
     if tg_op = 'INSERT' and current_user in ('authenticated', 'anon') then
-      raise exception 'Pick a package';
+      raise exception 'Pick what the creator posts';
     end if;
     return new;
   end if;
   select * into v_rate from public.rate_card r where r.package = new.package and r.tier = 1;
   if not found then raise exception 'Unknown package'; end if;
-  if new.tiers is null or array_length(new.tiers, 1) is null or not (new.tiers <@ array[1,2,3]) then
-    raise exception 'Pick at least one creator tier';
+  if new.rewards is null or jsonb_typeof(new.rewards) <> 'object' then
+    raise exception 'Say what creators get';
   end if;
+  for v_key, v_val in select e.key, e.value from jsonb_each(new.rewards) e order by e.key loop
+    if v_key not in ('1', '2', '3') then raise exception 'Unknown follower level'; end if;
+    v_item := btrim(coalesce(v_val ->> 'item', ''));
+    if char_length(v_item) < 2 or char_length(v_item) > 60 then
+      raise exception 'Say what the creator gets in 60 characters or less';
+    end if;
+    if coalesce(v_val ->> 'cents', '') !~ '^[0-9]{1,6}$' then raise exception 'Enter the menu price'; end if;
+    v_cents := (v_val ->> 'cents')::int;
+    if v_cents < 300 or v_cents > 20000 then raise exception 'The menu price must be between $3 and $200'; end if;
+    v_clean := v_clean || jsonb_build_object(v_key, jsonb_build_object('item', v_item, 'cents', v_cents));
+    v_tiers := v_tiers || v_key::int;
+    v_max := greatest(v_max, v_cents);
+  end loop;
+  if array_length(v_tiers, 1) is null then
+    raise exception 'Say what at least one follower level gets';
+  end if;
+  new.rewards := v_clean;
+  new.tiers := v_tiers;
   new.deliverables := v_rate.label;
-  new.comp_cents := v_rate.comp_cents + new.bonus_cents;
+  new.comp_cents := greatest(v_max, 500);
+  new.bonus_cents := 0;
   new.min_followers := 0;
   new.post_window_hours := 48;
   return new;
@@ -1310,19 +1335,20 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 
 -- ===== Rate card (reference data) =====
 
+-- comp_cents here are suggested values shown to a restaurant when it makes an offer. The restaurant sets the real comp in offers.rewards.
 insert into public.rate_card (package, label, tier, comp_cents, fee_cents, sort) values
-  ('stories','3 Stories',1,1500,1000,1),
-  ('stories','3 Stories',2,2500,1000,1),
-  ('stories','3 Stories',3,4000,1000,1),
-  ('video','1 Reel or TikTok',1,3000,2000,2),
-  ('video','1 Reel or TikTok',2,5000,2000,2),
-  ('video','1 Reel or TikTok',3,8000,2000,2),
-  ('video_stories','1 Reel + 3 Stories',1,4000,2000,3),
-  ('video_stories','1 Reel + 3 Stories',2,6500,2000,3),
-  ('video_stories','1 Reel + 3 Stories',3,10000,2000,3),
-  ('full','1 Reel + 1 TikTok + 3 Stories',1,5500,2000,4),
-  ('full','1 Reel + 1 TikTok + 3 Stories',2,8500,2000,4),
-  ('full','1 Reel + 1 TikTok + 3 Stories',3,12500,2000,4);
+  ('stories','1 Instagram Story',1,800,0,1),
+  ('stories','1 Instagram Story',2,1000,0,1),
+  ('stories','1 Instagram Story',3,1200,0,1),
+  ('reel','1 Instagram Reel',1,1500,0,2),
+  ('reel','1 Instagram Reel',2,1800,0,2),
+  ('reel','1 Instagram Reel',3,2200,0,2),
+  ('video','1 TikTok (30s+)',1,1500,0,3),
+  ('video','1 TikTok (30s+)',2,1800,0,3),
+  ('video','1 TikTok (30s+)',3,2200,0,3),
+  ('video_stories','1 TikTok + 1 Story',1,2000,0,4),
+  ('video_stories','1 TikTok + 1 Story',2,2500,0,4),
+  ('video_stories','1 TikTok + 1 Story',3,3000,0,4);
 
 -- ===== Scheduled jobs =====
 

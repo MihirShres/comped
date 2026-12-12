@@ -82,7 +82,7 @@ export default function Results() {
             <div className="stat"><strong>{customers}</strong><span>Customers who showed a code</span></div>
             <div className="stat"><strong>{customers ? money(Math.round(comped / customers)) : '—'}</strong><span>Food comped per customer</span></div>
           </div>
-          {noPost > 0 && <p className="note warn">{noPost} visit{noPost === 1 ? '' : 's'} ended with no post. Those creators got a strike and no fee is tracked for those visits.</p>}
+          {noPost > 0 && <p className="note warn">{noPost} visit{noPost === 1 ? '' : 's'} ended with no post. Those creators got a strike.</p>}
           <p className="small muted">Customers are counted only when a follower shows a creator’s code and you log it on the Redeem tab, so the real number is likely higher. Ask every table “did a creator send you?”</p>
 
           <h2 className="section-title">Customers per week</h2>

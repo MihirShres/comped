@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, expiresLabel, loadRates, offerComp, postDeadline, type Offer, type Claim, type RateRow } from '../../lib';
+import { supabase, money, expiresLabel, offerComp, offerOpenTo, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Bell, Cover, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, Thumb, Verified } from '../../ui';
 import { fmtLeft, readRecent, useNow } from '../../components/creator/shared';
@@ -65,7 +65,6 @@ export default function Discover() {
   const [mine, setMine] = useState<Claim[]>([]);
   const [recentIds] = useState<string[]>(() => readRecent());
   const now = useNow();
-  const [rates, setRates] = useState<RateRow[]>([]);
   const { saved, toggle } = useSaved(profile?.id);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const tier = profile?.tier ?? 1;
@@ -84,7 +83,6 @@ export default function Discover() {
   }, [profile]);
 
   useEffect(() => {
-    loadRates().then(setRates);
     supabase
       .from('offers')
       .select('*, businesses(*)')
@@ -92,7 +90,8 @@ export default function Discover() {
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) setError(error.message);
-        setOffers(((data as Offer[]) ?? []).filter((o) => o.spots_claimed < o.spots_total && !o.businesses?.paused && (o.tiers ?? [1, 2, 3]).includes(tier)));
+        // Only offers this creator's follower level can claim. The rest are left out completely.
+        setOffers(((data as Offer[]) ?? []).filter((o) => o.spots_claimed < o.spots_total && !o.businesses?.paused && offerOpenTo(o, tier)));
       });
   }, [tier]);
 
@@ -114,14 +113,14 @@ export default function Discover() {
       if (todayOnly && !(o.visit_days ?? []).includes(weekday)) return false;
       if (cat === 'Saved' ? !saved.has(o.id) : cat !== 'All' && o.businesses?.category !== cat) return false;
       if (!s) return true;
-      return [o.businesses?.name, o.businesses?.category, o.businesses?.neighborhood, o.deliverables, o.businesses?.menu_highlights].join(' ').toLowerCase().includes(s);
+      return [o.businesses?.name, o.businesses?.category, o.businesses?.neighborhood, o.deliverables, offerReward(o, tier)?.item, o.businesses?.menu_highlights].join(' ').toLowerCase().includes(s);
     });
-    const comp = (o: Offer) => offerComp(o, tier, rates);
+    const comp = (o: Offer) => offerComp(o, tier);
     // Real listings always come before samples; the chosen sort applies inside each group.
     return [...list].sort((a, b) =>
       Number(a.businesses?.is_demo) - Number(b.businesses?.is_demo) ||
       (sort === 'comp' ? comp(b) - comp(a) : sort === 'rating' ? Number(b.businesses?.rating_avg ?? 0) - Number(a.businesses?.rating_avg ?? 0) : 0));
-  }, [offers, q, cat, sort, saved, tier, rates, hood, todayOnly]);
+  }, [offers, q, cat, sort, saved, tier, hood, todayOnly]);
 
   const invites = (offers ?? []).filter((o) => invitedIds.has(o.id));
   const featured = shown.slice(0, 4);
@@ -227,8 +226,8 @@ export default function Discover() {
                 <div className="row-main">
                   <div className="row-title">{o.businesses?.name} <Verified on={o.businesses?.verified} /></div>
                   <div className="row-meta">Asked for you · {o.deliverables}</div>
+                  <div className="row-meta cr-get">{getLine(o, tier)}</div>
                 </div>
-                <div className="row-value">{money(offerComp(o, tier, rates))}</div>
               </Link>
             ))}
           </div>
@@ -253,7 +252,7 @@ export default function Discover() {
               <span className="sr-only">Sort by</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
                 <option value="new">Newest</option>
-                <option value="comp">Biggest comp</option>
+                <option value="comp">Highest menu value</option>
                 <option value="rating">Top rated</option>
               </select>
             </label>
@@ -263,7 +262,7 @@ export default function Discover() {
               <Link key={o.id} to={`/offer/${o.id}`} className="feature-card">
                 <div className="feature-img" style={{ background: tint(o.businesses?.brand_color) }}>
                   {o.businesses && <Cover business={o.businesses} />}
-                  <span className="chip-white">{money(offerComp(o, tier, rates))} comp</span>
+                  <span className="chip-white cr-get-chip">{offerReward(o, tier)?.item ?? money(offerComp(o, tier)) + ' comp'}</span>
                   <Heart on={saved.has(o.id)} onToggle={() => toggle(o.id)} />
                   {o.businesses && <div className="feature-logo"><Logo business={o.businesses} size={44} /></div>}
                   <OfferTags o={o} className="cr-tags on-img" />
@@ -287,9 +286,9 @@ export default function Discover() {
                     <div className="row-main">
                       <div className="row-title">{o.businesses?.name}</div>
                       <div className="row-meta">{[o.businesses?.neighborhood, o.deliverables].filter(Boolean).join(' · ')}{o.businesses?.is_demo ? ' · Sample' : ''}</div>
+                      <div className="row-meta cr-get">{getLine(o, tier)}</div>
                       <OfferTags o={o} />
                     </div>
-                    <div className="row-value">{money(offerComp(o, tier, rates))}</div>
                   </Link>
                 ))}
               </div>
@@ -308,7 +307,7 @@ export default function Discover() {
                 {o.businesses && <Thumb business={o.businesses} size={44} />}
                 <span className="cr-recent-main">
                   <span className="cr-recent-title">{o.businesses?.name}</span>
-                  <span className="cr-recent-meta">{money(offerComp(o, tier, rates))} comp{o.businesses?.is_demo ? ' · Sample' : ''}</span>
+                  <span className="cr-recent-meta">{offerReward(o, tier)?.item ?? money(offerComp(o, tier)) + ' comp'}{o.businesses?.is_demo ? ' · Sample' : ''}</span>
                 </span>
               </Link>
             ))}
@@ -322,6 +321,12 @@ export default function Discover() {
       </Link>
     </div>
   );
+}
+
+// "You get 2 tacos" for this creator's follower level.
+function getLine(o: Offer, tier: number) {
+  const r = offerReward(o, tier);
+  return r ? `You get ${r.item}` : `${money(offerComp(o, tier))} comp`;
 }
 
 function tint(hex?: string) {

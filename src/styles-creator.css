@@ -131,3 +131,7 @@
   .cr-code { font-size: 28px; letter-spacing: 3px; }
   .cr-tabs { gap: 12px; }
 }
+
+/* What this creator gets from an offer */
+.cr-get-chip, .biz-eye .chip-white { max-width: calc(100% - 68px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta.cr-get { color: var(--ink); font-weight: 600; white-space: normal; overflow-wrap: anywhere; }

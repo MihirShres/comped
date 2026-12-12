@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
-import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Business, type Claim } from '../../lib';
+import { supabase, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Business, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Spinner, StatusPill } from '../../ui';
 import { Avatar, autoApproveAt, timeLeft } from '../../components/business/shared';
@@ -85,17 +85,16 @@ export default function Reviews() {
                       <Avatar handle={c.profiles?.handle} />
                       <Link className="row-main" to={'/visit/' + c.id}>
                         <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                        <div className="row-meta wrap">{c.offers?.deliverables} · fee {money(c.fee_cents)}{c.auto_approved ? ' · auto-approved' : ''}{c.approved_at ? ' · ' + fmtWhen(c.approved_at) : ''}</div>
+                        <div className="row-meta wrap">{c.offers?.deliverables}{c.auto_approved ? ' · auto-approved' : ''}{c.approved_at ? ' · ' + fmtWhen(c.approved_at) : ''}</div>
                       </Link>
                       {c.post_url?.startsWith('https://') && <a className="link-btn" href={c.post_url} target="_blank" rel="noreferrer" aria-label={`View post by @${c.profiles?.handle ?? 'creator'} (opens in a new tab)`}>View ↗</a>}
                     </div>
                   ))}
                 </div>
-                <p className="small muted">Fees are tracked, not charged, during the pilot.</p>
               </>
             ))}
             {tab === 'nopost' && (missed.length === 0 ? (
-              <Empty title="No missed posts" body="If a creator visits and doesn’t post in time, the visit is listed here. You owe no fee for those." />
+              <Empty title="No missed posts" body="If a creator visits and doesn’t post in time, the visit is listed here." />
             ) : (
               <>
                 <div className="list">
@@ -104,7 +103,7 @@ export default function Reviews() {
                       <Avatar handle={c.profiles?.handle} />
                       <div className="row-main">
                         <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                        <div className="row-meta">Got a strike · {money2(Math.min(c.bill_cents ?? 0, c.comp_cents))} comped · no fee</div>
+                        <div className="row-meta">Got a strike · {money2(Math.min(c.bill_cents ?? 0, c.comp_cents))} comped</div>
                       </div>
                       <StatusPill status={c.status} />
                     </Link>

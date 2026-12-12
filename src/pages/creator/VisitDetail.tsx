@@ -138,7 +138,7 @@ export default function VisitDetail() {
         <div className="code-card">
           <div className="small muted">Show this code to your server</div>
           <div className="code" aria-label={'Code ' + c.code.split('').join(' ')}>{c.code}</div>
-          <div className="small muted">Covers up to {money2(c.comp_cents)} of your bill. Tip is on you.</div>
+          <div className="small muted">{c.comp_item ? `You get ${c.comp_item}, up to ${money2(c.comp_cents)} off your bill.` : `Covers up to ${money2(c.comp_cents)} of your bill.`} Tip is on you.</div>
           <div className="small muted">{expiresLabel(c.visit_at)}{days ? ` · Walk in ${days}` : ''}</div>
         </div>
       )}
@@ -166,7 +166,7 @@ export default function VisitDetail() {
         <div className="card pad">
           <strong>Before you go</strong>
           <ul className="rules tight">
-            <li>Covers food and non-alcoholic drinks up to {money2(c.comp_cents)}. Bring a card for the rest and the tip.</li>
+            <li>{c.comp_item ? `Your comp is ${c.comp_item}, up to ${money2(c.comp_cents)}.` : `Covers food and non-alcoholic drinks up to ${money2(c.comp_cents)}.`} Bring a card for the rest and the tip.</li>
             <li>Film while you’re there: the food, the space, one clip of you eating.</li>
             <li>Not going to use it? Give the code up below so another creator gets the spot. Letting two codes expire within 90 days is a strike.</li>
           </ul>

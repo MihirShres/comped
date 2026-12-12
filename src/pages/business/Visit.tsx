@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { supabase, money, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Claim, expiresLabel, visitWhen, comingToday } from '../../lib';
+import { compText, supabase, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Claim, expiresLabel, visitWhen, comingToday } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Rating, Spinner, StarInput, StatusPill } from '../../ui';
 import Thread from '../../components/Thread';
@@ -19,7 +19,7 @@ function timeline(c: Claim, deadline: Date | null): Step[] {
   steps.push({ label: 'Redeemed at the table', at: c.redeemed_at, state: redeemed ? 'done' : 'next', note: redeemed ? undefined : 'Enter their code on the Redeem tab when they arrive.' });
 
   if (c.status === 'no_post') {
-    steps.push({ label: 'No post', at: null, state: 'bad', note: 'The creator did not post in time and got a strike. No fee is tracked.' });
+    steps.push({ label: 'No post', at: null, state: 'bad', note: 'The creator did not post in time and got a strike.' });
     return steps;
   }
 
@@ -108,10 +108,9 @@ export default function BusinessVisit() {
 
       <div className="card table">
         <div className="tr"><span>They post</span><strong>{c.offers?.deliverables}</strong></div>
-        <div className="tr"><span>Comp</span><strong>up to {money(c.comp_cents)}</strong></div>
+        <div className="tr"><span>Comp</span><strong>{compText(c)}</strong></div>
         {covered != null && <div className="tr"><span>Bill / comped</span><strong>{money2(c.bill_cents)} / {money2(covered)}</strong></div>}
         {deadline && ['redeemed', 'changes_requested'].includes(c.status) && <div className="tr"><span>Post due</span><strong>{fmtWhen(deadline.toISOString())}</strong></div>}
-        <div className="tr"><span>Fee if approved (tracked, not charged in the pilot)</span><strong>{money(c.fee_cents)}</strong></div>
       </div>
 
       <section className="card pad" aria-labelledby="tl-title">

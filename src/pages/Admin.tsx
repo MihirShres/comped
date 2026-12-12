@@ -269,7 +269,7 @@ export default function Admin() {
                 <div className="row-between">
                   <div>
                     <div className="row-title">{c.profiles?.handle ? '@' + c.profiles.handle : c.profiles?.full_name || 'Creator'} at {c.businesses?.name ?? 'unknown business'}</div>
-                    <div className="row-meta">{visitWhen(c)} · {c.offers?.deliverables ?? 'Package not set'} · {money(c.comp_cents)} comp · fee {money(c.fee_cents)}</div>
+                    <div className="row-meta">{visitWhen(c)} · {c.offers?.deliverables ?? 'Package not set'} · {c.comp_item ? c.comp_item + ' · ' : ''}{money(c.comp_cents)} comp</div>
                     {isStuck(c) && <div className="row-meta"><strong>In review for over 48 hours.</strong> Submitted {fmtWhen(c.submitted_at!)}.</div>}
                   </div>
                   <StatusPill status={c.status} />

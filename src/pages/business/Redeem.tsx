@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money2, errMsg, timeAgo, type Claim, expiresLabel, comingToday } from '../../lib';
+import { compText, supabase, money2, errMsg, timeAgo, type Claim, expiresLabel, comingToday } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header } from '../../ui';
 import { Avatar, cleanMoneyInput, parseCents } from '../../components/business/shared';
@@ -126,7 +126,7 @@ export default function Redeem() {
             </label>
             <p id="code-help" className="small muted biz-help" aria-live="polite">
               {match
-                ? `Matches @${match.profiles?.handle ?? 'creator'}. ${expiresLabel(match.visit_at)}. Comp up to ${money2(match.comp_cents)}.`
+                ? `Matches @${match.profiles?.handle ?? 'creator'}. ${expiresLabel(match.visit_at)}. Comp: ${compText(match)}.`
                 : code.length === 6
                   ? 'No active code matches this. Check each character with the creator. O and 0, or I and 1, are easy to mix up.'
                   : 'Letters and numbers only. Capitals and spaces are handled for you.'}
@@ -168,7 +168,7 @@ export default function Redeem() {
                 <Avatar handle={c.profiles?.handle} />
                 <div className="row-main">
                   <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                  <div className="row-meta">Coming today{c.coming_note ? ` · ${c.coming_note}` : ''} · comp up to {money2(c.comp_cents)}</div>
+                  <div className="row-meta">Coming today{c.coming_note ? ` · ${c.coming_note}` : ''} · comp: {compText(c)}</div>
                 </div>
               </div>
             ))}

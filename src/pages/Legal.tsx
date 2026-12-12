@@ -28,7 +28,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="who-can-use-it">Who can use it</h2>
           <p>You must be 18 or older. Creators need a public Instagram or TikTok account they control. Restaurants must be signed up by an owner or someone the owner authorized.</p>
           <h2 id="the-deal-each-visit">The deal each visit</h2>
-          <p>The restaurant takes up to the comp amount off the bill for food and non-alcoholic drinks. The creator pays anything above it, plus alcohol and tip, and publishes the agreed posts within 48 hours. The full rules are on the <Link className="inline-link" to="/rules">rules page</Link> and are part of these terms.</p>
+          <p>The restaurant chooses what each post earns and lists it on the offer. At the visit it takes that item off the bill, up to its menu price. The creator pays for anything else, plus alcohol and tip, and publishes the agreed posts within 48 hours. The full rules are on the <Link className="inline-link" to="/rules">rules page</Link> and are part of these terms.</p>
           <h2 id="honest-posts-and-disclosure">Honest posts and disclosure</h2>
           <p>Creators must clearly say the meal was free, as U.S. advertising rules require. Opinions are the creator’s own. Restaurants may not ask for a positive review.</p>
           <h2 id="content">Content</h2>
@@ -36,7 +36,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="strikes-and-removal">Strikes and removal</h2>
           <p>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
           <h2 id="fees">Fees</h2>
-          <p>Comped is free during the pilot. Fees shown in the app are tracked, not charged. We’ll give notice before any fee starts.</p>
+          <p>Restaurants don’t pay Comped. Creators pay a membership of $9.99 a month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
           <h2 id="taxes">Taxes</h2>
           <p>A comped meal in exchange for a post may be taxable income. Each side handles its own taxes.</p>
           <h2 id="no-guarantees">No guarantees</h2>

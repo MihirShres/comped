@@ -87,7 +87,7 @@ function VisitRow({ c, now }: { c: Claim; now: number }) {
       {c.businesses && <Thumb business={c.businesses} size={52} />}
       <div className="row-main">
         <div className="row-title">{c.businesses?.name}</div>
-        <div className="row-meta">{visitWhen(c)} · {money(c.comp_cents)}</div>
+        <div className="row-meta">{visitWhen(c)} · {c.comp_item || money(c.comp_cents)}</div>
         <div className={'cr-action' + (urgent ? ' urgent' : '')}>{nextAction(c, now)}</div>
       </div>
       <StatusPill status={c.status} />

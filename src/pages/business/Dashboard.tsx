@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, type Claim, visitWhen, comingToday } from '../../lib';
+import { compText, supabase, money, type Claim, visitWhen, comingToday } from '../../lib';
 import { useAuth } from '../../auth';
 import { Bell, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, StatusPill, Verified } from '../../ui';
 import { Avatar, WeeklyBars, autoApproveAt, countByWeek, lastWeeks, timeLeft } from '../../components/business/shared';
@@ -42,7 +42,6 @@ export default function Dashboard() {
   const inMonth = (iso: string | null) => !!iso && new Date(iso) >= monthStart;
   const thisMonth = all.filter((c) => inMonth(c.redeemed_at));
   const used = thisMonth.reduce((s, c) => s + Math.min(c.bill_cents ?? 0, c.comp_cents), 0);
-  const fees = all.filter((c) => c.status === 'approved' && inMonth(c.approved_at)).reduce((s, c) => s + (c.fee_cents ?? 0), 0);
   const budget = business.monthly_budget_cents;
   const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0;
   const upcoming = all.filter((c) => c.status === 'booked');
@@ -109,7 +108,7 @@ export default function Dashboard() {
                 <div className="biz-today-row" key={c.id}>
                   <Link to={'/visit/' + c.id} className="row-main">
                     <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                    <div className="row-meta">{c.coming_note ? c.coming_note + ' · ' : ''}Comp up to {money(c.comp_cents)}</div>
+                    <div className="row-meta">{c.coming_note ? c.coming_note + ' · ' : ''}Comp: {compText(c)}</div>
                   </Link>
                   <Link to="/redeem" className="btn small dark biz-tap" aria-label={`Redeem visit for @${c.profiles?.handle ?? 'creator'}`}>Redeem</Link>
                 </div>
@@ -159,7 +158,7 @@ export default function Dashboard() {
         <div className="stat white"><strong>{thisMonth.length}</strong><span>Visits this month</span></div>
         <div className="stat white"><strong>{live}</strong><span>Posts approved</span></div>
         <div className="stat white"><strong>{codes.length}</strong><span>Customers from codes</span></div>
-        <div className="stat white"><strong>{money(fees)}</strong><span>Comped fees this month (tracked, not charged in the pilot)</span></div>
+        <div className="stat white"><strong>{money(used)}</strong><span>Food comped this month, at menu price</span></div>
       </div>
 
       {claims !== null && (
@@ -186,7 +185,7 @@ export default function Dashboard() {
       ) : upcoming.length === 0 ? (
         <Empty
           title={activeOffers ? 'No active codes yet' : 'Post your first offer'}
-          body={activeOffers ? 'When creators claim your offer, they appear here until they come in.' : 'Pick a package and nearby creators can claim it right away.'}
+          body={activeOffers ? 'When creators claim your offer, they appear here until they come in.' : 'Make an offer and nearby creators can claim it right away.'}
           action={!activeOffers ? <Link className="btn dark inline" to="/offers/new">Create an offer</Link> : undefined}
         />
       ) : (
@@ -197,7 +196,7 @@ export default function Dashboard() {
                 <Avatar handle={c.profiles?.handle} />
                 <Link to={'/visit/' + c.id} className="row-main">
                   <div className="row-title">@{c.profiles?.handle} <Rating avg={c.profiles?.rating_avg ?? null} count={c.profiles?.rating_count ?? 0} /></div>
-                  <div className="row-meta">{visitWhen(c)} · {c.offers?.deliverables} · up to {money(c.comp_cents)}</div>
+                  <div className="row-meta">{visitWhen(c)} · {c.offers?.deliverables} · {compText(c)}</div>
                   <div className="row-meta">{c.profiles?.customers_sent ?? 0} customers sent · {c.profiles?.posts_approved ?? 0} posts approved</div>
                 </Link>
                 {comingToday(c) ? <span className="pill pill-approved">Coming today</span> : <StatusPill status={c.status} />}

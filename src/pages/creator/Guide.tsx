@@ -78,12 +78,12 @@ export default function Guide() {
       <section id="comp" className="cr-guide-sec">
         <h2 className="section-title">What the comp covers</h2>
         <div className="card table">
-          <div className="tr"><span>Covered</span><strong>Food and non-alcoholic drinks, up to your comp amount</strong></div>
-          <div className="tr"><span>You pay</span><strong>Anything over the comp, alcohol, and the tip</strong></div>
-          <div className="tr"><span>How much</span><strong>Set by the post package and your tier</strong></div>
+          <div className="tr"><span>Covered</span><strong>The item the restaurant listed for you, up to its menu price</strong></div>
+          <div className="tr"><span>You pay</span><strong>Anything else you order, alcohol, and the tip</strong></div>
+          <div className="tr"><span>Who decides</span><strong>The restaurant, by what you post and your follower count</strong></div>
         </div>
         <p className="body-text">The comp comes off your bill at the restaurant. It isn’t cash, and what you don’t use doesn’t carry over. Bring a card for the rest.</p>
-        <p className="small muted"><Link className="inline-link" to="/rules">See the full rate card and rules</Link></p>
+        <p className="small muted"><Link className="inline-link" to="/rules">See all the rules</Link></p>
       </section>
 
       <section id="etiquette" className="cr-guide-sec">

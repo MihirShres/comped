@@ -1,27 +1,9 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, loadRates, money, type RateRow } from '../lib';
+import { supabase, money } from '../lib';
 import { useAuth } from '../auth';
 import { ErrorNote, Header } from '../ui';
-
-// The published rate card, used only if the live one can't be loaded.
-export const FALLBACK_RATES: RateRow[] = (
-  [
-    ['stories', '1 Instagram Story', [800, 1000, 1200], 1000],
-    ['video', '1 TikTok (30s+)', [1500, 1800, 2200], 2000],
-    ['video_stories', '1 TikTok + 1 Story', [2000, 2500, 3000], 2000],
-  ] as [string, string, number[], number][]
-).flatMap(([pkg, label, comps, fee], i) => comps.map((comp_cents, t) => ({ package: pkg, label, tier: t + 1, comp_cents, fee_cents: fee, sort: i + 1 })));
-
-export function useRates() {
-  const [rates, setRates] = useState<RateRow[]>(FALLBACK_RATES);
-  useEffect(() => {
-    let live = true;
-    loadRates().then((r) => { if (live && r.length) setRates(r); }).catch(() => {});
-    return () => { live = false; };
-  }, []);
-  return rates;
-}
+import { ExampleMenu } from '../components/Pricing';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const looksLikePhone = (s: string) => /^[+\d][\d\s().-]*$/.test(s) && s.replace(/\D/g, '').length >= 7;
@@ -133,7 +115,7 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 }
 
 const STEPS = [
-  ['Post an offer', 'Pick a package, such as one TikTok or one Instagram Story, and which creator tiers can claim it. The rate card sets the comp amount.'],
+  ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for under 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
   ['A creator claims it', 'They get a code that is good for 7 days and walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
   ['Enter their code at the table', 'Type the creator’s 6-digit code and the bill before tip. You take the comp off at your own register.'],
   ['Count customers', 'Nothing to approve: Comped checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
@@ -143,19 +125,19 @@ const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
   ['Strikes', 'A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
   ['Comped checks posts', 'Comped checks every post for the tag and the disclosure. You never have to review anything.'],
-  ['You choose the tiers', 'Each offer is open only to the follower tiers you pick.'],
+  ['You choose the follower counts', 'Each offer is shown only to creators in the follower tiers you pick. Everyone else never sees it.'],
   ['Block a creator', 'A blocked creator can’t book your offers again.'],
   ['A monthly budget you set', 'You set a monthly comp budget for your restaurant.'],
 ];
 
 const FAQ = [
   ['Does Comped take payment or handle the bill?', 'No. Comped never holds or moves money. You take the comp off the bill at your own register.'],
-  ['What exactly does the comp cover?', 'Food and non-alcoholic drinks at menu price, up to the comp amount. The creator pays anything above it, plus alcohol and the tip.'],
+  ['What exactly does the comp cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
   ['Will a post bring in customers?', 'Comped can’t promise that. What it does is count: each creator has a follower code, and every time a follower shows it you log it. You see the number per creator and decide if it was worth it.'],
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. Comped only checks that the requirements are met, such as the tag and the disclosure.'],
   ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad”, and creators confirm it before they can submit.'],
   ['Do I have to review posts?', 'No. Comped checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell Comped” on the post.'],
-  ['What if the creator never comes in?', 'Nothing for you to do. The code expires after 7 days, the spot reopens, and you owe nothing. A creator who lets two codes expire within 90 days gets a strike.'],
+  ['What if the creator never comes in?', 'Nothing for you to do. The code expires after 7 days, and the spot reopens. A creator who lets two codes expire within 90 days gets a strike.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],
   ['Where is Comped available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
 ];
@@ -163,41 +145,25 @@ const FAQ = [
 const num = (s: string) => { const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : 0; };
 
 function Calculator() {
-  const rates = useRates();
-  const packages = Array.from(new Map(rates.map((r) => [r.package, r.label])).entries());
-  const [pkg, setPkg] = useState('');
-  const [tier, setTier] = useState(1);
+  const [price, setPrice] = useState('12');
   const [count, setCount] = useState('4');
   const [pct, setPct] = useState('30');
   const [ticket, setTicket] = useState('25');
 
-  const chosen = packages.some(([k]) => k === pkg) ? pkg : packages[0]?.[0] ?? '';
-  const row = rates.find((r) => r.package === chosen && r.tier === tier);
   const n = Math.min(Math.floor(num(count)), 200);
   const share = Math.min(num(pct), 100) / 100;
   const ticketCents = Math.round(num(ticket) * 100);
-  const menu = (row?.comp_cents ?? 0) * n;
+  const menu = Math.round(num(price) * 100) * n;
   const food = Math.round(menu * share);
-  const fees = (row?.fee_cents ?? 0) * n;
   const margin = ticketCents * (1 - share);
   const need = (cost: number) => (margin > 0 ? String(Math.ceil(cost / margin)) : 'n/a');
 
   return (
     <div className="card pad calc">
-      <label className="field"><span>Package</span>
-        <select value={chosen} onChange={(e) => setPkg(e.target.value)}>
-          {packages.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-        </select>
-      </label>
-      <fieldset className="fieldset">
-        <legend>Creator tier (followers)</legend>
-        <div className="segmented three tall" role="radiogroup" aria-label="Creator tier by followers">
-          {[[1, 'Under 5K'], [2, '5K–10K'], [3, '10K+']].map(([t, label]) => (
-            <button type="button" key={t} role="radio" aria-checked={tier === t} className={tier === t ? 'on' : ''} onClick={() => setTier(t as number)}>{label}</button>
-          ))}
-        </div>
-      </fieldset>
       <div className="calc-grid">
+        <label className="field"><span>Menu price of what you give, $</span>
+          <input type="number" inputMode="decimal" min={0} step={1} value={price} onChange={(e) => setPrice(e.target.value)} />
+        </label>
         <label className="field"><span>Creators per month</span>
           <input type="number" inputMode="numeric" min={0} max={200} step={1} value={count} onChange={(e) => setCount(e.target.value)} />
         </label>
@@ -211,12 +177,11 @@ function Calculator() {
       <div className="calc-out table" role="status" aria-live="polite">
         <div className="tr"><span>Menu value comped per month</span><strong>{money(menu)}</strong></div>
         <div className="tr"><span>Estimated actual food cost</span><strong>{money(food)}</strong></div>
-        <div className="tr"><span>Tracked fees (not charged in the pilot)</span><strong>{money(fees)}</strong></div>
+        <div className="tr"><span>Paid to Comped</span><strong>$0</strong></div>
         <div className="tr total"><span>Customers needed to break even</span><strong>{need(food)}</strong></div>
-        <div className="tr"><span>Same, if fees were charged</span><strong>{need(food + fees)}</strong></div>
       </div>
       <p className="small muted">
-        This is an estimate from your own inputs, not a prediction. It assumes every creator uses the full comp and that each new customer
+        This is an estimate from your own inputs, not a prediction. It assumes each new customer
         spends your average ticket at the same food cost. Break even means the margin from those customers covers the food you gave away.
         It leaves out labor and other costs. Comped does not promise customers.
       </p>
@@ -226,8 +191,6 @@ function Calculator() {
 
 export default function ForRestaurants() {
   const { session } = useAuth();
-  const rates = useRates();
-  const packages = Array.from(new Map(rates.map((r) => [r.package, r.label])).entries());
 
   return (
     <div className="page info-page">
@@ -237,7 +200,7 @@ export default function ForRestaurants() {
         you log it, so you can count the customers each post sent.
       </p>
       {!session && <Link to="/join?role=business" className="btn dark">Sign up your restaurant</Link>}
-      <p className="small muted">A pilot in Tempe and Scottsdale, Arizona. Free while the pilot runs.</p>
+      <p className="small muted">A pilot in Tempe and Scottsdale, Arizona. Free for restaurants.</p>
 
       <h2 className="section-title" id="how">How it works</h2>
       <ol className="how">
@@ -251,21 +214,12 @@ export default function ForRestaurants() {
 
       <h2 className="section-title" id="cost">What it costs</h2>
       <ul className="info-list">
-        <li><strong>Free during the pilot.</strong> You are not charged anything by Comped.</li>
-        <li><strong>Fees are tracked, not charged.</strong> The app records $10 per approved post for a Stories package and $20 per approved post for any package with a video, so you can see what fees would be.</li>
-        <li><strong>Nothing owed when a creator doesn’t post.</strong> No approved post, no fee.</li>
-        <li><strong>Your real cost is the food.</strong> The comp is set by the rate card below, at menu price. A TikTok is worth more than a Story because it stays up and reaches new people.</li>
+        <li><strong>Nothing to Comped.</strong> Restaurants don’t pay. There is no fee per post and no cut of the meal.</li>
+        <li><strong>Your real cost is the food.</strong> You choose the menu item each post earns, so you set the cost.</li>
+        <li><strong>Creators pay for membership.</strong> It is $9.99 a month. Billing isn’t set up yet, so nobody is charged today.</li>
       </ul>
-      <div className="card table rate-table">
-        <div className="tr head"><span>Package</span><span>Under 5K</span><span>5K–10K</span><span>10K+</span></div>
-        {packages.map(([key, label]) => (
-          <div className="tr" key={key}>
-            <span>{label}</span>
-            {[1, 2, 3].map((t) => <strong key={t}>{money(rates.find((r) => r.package === key && r.tier === t)?.comp_cents)}</strong>)}
-          </div>
-        ))}
-      </div>
-      <p className="small muted">Comp per visit by the creator’s follower count. You can add a bonus but not go below the card.</p>
+      <h3 className="section-title">What an offer can look like</h3>
+      <ExampleMenu />
 
       <h2 className="section-title" id="protections">What protects you</h2>
       <ul className="info-list">

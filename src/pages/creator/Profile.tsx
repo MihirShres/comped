@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, errMsg, money, loadRates, TIER_LABEL, type RateRow } from '../../lib';
+import { supabase, errMsg, TIER_LABEL } from '../../lib';
 import { startTour } from '../../tour';
 import { Bell, CopyButton, ErrorNote, Header, Rating, Verified } from '../../ui';
 import { useAuth } from '../../auth';
@@ -22,13 +22,8 @@ export default function CreatorProfile() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [rates, setRates] = useState<RateRow[]>([]);
   const [strikes, setStrikes] = useState<Strike[]>([]);
   const creatorId = profile?.id;
-
-  useEffect(() => {
-    loadRates().then(setRates);
-  }, []);
 
   useEffect(() => {
     if (!creatorId) return;
@@ -81,8 +76,6 @@ export default function CreatorProfile() {
   const to = nextTier ? TIER_START[nextTier] : null;
   const toGo = to != null ? Math.max(0, to - profile.followers) : 0;
   const pct = to != null ? Math.min(100, Math.max(0, Math.round(((profile.followers - from) / (to - from)) * 100))) : 100;
-  const nextRates = nextTier ? rates.filter((r) => r.tier === nextTier) : [];
-  const nowRate = (pkg: string) => rates.find((r) => r.package === pkg && r.tier === profile.tier);
 
   const parts = [
     { label: 'Name', ok: !!profile.full_name?.trim() },
@@ -128,23 +121,10 @@ export default function CreatorProfile() {
                 ? `${profile.followers.toLocaleString()} of ${to.toLocaleString()} followers. ${toGo.toLocaleString()} more to reach Tier ${nextTier}.`
                 : `Your follower count is in the Tier ${nextTier} range. If your tier still shows Tier ${profile.tier}, Comped is checking it.`}
             </p>
-            {nextRates.length > 0 && (
-              <div className="cr-rates">
-                <div className="small muted">What Tier {nextTier} earns per visit</div>
-                {nextRates.map((r) => {
-                  const cur = nowRate(r.package);
-                  return (
-                    <div className="cr-rate" key={r.package}>
-                      <span>{r.label}</span>
-                      <strong>{cur ? <><span className="sr-only">now </span>{money(cur.comp_cents)}<span aria-hidden="true"> → </span><span className="sr-only"> then </span></> : null}{money(r.comp_cents)}</strong>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <p className="small muted">You only see offers that restaurants opened to your follower count. Each restaurant decides what each level gets.</p>
           </>
         ) : (
-          <p className="small muted">You are in the top tier. Each post earns the highest comp on the rate card.</p>
+          <p className="small muted">You are in the top tier. You see every offer that restaurants opened to 10K+ followers.</p>
         )}
       </div>
 

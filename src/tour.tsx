@@ -16,7 +16,7 @@ const CREATOR: Step[] = [
 
 const BUSINESS: Step[] = [
   { route: '/', target: 'tab-home', title: 'Home', body: 'Today at a glance: who is coming in, active codes, your budget and how many customers creators sent.' },
-  { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a comp. You pick the package, the days and how many spots.' },
+  { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a comp. You pick the post type, what each follower level gets, the days and how many spots.' },
   { route: '/redeem', target: 'tab-redeem', title: 'Redeem', body: 'At the table: enter the creator’s visit code and the bill. Log follower codes here too, when a customer says a creator sent them.' },
   { route: '/reviews', target: 'tab-posts', title: 'Posts', body: 'Approve each post or ask for one fix. If you do nothing, it’s approved after 72 hours.' },
   { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, hours, photos, table card and staff guide.' },

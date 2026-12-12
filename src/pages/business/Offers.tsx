@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, DAY_LABELS, errMsg, loadRates, offerComp, type ClaimStatus, type Offer, type RateRow } from '../../lib';
+import { supabase, money, DAY_LABELS, errMsg, LEVEL_NAMES, offerReward, type ClaimStatus, type Offer } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Spinner } from '../../ui';
 
@@ -13,12 +13,10 @@ export default function Offers() {
   const { business } = useAuth();
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [claims, setClaims] = useState<ClaimLite[]>([]);
-  const [rates, setRates] = useState<RateRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     if (!business) return;
-    loadRates().then(setRates);
     supabase.from('offers').select('*').eq('business_id', business.id).order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) setError(error.message);
@@ -57,18 +55,21 @@ export default function Offers() {
         <div className="stack">
           {offers.map((o) => {
             const tiers = (o.tiers ?? [1, 2, 3]).slice().sort();
-            const lo = offerComp(o, tiers[0] ?? 1, rates);
-            const hi = offerComp(o, tiers[tiers.length - 1] ?? 1, rates);
             const n = counts.get(o.id) ?? { booked: 0, visited: 0, approved: 0, cancelled: 0 };
             const left = Math.max(0, o.spots_total - o.spots_claimed);
             const pct = o.spots_total > 0 ? Math.min(100, Math.round((o.spots_claimed / o.spots_total) * 100)) : 0;
             return (
               <div key={o.id} className={'card pad offer-card' + (o.active ? '' : ' paused')}>
                 <div className="row-between">
-                  <div className="big-number dark sm">{lo === hi ? money(lo) : `${money(lo)}–${money(hi)}`}</div>
+                  <div className="row-title">{o.deliverables}</div>
                   <span className={'pill ' + (o.active ? 'pill-approved' : 'pill-cancelled')}>{o.active ? (left === 0 ? 'Full' : 'Live') : 'Paused'}</span>
                 </div>
-                <div className="row-title">{o.deliverables}</div>
+                <dl className="biz-offer-levels">
+                  {tiers.map((t) => {
+                    const r = offerReward(o, t);
+                    return <div key={t}><dt>{LEVEL_NAMES[t - 1]}</dt><dd>{r ? `${r.item} · ${money(r.cents)}` : money(o.comp_cents)}</dd></div>;
+                  })}
+                </dl>
                 <div>
                   <div className="row-between small">
                     <span><strong>{o.spots_claimed} of {o.spots_total}</strong> spots claimed</span>
@@ -82,7 +83,7 @@ export default function Offers() {
                   <div><dt>Posts approved</dt><dd>{n.approved}</dd></div>
                 </dl>
                 {n.cancelled > 0 && <div className="small muted">{n.cancelled} code{n.cancelled === 1 ? '' : 's'} given up.</div>}
-                <div className="row-meta">Tiers {tiers.join(', ')} · post within {o.post_window_hours}h</div>
+                <div className="row-meta">Only creators at the follower levels above see this · post within {o.post_window_hours}h</div>
                 <div className="days" role="img" aria-label={'Visit days: ' + (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter((_, i) => o.visit_days.includes(i)).join(', ') || 'none')}>
                   {DAY_LABELS.map((d, i) => <span key={i} aria-hidden="true" className={o.visit_days.includes(i) ? 'on' : ''}>{d}</span>)}
                 </div>

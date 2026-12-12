@@ -44,7 +44,6 @@ export default function Overview({ stats, attention, jump, capped }: { stats: Ov
         <div className="stat"><strong>{stats.approved}</strong><span>Approved posts</span></div>
         <div className="stat"><strong>{stats.completion}</strong><span>Completion rate (approved out of approved plus no post)</span></div>
         <div className="stat"><strong>{show(stats.customers)}</strong><span>Customers from codes</span></div>
-        <div className="stat"><strong>{stats.fees}</strong><span>Fees tracked (not charged)</span></div>
         <div className="stat"><strong>{stats.openReports}</strong><span>Open reports</span></div>
         <div className="stat"><strong>{show(stats.unhandledLeads)}</strong><span>Unhandled leads</span></div>
         <div className="stat"><strong>{stats.requests}</strong><span>Restaurant requests</span></div>

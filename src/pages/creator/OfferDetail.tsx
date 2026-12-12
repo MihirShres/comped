@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { supabase, money, errMsg, loadRates, offerComp, galleryOf, mapsUrl, TIER_LABEL, type Offer, type Claim, type RateRow } from '../../lib';
+import { supabase, money, errMsg, offerComp, offerOpenTo, offerReward, galleryOf, mapsUrl, LEVEL_NAMES, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo, Photo, Rating, Spinner, Verified } from '../../ui';
 import { Heart, useSaved } from './Discover';
@@ -33,7 +33,6 @@ export default function OfferDetail() {
   const nav = useNavigate();
   const { profile } = useAuth();
   const [offer, setOffer] = useState<Offer | null>(null);
-  const [rates, setRates] = useState<RateRow[]>([]);
   const [existing, setExisting] = useState<Claim | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +53,6 @@ export default function OfferDetail() {
     if (!id || !profile) return;
     supabase.from('invites').select('id').eq('offer_id', id).eq('creator_id', profile.id).limit(1)
       .then(({ data }) => setInvited(!!data?.length));
-    loadRates().then(setRates);
     supabase.from('offers').select('*, businesses(*)').eq('id', id).maybeSingle().then(({ data, error }) => {
       if (error) setError(error.message);
       setOffer(data as Offer);
@@ -84,17 +82,19 @@ export default function OfferDetail() {
   const b = offer.businesses!;
   const tier = profile?.tier ?? 1;
   const left = offer.spots_total - offer.spots_claimed;
-  const eligible = (offer.tiers ?? [1, 2, 3]).includes(tier);
+  const eligible = offerOpenTo(offer, tier);
+  const reward = offerReward(offer, tier);
   const blocked = profile?.status !== 'active';
   const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
   const photos = galleryOf(b);
   const menu = (b.menu_highlights ?? '').split('\n').map((m) => m.trim()).filter(Boolean).slice(0, 8);
   const pastPosts = posts.filter((p) => p.post_url.startsWith('https://'));
-  const comp = offerComp(offer, tier, rates);
+  const comp = offerComp(offer, tier);
+  const get = reward?.item ?? `${money(comp)} of food`;
   const openDays = dayRange(offer.visit_days);
   const checklist = postChecklist(offer.deliverables, tag, offer.post_window_hours);
   const shareUrl = window.location.href;
-  const summary = <><strong>{money(comp)} comp</strong> · {left > 0 ? `${left} spot${left === 1 ? '' : 's'} left` : 'No spots left'}</>;
+  const summary = <><strong>{eligible ? get : 'Not open to you'}</strong> · {left > 0 ? `${left} spot${left === 1 ? '' : 's'} left` : 'No spots left'}</>;
 
   return (
     <div className="page no-pad-top">
@@ -148,14 +148,15 @@ export default function OfferDetail() {
       <h2 className="section-title">The offer</h2>
 
       <div className="card table">
-        <div className="tr"><span>Your comp</span><strong>{money(comp)} of food</strong></div>
+        {eligible && <div className="tr"><span>You get</span><strong>{get}</strong></div>}
+        {eligible && reward && <div className="tr"><span>Menu price</span><strong>{money(comp)}</strong></div>}
         <div className="tr"><span>You post</span><strong>{offer.deliverables}</strong></div>
         <div className="tr"><span>Post within</span><strong>{offer.post_window_hours} hours of visit</strong></div>
         <div className="tr"><span>Tag and disclose</span><strong>Free meal from {tag} #ad</strong></div>
-        <div className="tr"><span>Your tier</span><strong>{TIER_LABEL[tier]}</strong></div>
+        <div className="tr"><span>Your followers</span><strong>{LEVEL_NAMES[tier - 1]}</strong></div>
       </div>
       {offer.notes && <p className="note">{offer.notes}</p>}
-      <p className="small muted">The comp covers your bill up to that amount. Extra, alcohol and tip are on you. <Link className="inline-link" to="/rules">All rules</Link></p>
+      <p className="small muted">The restaurant chose this for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and tip are on you. <Link className="inline-link" to="/rules">All rules</Link></p>
       {b.follower_perk && (
         <p className="note good"><strong>Your followers get:</strong> {b.follower_perk} when they show your code{profile?.promo_code ? ` (${profile.promo_code})` : ''}.</p>
       )}
@@ -176,7 +177,7 @@ export default function OfferDetail() {
           <summary>The fine print</summary>
           <dl>
             <dt>Comp limit</dt>
-            <dd>The comp covers food and non-alcoholic drinks up to {money(comp)}. Anything over that is on you.</dd>
+            <dd>The comp is {reward ? reward.item : 'food and non-alcoholic drinks'}, up to {money(comp)} off your bill. Anything over that is on you.</dd>
             <dt>Alcohol and tip</dt>
             <dd>Neither is covered. Bring a card for both.</dd>
             <dt>{offer.post_window_hours} hours to post</dt>
@@ -222,7 +223,7 @@ export default function OfferDetail() {
           </div>
           <p className="small muted">No reservation needed. Claim the offer, walk in on a day above, and show your code. If you won’t use it, give the code up so another creator can have the spot. Letting two codes expire within 90 days is a strike.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
-          {!eligible && <p className="note warn">This offer isn't open to your tier.</p>}
+          {!eligible && <p className="note warn">This offer isn't open to your follower count.</p>}
           {blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">

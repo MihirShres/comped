@@ -1,17 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { loadRates, money, STOCK, type RateRow } from '../lib';
-import { Photo, Skeleton } from '../ui';
+import { STOCK } from '../lib';
+import { Photo } from '../ui';
+import { ExampleMenu, Pricing } from '../components/Pricing';
 
 const STEPS = {
   creator: [
-    ['Pick a spot', 'Find an open comp near you.'],
+    ['Pick a spot', 'You only see offers you can claim.'],
     ['Claim it', 'Get a code. It lasts 7 days.'],
     ['Eat', 'Show the code. You cover the tip.'],
     ['Post', 'Within 48 hours. Tag the spot.'],
   ],
   business: [
-    ['Post an offer', 'Pick a package. Prices are set.'],
+    ['Post an offer', 'Pick the post and the menu item it earns.'],
     ['Creators book', 'See who is coming.'],
     ['Enter the code', 'Take the comp off the bill.'],
     ['That’s it', 'We check every post for you.'],
@@ -19,9 +20,9 @@ const STEPS = {
 } as const;
 
 const FAQ = [
-  ['Does money change hands?', 'No. Restaurants give food. Creators give posts.'],
-  ['What does it cost?', 'Nothing during the pilot.'],
-  ['What if a creator never posts?', 'They get a strike. Two strikes and they’re out. The restaurant pays no fee.'],
+  ['Does money change hands at the table?', 'No. Restaurants give food. Creators give posts.'],
+  ['What does it cost?', 'Restaurants pay nothing. Creators pay $9.99 a month. Billing isn’t set up yet, so nobody is charged today.'],
+  ['What if a creator never posts?', 'They get a strike. Two strikes and they’re out.'],
   ['Do posts say the meal was free?', 'Yes. Every post includes #ad.'],
   ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own.'],
 ];
@@ -40,13 +41,6 @@ const Check = (
 
 export default function Landing() {
   const [who, setWho] = useState<'creator' | 'business'>('creator');
-  const [rates, setRates] = useState<RateRow[]>([]);
-  const [ratesReady, setRatesReady] = useState(false);
-  useEffect(() => { loadRates().then(setRates).catch(() => {}).finally(() => setRatesReady(true)); }, []);
-  const packages = Array.from(new Map(rates.map((r) => [r.package, r.label])).entries());
-  const comps = rates.map((r) => r.comp_cents);
-  const compRange = comps.length ? `${money(Math.min(...comps))} to ${money(Math.max(...comps))}` : null;
-
   return (
     <div className="page landing">
       <div className="lp-top">
@@ -86,7 +80,7 @@ export default function Landing() {
         <span className="lp-aud-label">Creators</span>
         <h3>Eat free. Post about it.</h3>
         <ul className="lp-checks">
-          <li>{Check}<span>{compRange ? `${compRange} per visit` : 'Set prices, no haggling'}</span></li>
+          <li>{Check}<span>See only offers you can claim</span></li>
           <li>{Check}<span>Post within 48 hours</span></li>
         </ul>
         <Link to="/join?role=creator" className="btn dark">Join as a creator</Link>
@@ -96,7 +90,7 @@ export default function Landing() {
         <h3>Pay in food. Get customers.</h3>
         <ul className="lp-checks">
           <li>{Check}<span>No cash. No haggling.</span></li>
-          <li>{Check}<span>Free during the pilot</span></li>
+          <li>{Check}<span>You pick the menu item. No fees.</span></li>
         </ul>
         <Link to="/join?role=business" className="btn dark">List your restaurant</Link>
         <Link to="/for-restaurants" className="lp-link">See the pitch</Link>
@@ -118,28 +112,13 @@ export default function Landing() {
       </ol>
 
       <div className="lp-pair">
-      {(!ratesReady || packages.length > 0) && (
         <div className="lp-col">
-          <h2 className="section-title">What a post is worth</h2>
-          <p className="lp-sub">Paid in food, at menu price. Same for every restaurant.</p>
-          {packages.length > 0 ? (
-            <>
-              <div className="card table rate-table">
-                <div className="tr head"><span>Package</span><span>Under 5K</span><span>5K–10K</span><span>10K+</span></div>
-                {packages.map(([key, label]) => (
-                  <div className="tr" key={key}>
-                    <span>{label}</span>
-                    {[1, 2, 3].map((t) => <strong key={t}>{money(rates.find((r) => r.package === key && r.tier === t)?.comp_cents)}</strong>)}
-                  </div>
-                ))}
-              </div>
-              <p className="small muted">Creator pays tip, alcohol, and anything over.</p>
-            </>
-          ) : (
-            <Skeleton rows={4} card label="Loading the rate card" />
-          )}
+          <h2 className="section-title">What a post earns</h2>
+          <p className="lp-sub">The restaurant decides, by post type and follower count.</p>
+          <ExampleMenu />
+          <h2 className="section-title">What it costs</h2>
+          <Pricing />
         </div>
-      )}
 
       <div className="lp-col">
       <h2 className="section-title">The rules</h2>

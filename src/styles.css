@@ -764,3 +764,8 @@ button.row { width: 100%; background: none; border: none; border-bottom: 1px sol
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .tab:hover:not(.active) { background: var(--surface); color: var(--ink); }
 }
+
+/* Example of what a restaurant lists: text cells, so let them wrap */
+.example-menu .tr { align-items: start; }
+.example-menu .tr > strong { font-size: var(--fs-sm); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.example-menu .tr.head > span { white-space: normal; }

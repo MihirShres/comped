@@ -32,11 +32,11 @@ export default function StaffGuide() {
         <div className="biz-two">
           <div>
             <div className="biz-label">Covered</div>
-            <ul className="rules tight"><li>Food</li><li>Non-alcoholic drinks</li><li>Up to the comp amount for that visit</li></ul>
+            <ul className="rules tight"><li>The item listed for that visit</li><li>Up to its menu price, shown when you enter the code</li></ul>
           </div>
           <div>
             <div className="biz-label">Guest pays</div>
-            <ul className="rules tight"><li>Alcohol</li><li>Tip</li><li>Anything over the comp amount</li></ul>
+            <ul className="rules tight"><li>Alcohol</li><li>Tip</li><li>Anything else they order</li></ul>
           </div>
         </div>
       </section>

@@ -22,7 +22,7 @@ const STORED = {
     'Your offers, invites you sent and creators you blocked.',
     'Visits: when creators claimed and visited, the bill amount you entered, post links, messages, ratings and reports.',
     'Each time you logged a follower code. Nothing about the follower is stored.',
-    'Tracked fees (not charged during the pilot) and your in-app notifications.',
+    'Your in-app notifications.',
   ],
 };
 

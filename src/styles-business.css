@@ -143,3 +143,18 @@
   .biz-guide-page .note { border: 1px solid #CFCAC0; }
   .how-n { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* New offer: what each follower level gets */
+.biz-levels { border: none; padding: 0; margin: 0; min-width: 0; }
+.biz-levels legend { padding: 0; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.biz-level { border: 1px solid var(--line); border-radius: 12px; padding: 2px 12px; margin-top: 8px; background: #FFF; }
+.biz-level.on { padding-bottom: 12px; }
+.biz-level .check.row-check { border-bottom: none; min-height: 44px; }
+.biz-level-fields { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 10px; }
+.biz-level-fields .field { min-width: 0; }
+.biz-level-fields input { width: 100%; min-width: 0; }
+.biz-level-price input { text-align: right; }
+.biz-offer-levels { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.biz-offer-levels div { display: flex; gap: 8px; justify-content: space-between; }
+.biz-offer-levels dt { color: var(--muted); flex: none; }
+.biz-offer-levels dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
