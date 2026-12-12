@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comped</title>
-<meta name="claude:search" content="Marketing page for Comped, a pilot web app in Tempe and Scottsdale, Arizona where restaurants comp a meal for local creators in exchange for social posts and then count the customers each post brings in. It explains how a visit works, how customers are counted, the rate card, the rules and common questions. The page is light and restrained, in the app's forest green with Inter and Inter Tight, and shows three sample app screens in phone frames.">
+<meta name="claude:search" content="Marketing page for Comped, a pilot web app in Tempe and Scottsdale, Arizona where restaurants comp a meal for local creators in exchange for social posts and then count the customers each post brings in. It explains a visit in four steps, what each side gives and gets, how customers are counted, the rate card and common questions. The page is light and restrained, in the app's forest green with Inter and Inter Tight, and shows sample app screens in phone frames.">
 <meta name="description" content="Comped lets Tempe and Scottsdale restaurants trade a meal for a creator's post, then counts the customers each post brings in. Free for restaurants during the pilot.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,6 +171,24 @@ h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.005em; font-weight: 6
 .steps p { color: var(--ink-2); max-width: 36em; }
 .steps q { quotes: none; font-weight: 600; color: var(--ink); }
 
+/* Section heads, flow, sides */
+.sec-head { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin-bottom: 44px; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: s; }
+.flow li { position: relative; padding: 22px 28px 0 0; border-top: 2px solid var(--line-strong); }
+.flow li::before { content: ''; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }
+.flow .who { display: block; margin-bottom: 8px; padding: 0; }
+.flow h3 { font-size: 20px; margin-bottom: 6px; }
+.flow p { font-size: 16px; color: var(--ink-2); max-width: 17em; }
+.sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.side { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 32px 32px 32px; display: flex; flex-direction: column; }
+.side h3 { font-size: 24px; letter-spacing: -0.012em; font-weight: 700; margin-bottom: 14px; }
+.side dl { margin: 0 0 28px; }
+.side dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.side dl > div:last-child { border-bottom: 0; }
+.side dt { font-size: 15px; font-weight: 600; color: var(--brand); padding-top: 1px; }
+.side dd { margin: 0; font-size: 16px; color: var(--ink-2); }
+.side .btn { margin-top: auto; align-self: flex-start; }
+
 /* Counting band */
 .band { background: var(--brand); color: var(--white); padding: 0; overflow: hidden; }
 .band-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
@@ -181,7 +199,7 @@ h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.005em; font-weight: 6
 .facts strong { font-weight: 600; }
 .facts span { color: var(--on-brand-muted); }
 .band-fine { font-size: 15px; color: var(--on-brand-muted); max-width: 34em; }
-.band-art { display: flex; justify-content: flex-end; align-items: center; gap: 28px; padding: 72px 0; }
+.band-art { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 72px 0; }
 .band-side { display: flex; flex-direction: column; gap: 16px; width: 256px; flex: none; }
 .band-art .phone { width: 322px; height: auto; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5); }
 .band-art .ph-body { padding-bottom: 20px; }
@@ -232,7 +250,10 @@ details p { padding: 0 44px 24px 0; color: var(--ink-2); max-width: 40em; }
 
 /* Join */
 .join { background: var(--brand); color: var(--white); padding: 0; }
-.join-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.join-row { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; padding-top: 72px; padding-bottom: 72px; }
+.join-row > div:first-child { display: flex; flex-direction: column; gap: 10px; }
+.join-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.join-row .btn { margin-top: 0; }
 .join-grid > div { padding: 80px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .join-grid > div + div { padding-left: 64px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
 .join-grid > div:first-child { padding-right: 64px; }
@@ -259,7 +280,8 @@ footer { padding: 48px 0 56px; }
   .band-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .band-copy { padding-bottom: 8px; }
   .band-copy h2, .band .lead { max-width: 640px; }
-  .band-art { justify-content: center; padding: 48px 0 var(--section); }
+  .band-art { padding: 40px 0 var(--section); }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 0; }
   .cols4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 40px; }
   .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split, .rate-grid { gap: 48px; }
@@ -286,7 +308,19 @@ footer { padding: 48px 0 56px; }
   .sample-note { text-align: left; }
   .steps li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 22px 0; }
   .facts li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .band-art { flex-direction: column; align-items: center; gap: 28px; padding-top: 36px; }
+  .band-art { padding-top: 32px; }
+  .sec-head { margin-bottom: 32px; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 0; border-left: 2px solid var(--line-strong); margin-left: 4px; }
+  .flow li { border-top: 0; padding: 0 0 28px 22px; }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li::before { top: 6px; left: -6px; }
+  .flow p { max-width: none; }
+  .sides { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .side { padding: 24px 20px; }
+  .side dl > div { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+  .side .btn { align-self: stretch; }
+  .join-row { padding-top: 56px; padding-bottom: 56px; }
+  .join-cta { width: 100%; }
   .band-side { width: 100%; max-width: 322px; }
   .band-art .phone { width: 100%; max-width: 322px; }
   .controls-head, .rules-head { margin-bottom: 32px; }
@@ -323,9 +357,8 @@ footer { padding: 48px 0 56px; }
     <a class="wordmark" href="#top" aria-label="Comped, back to top">comped</a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
-      <a href="#counting">Counting customers</a>
+      <a href="#sides">What you sign up for</a>
       <a href="#rates">Rate card</a>
-      <a href="#rules">Rules</a>
       <a href="#questions">Questions</a>
     </nav>
     <div class="nav-end">
@@ -340,13 +373,13 @@ footer { padding: 48px 0 56px; }
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1>Trade a meal for a post, then see how many customers it brought in.</h1>
-      <p class="lead">Comped matches restaurants in Tempe and Scottsdale with local creators. You cover a meal, they post within 48 hours, and every follower who shows their code at your counter gets counted.</p>
+      <h1>Trade a meal for a post. See the customers it brings in.</h1>
+      <p class="lead">Restaurants comp a meal for a local creator. The creator posts about it within 48 hours. Then the restaurant sees how many customers that post sent.</p>
       <div class="hero-cta">
         <a class="btn brand" data-app="/join?role=business">List your restaurant</a>
         <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
       </div>
-      <p class="pilot"><i aria-hidden="true"></i><span>Now in pilot. Free for restaurants while it runs. Creators need to be 18 or older with a public account.</span></p>
+      <p class="pilot"><i aria-hidden="true"></i><span>Pilot in Tempe and Scottsdale, Arizona. Free while it runs.</span></p>
     </div>
 
     <div>
@@ -378,14 +411,14 @@ footer { padding: 48px 0 56px; }
               </div>
               <div class="ph-section">The offer</div>
               <div class="ph-card">
-                <div class="ph-tr"><span>Your comp</span><strong>$50 of food</strong></div>
-                <div class="ph-tr"><span>You post</span><strong>1 Reel or TikTok</strong></div>
+                <div class="ph-tr"><span>Your comp</span><strong>$18 of food</strong></div>
+                <div class="ph-tr"><span>You post</span><strong>1 TikTok (30s+)</strong></div>
                 <div class="ph-tr"><span>Post within</span><strong>48 hours of visit</strong></div>
                 <div class="ph-tr"><span>Tag and disclose</span><strong>Free meal from @oldtownbirria #ad</strong></div>
                 <div class="ph-tr"><span>Your tier</span><strong>Tier 2 · 5K–10K</strong></div>
               </div>
               <div class="ph-claim">
-                <p><strong>$50 comp</strong> · 3 spots left</p>
+                <p><strong>$18 comp</strong> · 3 spots left</p>
                 <div class="ph-btn">Claim and get my code</div>
               </div>
             </div>
@@ -411,10 +444,10 @@ footer { padding: 48px 0 56px; }
               <div class="ph-section">A creator's visit</div>
               <div class="ph-label">Visit code</div>
               <div class="ph-input code">K7M2QX</div>
-              <div class="ph-muted">Matches @mia.eats. Code good until Sat, Dec 19. Comp up to $50.00.</div>
+              <div class="ph-muted">Matches @mia.eats. Code good until Sat, Dec 19. Comp up to $18.00.</div>
               <div class="ph-label">Bill total before tip</div>
-              <div class="ph-input money"><span>$</span>63.40</div>
-              <div class="ph-preview"><strong>Take $50.00 off.</strong><span>Guest pays $13.40 plus tip.</span></div>
+              <div class="ph-input money"><span>$</span>24.60</div>
+              <div class="ph-preview"><strong>Take $18.00 off.</strong><span>Guest pays $6.60 plus tip.</span></div>
               <div class="ph-btn">Redeem visit</div>
             </div>
             <div class="ph-tabbar" aria-hidden="true">
@@ -427,74 +460,67 @@ footer { padding: 48px 0 56px; }
         </figure>
 
       </div>
-      <p class="small sample-note">Sample screens. The restaurant, creators and numbers are made up.</p>
+      <p class="small sample-note">Sample screens from the app. The restaurant, creators and numbers are made up.</p>
     </div>
   </div>
 </section>
 
 <section id="how">
-  <div class="wrap split">
-    <div class="split-head">
-      <h2>How a visit works</h2>
-      <p class="sub">One visit, start to finish. The restaurant posts an offer once. After that the only thing staff do is type a code and a bill.</p>
-      <div class="split-links">
-        <a class="text-link" data-app="/for-restaurants">Guide for restaurants</a>
-        <a class="text-link" data-app="/for-creators">Guide for creators</a>
-      </div>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How it works</h2>
+      <p class="sub">One visit, four steps. No booking, no cash, no haggling over price.</p>
     </div>
-    <ol class="steps">
-      <li>
-        <div class="who">Restaurant</div>
-        <div><h3>Post an offer</h3><p>Pick a package from the rate card, such as one Reel or three Stories, and choose which follower tiers can claim it.</p></div>
-      </li>
-      <li>
-        <div class="who">Creator</div>
-        <div><h3>Claim it and get a visit code</h3><p>The 6-character code is good for 7 days. There is no reservation. The creator walks in on any day the offer allows.</p></div>
-      </li>
-      <li>
-        <div class="who">Staff</div>
-        <div><h3>Type the code and the bill</h3><p>Enter the bill before tip. Comped shows how much to take off, and you take it off at your own register.</p></div>
-      </li>
-      <li>
-        <div class="who">Creator</div>
-        <div><h3>Post within 48 hours</h3><p>The post tags the restaurant and the caption starts with <q>Free meal from @restaurant #ad</q>, so the comp is always disclosed.</p></div>
-      </li>
-      <li>
-        <div class="who">Comped</div>
-        <div><h3>Check the tag and the disclosure</h3><p>Posts are approved automatically within 72 hours. The restaurant reviews nothing.</p></div>
-      </li>
-      <li>
-        <div class="who">Restaurant</div>
-        <div><h3>See who sent customers</h3><p>Each creator has a follower code. When a follower shows it, staff log it, and the results page keeps the count per creator.</p></div>
-      </li>
+    <ol class="flow">
+      <li><span class="who">Creator</span><h3>Claims an offer</h3><p>They get a visit code that is good for 7 days.</p></li>
+      <li><span class="who">Restaurant</span><h3>Comps the meal</h3><p>Staff type the code and the bill, then take the comp off.</p></li>
+      <li><span class="who">Creator</span><h3>Posts within 48 hours</h3><p>Tagged, and marked as a free meal with #ad.</p></li>
+      <li><span class="who">Restaurant</span><h3>Counts the customers</h3><p>Followers show the creator's code. Staff log it.</p></li>
     </ol>
+  </div>
+</section>
+
+<section class="tint" id="sides">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What you're signing up for</h2>
+      <p class="sub">Everything each side gives, gets and has to do.</p>
+    </div>
+    <div class="sides">
+      <article class="side">
+        <h3>If you own a restaurant</h3>
+        <dl>
+          <div><dt>You give</dt><dd>A meal worth $8 to $30 per visit. The rate card sets the amount.</dd></div>
+          <div><dt>You get</dt><dd>A tagged post from a local creator, and a count of the customers it sent.</dd></div>
+          <div><dt>You do</dt><dd>Post an offer once. When a creator comes in, staff type a code and the bill.</dd></div>
+          <div><dt>You control</dt><dd>Which creators can claim, a monthly budget, and who to block.</dd></div>
+          <div><dt>It costs</dt><dd>The food. Comped charges nothing during the pilot.</dd></div>
+        </dl>
+        <a class="btn brand" data-app="/join?role=business">List your restaurant</a>
+      </article>
+      <article class="side">
+        <h3>If you're a creator</h3>
+        <dl>
+          <div><dt>You get</dt><dd>A free meal worth $8 to $30, based on what you post and your followers.</dd></div>
+          <div><dt>You give</dt><dd>A Story or a TikTok within 48 hours, tagged and marked as a free meal.</dd></div>
+          <div><dt>You do</dt><dd>Claim an offer, walk in within 7 days and show your code. No reservation.</dd></div>
+          <div><dt>You pay</dt><dd>The tip, any alcohol, and anything over the comp.</dd></div>
+          <div><dt>Know this</dt><dd>Miss a post and you're suspended for 30 days. Miss twice and you're out.</dd></div>
+        </dl>
+        <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
+      </article>
+    </div>
   </div>
 </section>
 
 <section class="band on-brand" id="counting">
   <div class="wrap band-grid">
     <div class="band-copy">
-      <h2>A post is not the result. Customers are.</h2>
-      <p class="lead">Most creator deals end when the video goes up. Comped keeps going: it counts the people who came in because of it, creator by creator.</p>
-      <ul class="facts">
-        <li><strong>Follower codes</strong><span>Every creator gets a short code, like MIA10, to share with their post.</span></li>
-        <li><strong>Logged at the counter</strong><span>A customer shows the code, staff type it in. It takes a few seconds.</span></li>
-        <li><strong>An optional perk</strong><span>You can give followers something for showing the code, so more of them do.</span></li>
-        <li><strong>Results per creator</strong><span>Posts approved, food comped and customers sent, with a CSV download.</span></li>
-      </ul>
-      <p class="band-fine">Comped can't promise customers. It counts them. Only customers who show a code are counted, so the real number is likely higher.</p>
+      <h2>See which posts brought people in</h2>
+      <p class="lead">Every creator gets a short code to share with their post. When a follower shows it at your counter, staff log it. Your results page adds it up, creator by creator.</p>
+      <p class="band-fine">Comped can't promise customers. It counts them, so you can decide what was worth it.</p>
     </div>
     <div class="band-art">
-      <div class="band-side">
-      <div class="logcard" role="group" aria-label="Logging a follower code on the Redeem screen">
-        <div class="ph-section" style="margin-top:0">A follower's code</div>
-        <div class="ph-label">Follower code</div>
-        <div class="ph-input promo">MIA10</div>
-        <div class="ph-note">Logged. Sent by @mia.eats. Give the perk: Free horchata</div>
-        <div class="ph-btn secondary">Log customer</div>
-      </div>
-      <p class="band-sample">How a customer gets counted: staff type the follower's code on the Redeem screen. Sample data.</p>
-      </div>
       <figure class="phone" aria-label="Restaurant view of the Results screen">
         <div class="screen results">
           <div class="statusbar"><span>9:41</span>
@@ -504,90 +530,52 @@ footer { padding: 48px 0 56px; }
             <span class="ph-back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 6-6 6 6 6"/></svg>Back</span>
             <div><div class="ph-kicker">Old Town Birria Co.</div><div class="ph-h1">Results</div></div>
             <div class="ph-seg" aria-hidden="true"><span>30 days</span><span>90 days</span><span class="on">All time</span></div>
-            <div class="ph-summary">4 creators posted so far. Creator codes brought in 31 customers for $215 of food.</div>
+            <div class="ph-summary">4 creators posted so far. Creator codes brought in 31 customers for $91 of food.</div>
             <div class="ph-stats">
-              <div><strong>$215</strong><span>Food comped</span></div>
+              <div><strong>$91</strong><span>Food comped</span></div>
               <div><strong>5</strong><span>Posts approved</span></div>
               <div><strong>31</strong><span>Customers who showed a code</span></div>
-              <div><strong>$7</strong><span>Food comped per customer</span></div>
+              <div><strong>$3</strong><span>Food comped per customer</span></div>
             </div>
             <div class="ph-row"><div class="ph-section" style="margin-top:0">By creator</div><span class="ph-pillbtn">Download CSV</span></div>
             <div class="ph-card ph-rt">
               <div class="ph-tr head"><span>Creator</span><span>Posts</span><span>Comped</span><span>Customers</span></div>
-              <div class="ph-tr"><span>@mia.eats</span><strong>2/2</strong><strong>$100</strong><strong class="g">14</strong></div>
-              <div class="ph-tr"><span>@joshbites</span><strong>1/1</strong><strong>$50</strong><strong class="g">9</strong></div>
-              <div class="ph-tr"><span>@devon.az</span><strong>1/1</strong><strong>$40</strong><strong class="g">6</strong></div>
-              <div class="ph-tr"><span>@azlunch</span><strong>1/1</strong><strong>$25</strong><strong class="g">2</strong></div>
+              <div class="ph-tr"><span>@mia.eats</span><strong>2/2</strong><strong>$36</strong><strong class="g">14</strong></div>
+              <div class="ph-tr"><span>@joshbites</span><strong>1/1</strong><strong>$25</strong><strong class="g">9</strong></div>
+              <div class="ph-tr"><span>@devon.az</span><strong>1/1</strong><strong>$22</strong><strong class="g">6</strong></div>
+              <div class="ph-tr"><span>@azlunch</span><strong>1/1</strong><strong>$8</strong><strong class="g">2</strong></div>
             </div>
           </div>
         </div>
       </figure>
+      <p class="band-sample">Sample results. Made-up numbers.</p>
     </div>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <div class="controls-head">
-      <h2>The restaurant decides who comes in and how much goes out</h2>
-      <p class="sub">You set the terms before anyone claims an offer, and you can change them at any time.</p>
-    </div>
-    <div class="cols4">
-      <div><h3>See the creator first</h3><p>Follower count, rating, past posts and strikes are on their profile before the visit.</p></div>
-      <div><h3>Set a monthly comp budget</h3><p>Decide how much food you are willing to comp in a month.</p></div>
-      <div><h3>Choose the tiers</h3><p>Open an offer to creators under 5K, 5K to 10K, 10K and up, or any mix.</p></div>
-      <div><h3>Block a creator</h3><p>If a visit goes badly, block that creator from your offers.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="tint" id="rates">
+<section id="rates">
   <div class="wrap rate-grid">
     <div class="rate-copy">
-      <h2>One rate card, no haggling</h2>
-      <p class="sub">The comp for a visit depends on what the creator posts and how many followers they have. Restaurants can add a bonus on top, but can't go below the card.</p>
-      <div class="fee">
-        <h3>What Comped charges</h3>
-        <p>During the pilot, nothing. The app tracks what a fee would be so you can see it: $10 per approved Stories post and $20 per approved video post. No post, no fee.</p>
-      </div>
+      <h2>What a post is worth</h2>
+      <p class="sub">One rate card for every restaurant, paid in food at menu price. The amount depends on what the creator posts and how many followers they have.</p>
+      <p class="sub">It covers food and non-alcoholic drinks. The creator pays the tip.</p>
+      <a class="text-link" data-app="/rules">Read all the rules</a>
     </div>
     <div>
       <div class="rate-card">
         <table>
-          <caption class="sr-only">Comp per visit, by package and follower tier</caption>
+          <caption class="sr-only">Comp per visit, by what the creator posts and their follower count</caption>
           <thead>
-            <tr><th scope="col">Comp per visit</th><th scope="col">Under 5K</th><th scope="col">5K–10K</th><th scope="col">10K+</th></tr>
+            <tr><th scope="col">Followers</th><th scope="col">Under 5K</th><th scope="col">5K–10K</th><th scope="col">10K+</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">3 Stories</th><td>$15</td><td>$25</td><td>$40</td></tr>
-            <tr><th scope="row">1 Reel or TikTok</th><td>$30</td><td>$50</td><td>$80</td></tr>
-            <tr><th scope="row">1 Reel + 3 Stories</th><td>$40</td><td>$65</td><td>$100</td></tr>
-            <tr><th scope="row">1 Reel + 1 TikTok + 3 Stories</th><td>$55</td><td>$85</td><td>$125</td></tr>
+            <tr><th scope="row">1 Instagram Story</th><td>$8</td><td>$10</td><td>$12</td></tr>
+            <tr><th scope="row">1 TikTok (30s+)</th><td>$15</td><td>$18</td><td>$22</td></tr>
+            <tr><th scope="row">1 TikTok + 1 Story</th><td>$20</td><td>$25</td><td>$30</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="small rate-foot">The comp covers food and non-alcoholic drinks at menu price, up to the amount shown. Columns are follower tiers.</p>
     </div>
-  </div>
-</section>
-
-<section id="rules">
-  <div class="wrap">
-    <div class="rules-head">
-      <div>
-        <h2>The rules, in plain terms</h2>
-        <p class="sub">The same rules apply to every restaurant and every creator.</p>
-      </div>
-      <a class="text-link" data-app="/rules">Read all the rules</a>
-    </div>
-    <dl class="rules">
-      <div><dt>What the comp covers</dt><dd>Food and non-alcoholic drinks at menu price, up to the comp. The creator pays the tip, any alcohol and anything over.</dd></div>
-      <div><dt>Posting</dt><dd>Within 48 hours of the visit, with the restaurant tagged and the meal disclosed as free. Videos stay up for 30 days.</dd></div>
-      <div><dt>Strikes</dt><dd>A missed post is a strike. So are two expired codes within 90 days. One strike is a 30-day suspension. Two and the creator is removed.</dd></div>
-      <div><dt>Honest reviews</dt><dd>Comped can ask for one fix if a requirement is missing. Nobody can ask a creator for a nicer review.</dd></div>
-      <div><dt>Repeat visits</dt><dd>A creator can visit the same restaurant once every 60 days.</dd></div>
-      <div><dt>Reposts and ads</dt><dd>Restaurants can repost with credit. Using a post in a paid ad needs the creator's agreement.</dd></div>
-    </dl>
   </div>
 </section>
 
@@ -595,63 +583,24 @@ footer { padding: 48px 0 56px; }
   <div class="wrap split">
     <div class="split-head">
       <h2>Questions</h2>
-      <p class="sub">Short answers to what restaurants and creators ask first.</p>
       <div class="split-links"><a class="text-link" data-app="/help">More help</a></div>
     </div>
-    <div class="faq-list">
-      <details open>
-        <summary>What does it cost a restaurant?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>The food you comp, and nothing else during the pilot. Comped doesn't charge a fee while the pilot runs. The app shows what a fee would be, $10 per approved Stories post and $20 per approved video post, so you can see the number. If there is no post, there is no fee.</p>
-      </details>
-      <details>
-        <summary>Does Comped handle any payment?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>No. Comped never holds or moves money. Staff take the comp off at your own register, and the creator pays you for the tip, any alcohol and anything over the comp.</p>
-      </details>
-      <details>
-        <summary>Will a post bring in customers?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>Comped can't promise that. What it does is count them. When a follower shows a creator's code, staff log it, and your results page shows how many customers each creator sent.</p>
-      </details>
-      <details>
-        <summary>What happens if a creator eats and doesn't post?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>They get a strike, which suspends them for 30 days. A second strike removes them. No fee is tracked for a visit with no post.</p>
-      </details>
-      <details>
-        <summary>Does the restaurant have to approve each post?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>No. Comped checks the tag and the disclosure, and posts are approved automatically within 72 hours. If a requirement is missing, Comped can ask the creator for one fix. It never asks for a nicer review.</p>
-      </details>
-      <details>
-        <summary>Who can join as a creator?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>Anyone 18 or older with a public account who can get to Tempe or Scottsdale. Your follower tier sets the comp for each package, and restaurants choose which tiers an offer is open to.</p>
-      </details>
-      <details>
-        <summary>Do creators need a reservation?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>No. Claim the offer, walk in on a day it allows within 7 days, and show your visit code when the bill comes.</p>
-      </details>
-      <details>
-        <summary>Where is Comped available?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></summary>
-        <p>The pilot is in Tempe and Scottsdale, Arizona.</p>
-      </details>
-    </div>
+    <div class="faq-list" id="faq-list"></div>
   </div>
 </section>
 
 <section class="join on-brand" id="join">
-  <div class="wrap join-grid">
+  <div class="wrap join-row">
     <div>
-      <span class="join-who">Restaurants</span>
-      <h2>Post your first offer</h2>
-      <p>Free during the pilot. Set a package, the tiers and a monthly budget, then let creators claim it.</p>
-      <a class="btn light" data-app="/join?role=business">List your restaurant</a>
+      <h2>Join the pilot</h2>
+      <p>Tempe and Scottsdale, Arizona. Free while the pilot runs.</p>
     </div>
-    <div>
-      <span class="join-who">Creators</span>
-      <h2>Find a comp near you</h2>
-      <p>For creators 18 or older with a public account, in Tempe and Scottsdale.</p>
+    <div class="join-cta">
+      <a class="btn light" data-app="/join?role=business">List your restaurant</a>
       <a class="btn ghost" data-app="/join?role=creator">Join as a creator</a>
     </div>
   </div>
 </section>
-
 </main>
 
 <footer>
@@ -675,6 +624,16 @@ footer { padding: 48px 0 56px; }
 <script>
 {
   const APP = 'https://mihirshres.github.io/comped';
+  const FAQ = [
+    ['What does it cost?', 'During the pilot, only the food you comp. Comped charges nothing. The app shows what a fee would be, $10 per approved Story post and $20 per approved video post, so you can see the number. No post, no fee.'],
+    ['Does Comped handle any money?', 'No. Staff take the comp off at the restaurant’s own register. The creator pays the restaurant for the tip, any alcohol and anything over the comp.'],
+    ['What if a creator eats and never posts?', 'They get a strike and are suspended for 30 days. A second strike removes them. Letting two visit codes expire within 90 days is also a strike.'],
+    ['Will a post bring in customers?', 'Comped can’t promise that. It counts them. When a follower shows a creator’s code, staff log it, and the results page shows how many customers each creator sent.'],
+    ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own. Comped checks each post for the tag and the #ad disclosure, and approves it within 72 hours. The restaurant reviews nothing.'],
+    ['Who can join?', 'Restaurants in Tempe and Scottsdale, Arizona. Creators who are 18 or older with a public account.'],
+  ];
+  const plus = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>';
+  document.getElementById('faq-list').innerHTML = FAQ.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}${plus}</summary><p>${a}</p></details>`).join('');
   document.querySelectorAll('a[data-app]').forEach((a) => { a.href = APP + a.dataset.app; });
 }
 </script>
