@@ -672,3 +672,21 @@ button.row { width: 100%; background: none; border: none; border-bottom: 1px sol
 .tour-actions .btn { min-height: 48px; }
 @keyframes tour-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tour-card, .tour-spot, .tour-dots span { animation: none; transition: none; } }
+
+/* Landing: simpler, airier sections below the hero */
+.landing .section-title { margin-top: var(--s-10); }
+.lp-proof { gap: var(--s-4); }
+.lp-proof h2 { font-size: clamp(30px, 9vw, 38px); }
+.lp-flow { gap: var(--s-3); margin-top: var(--s-2); }
+.lp-flow li { align-items: center; font-size: var(--fs-lg); font-weight: 600; color: var(--white); }
+.lp-flow li::before { width: 28px; height: 28px; margin-top: 0; font-size: var(--fs-sm); }
+.lp-aud { gap: var(--s-4); }
+.lp-aud h3 { margin: -8px 0 0; }
+.lp-checks { gap: var(--s-2); font-size: var(--fs-lg); color: var(--ink); }
+.how { gap: var(--s-5); margin-top: var(--s-2); }
+.how li { align-items: center; }
+.how strong { font-size: var(--fs-lg); }
+.how p { margin: 0; }
+.lp-sub { margin: -4px 0 0; font-size: var(--fs-lg); line-height: 1.4; color: var(--ink-3); }
+.lp-rule { grid-template-columns: 100px minmax(0, 1fr); padding: var(--s-4) 0; }
+.lp-rule dd { font-size: var(--fs-lg); }
