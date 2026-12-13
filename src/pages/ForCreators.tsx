@@ -6,7 +6,7 @@ import { ExampleMenu, Pricing } from '../components/Pricing';
 
 const OWE = [
   ['The post', 'Publish what the offer asked for, such as 1 Story or 1 TikTok, and tag the restaurant. Keep videos up for 30 days.'],
-  ['The disclosure', 'Start the caption with “Free meal from @restaurant #ad”. Say or show it in a video and put it on screen in each Story.'],
+  ['The disclosure', 'Start the caption with “Free meal from @restaurant #ad #comped”. Say or show it in a video and put it on screen in each Story.'],
   ['On time', 'Post within 48 hours of your visit and submit the link in Comped.'],
   ['Your honest opinion', 'Nobody can ask you for a nicer review. Comped can ask for one fix if a requirement is missing.'],
 ];

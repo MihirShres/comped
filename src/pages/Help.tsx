@@ -43,7 +43,7 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
     title: 'Posts and disclosure',
     items: [
       ['When is the post due?', 'Within 48 hours of the visit.'],
-      ['What has to be in the post?', 'The caption starts with “Free meal from @restaurant #ad”, and the restaurant is tagged. Say or show the disclosure in a video and put it on screen in each Story.'],
+      ['What has to be in the post?', 'The caption starts with “Free meal from @restaurant #ad #comped”, and the restaurant is tagged. Say or show the disclosure in a video and put it on screen in each Story.'],
       ['Why do I have to say the meal was free?', 'U.S. advertising rules require a clear disclosure when you get something in exchange for a post. Comped requires it on every post.'],
       ['How does approval work?', 'Comped checks the post for the tag and disclosure. It is approved automatically within 72 hours. Restaurants don’t review posts.'],
       ['Can the restaurant reuse my post?', 'It can repost your content on its own social pages with credit. Using it in paid ads needs your agreement.'],
