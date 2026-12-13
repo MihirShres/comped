@@ -549,6 +549,7 @@ begin
     raise exception 'Your account is suspended until %', to_char(v_prof.suspended_until, 'Mon DD');
   end if;
   if v_prof.handle is null or v_prof.handle = '' then raise exception 'Add your social handle to your profile first'; end if;
+  if v_prof.followers < 1000 then raise exception 'You need at least 1,000 followers to claim offers'; end if;
 
   select * into v_offer from public.offers where id = p_offer_id for update;
   if not found or not v_offer.active then raise exception 'This offer is no longer available'; end if;

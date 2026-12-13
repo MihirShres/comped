@@ -82,7 +82,7 @@ export default function Creators() {
         <label className="inline-field"><span>Tier</span>
           <select value={tier} onChange={(e) => setTier(Number(e.target.value))}>
             <option value={0}>All tiers</option>
-            <option value={1}>Tier 1 · under 5K</option>
+            <option value={1}>Tier 1 · 1K–5K</option>
             <option value={2}>Tier 2 · 5K–10K</option>
             <option value={3}>Tier 3 · 10K+</option>
           </select>

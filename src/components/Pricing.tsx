@@ -28,7 +28,7 @@ export function Pricing() {
   return (
     <>
       <div className="card table">
-        <div className="tr"><span>Creators</span><strong>{CREATOR_PRICE}</strong></div>
+        <div className="tr"><span>Creators</span><strong>{CREATOR_PRICE}, first month free</strong></div>
         <div className="tr"><span>Restaurants</span><strong>Free</strong></div>
       </div>
       <p className="small muted">That is the whole price list. No fee per post and no cut of the meal. Billing isn’t set up yet, so nobody is charged today. We’ll tell you before it starts.</p>

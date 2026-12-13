@@ -222,7 +222,7 @@ export default function NewOffer() {
           <div className="tr"><span>Most food you could comp</span><strong>{spots} × {money(maxComp)} = {money(spots * maxComp)}</strong></div>
           <div className="tr"><span>What Comped costs you</span><strong>Nothing</strong></div>
         </div>
-        <p className="small muted">Creators post within 48 hours. Restaurants don’t pay Comped. Creators pay a {CREATOR_PRICE} membership, which isn’t being charged yet.</p>
+        <p className="small muted">Creators post within 48 hours. Restaurants don’t pay Comped. Creators pay a {CREATOR_PRICE} membership after a free first month. It isn’t being charged yet.</p>
         <ErrorNote msg={error} />
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Publish offer'}</button>
       </form>

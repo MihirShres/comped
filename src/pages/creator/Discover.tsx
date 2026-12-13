@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, expiresLabel, offerComp, offerOpenTo, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
+import { supabase, money, expiresLabel, offerComp, offerOpenTo, MIN_FOLLOWERS, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { Bell, Cover, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, Thumb, Verified } from '../../ui';
 import { fmtLeft, readRecent, useNow } from '../../components/creator/shared';
@@ -185,6 +185,9 @@ export default function Discover() {
         <Link to="/profile" className="note warn">Your account is suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''}. You can browse but not claim.</Link>
       )}
       {profile?.status === 'removed' && <p className="note warn">Your account was removed after two strikes. Contact Comped if you think this is a mistake.</p>}
+      {!!profile?.handle && profile.followers < MIN_FOLLOWERS && (
+        <Link to="/profile" className="note warn">You need at least 1,000 followers to claim offers. Update your follower count on your profile when you get there.</Link>
+      )}
       {!profile?.handle && (
         <Link to="/profile" className="banner">Add your Instagram or TikTok handle to start claiming offers →</Link>
       )}

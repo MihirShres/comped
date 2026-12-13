@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { supabase, money, errMsg, offerComp, offerOpenTo, offerReward, galleryOf, mapsUrl, LEVEL_NAMES, type Offer, type Claim } from '../../lib';
+import { supabase, money, errMsg, offerComp, offerOpenTo, offerReward, galleryOf, mapsUrl, LEVEL_NAMES, MIN_FOLLOWERS, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo, Photo, Rating, Spinner, Verified } from '../../ui';
 import { Heart, useSaved } from './Discover';
@@ -85,6 +85,7 @@ export default function OfferDetail() {
   const eligible = offerOpenTo(offer, tier);
   const reward = offerReward(offer, tier);
   const blocked = profile?.status !== 'active';
+  const tooSmall = (profile?.followers ?? 0) < MIN_FOLLOWERS;
   const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
   const photos = galleryOf(b);
   const menu = (b.menu_highlights ?? '').split('\n').map((m) => m.trim()).filter(Boolean).slice(0, 8);
@@ -153,7 +154,7 @@ export default function OfferDetail() {
         <div className="tr"><span>You post</span><strong>{offer.deliverables}</strong></div>
         <div className="tr"><span>Post within</span><strong>{offer.post_window_hours} hours of visit</strong></div>
         <div className="tr"><span>Tag and disclose</span><strong>Free meal from {tag} #ad</strong></div>
-        <div className="tr"><span>Your followers</span><strong>{LEVEL_NAMES[tier - 1]}</strong></div>
+        <div className="tr"><span>Your followers</span><strong>{tooSmall ? 'Under 1K' : LEVEL_NAMES[tier - 1]}</strong></div>
       </div>
       {offer.notes && <p className="note">{offer.notes}</p>}
       <p className="small muted">The restaurant chose this for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and tip are on you. <Link className="inline-link" to="/rules">All rules</Link></p>
@@ -224,11 +225,12 @@ export default function OfferDetail() {
           <p className="small muted">No reservation needed. Claim the offer, walk in on a day above, and show your code. If you won’t use it, give the code up so another creator can have the spot. Letting two codes expire within 90 days is a strike.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
           {!eligible && <p className="note warn">This offer isn't open to your follower count.</p>}
+          {tooSmall && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
           {blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
-            <button className="btn dark" disabled={busy || left <= 0 || b.is_demo || !eligible || blocked} onClick={claim}>
+            <button className="btn dark" disabled={busy || left <= 0 || b.is_demo || !eligible || blocked || tooSmall} onClick={claim}>
               {busy ? 'Claiming…' : 'Claim and get my code'}
             </button>
           </div>

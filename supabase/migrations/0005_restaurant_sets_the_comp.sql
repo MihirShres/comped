@@ -8,7 +8,9 @@
 
 begin;
 
--- Pricing decided 2026-12-12: creators pay $9.99 a month, restaurants pay nothing. No per-post fee any more.
+-- Run on the live database 2026-12-13.
+-- Creators need at least 1,000 followers to claim (decided 2026-12-13).
+-- Pricing decided 2026-12-12: creators pay $9.99 a month (first month free), restaurants pay nothing. No per-post fee any more.
 -- (Payments are not built, so nothing is charged yet.)
 update public.rate_card set fee_cents = 0;
 -- Instagram Reel becomes its own post type. Suggested values match a TikTok.
@@ -114,6 +116,7 @@ begin
     raise exception 'Your account is suspended until %', to_char(v_prof.suspended_until, 'Mon DD');
   end if;
   if v_prof.handle is null or v_prof.handle = '' then raise exception 'Add your social handle to your profile first'; end if;
+  if v_prof.followers < 1000 then raise exception 'You need at least 1,000 followers to claim offers'; end if;
 
   select * into v_offer from public.offers where id = p_offer_id for update;
   if not found or not v_offer.active then raise exception 'This offer is no longer available'; end if;

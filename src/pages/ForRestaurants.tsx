@@ -115,7 +115,7 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 }
 
 const STEPS = [
-  ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for under 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
+  ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for 1K to 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
   ['A creator claims it', 'They get a code that is good for 7 days and walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
   ['Enter their code at the table', 'Type the creator’s 6-digit code and the bill before tip. You take the comp off at your own register.'],
   ['Count customers', 'Nothing to approve: Comped checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
@@ -125,7 +125,7 @@ const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
   ['Strikes', 'A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
   ['Comped checks posts', 'Comped checks every post for the tag and the disclosure. You never have to review anything.'],
-  ['You choose the follower counts', 'Each offer is shown only to creators in the follower tiers you pick. Everyone else never sees it.'],
+  ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is shown only to creators in the follower tiers you pick. Everyone else never sees it.'],
   ['Block a creator', 'A blocked creator can’t book your offers again.'],
   ['A monthly budget you set', 'You set a monthly comp budget for your restaurant.'],
 ];
@@ -216,7 +216,7 @@ export default function ForRestaurants() {
       <ul className="info-list">
         <li><strong>Nothing to Comped.</strong> Restaurants don’t pay. There is no fee per post and no cut of the meal.</li>
         <li><strong>Your real cost is the food.</strong> You choose the menu item each post earns, so you set the cost.</li>
-        <li><strong>Creators pay for membership.</strong> It is $9.99 a month. Billing isn’t set up yet, so nobody is charged today.</li>
+        <li><strong>Creators pay for membership.</strong> It is $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.</li>
       </ul>
       <h3 className="section-title">What an offer can look like</h3>
       <ExampleMenu />

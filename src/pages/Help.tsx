@@ -10,7 +10,7 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['What is Comped?', 'A pilot web app where restaurants give local creators a free meal, called a comp, in exchange for social posts. Restaurants then see how many customers each creator sent, using follower codes logged at the register.'],
       ['Where does Comped work?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
       ['Who can join?', 'Anyone 18 or older. Creators need a public Instagram or TikTok account they control. Restaurants must be signed up by an owner or someone the owner authorized.'],
-      ['Does it cost anything?', 'Restaurants pay nothing. Creators pay $9.99 a month, and that is the only charge. Billing isn’t set up yet, so nobody is charged today.'],
+      ['Does it cost anything?', 'Restaurants pay nothing. Creators pay $9.99 a month after a free first month, and that is the only charge. Billing isn’t set up yet, so nobody is charged today.'],
       ['Does money change hands?', 'No. Restaurants give food and creators give posts. Comped never holds or moves money.'],
       ['Can I see the quick tour again?', 'Yes. Creators tap “Take the tour again” on Profile. Restaurants find it in Settings. It’s also on the Account page.'],
       ['Is there an app to download?', 'No. Comped is a website made for phones. You can add it to your home screen from your browser menu.'],
@@ -19,10 +19,10 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
   {
     title: 'For creators',
     items: [
-      ['How much is a comp worth?', 'Each restaurant decides. It lists a menu item for what you post and your follower tier: under 5K, 5K to 10K, or 10K and up. For example, 2 tacos for a Story or a burrito for a TikTok. The offer page shows exactly what you get.'],
+      ['How much is a comp worth?', 'Each restaurant decides. It lists a menu item for what you post and your follower tier: 1K to 5K, 5K to 10K, or 10K and up. For example, 2 tacos for a Story or a burrito for a TikTok. The offer page shows exactly what you get.'],
       ['What does the comp cover?', 'The item the restaurant listed, up to its menu price. You pay for anything else you order, plus alcohol and the tip.'],
       ['Why don’t I see every offer?', 'You only see offers you can claim. If a restaurant opened an offer to 10K and up and you have 1K followers, it is left out of your list.'],
-      ['How is my tier decided?', 'By follower count: tier 1 is under 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. Comped can adjust your tier after checking your account.'],
+      ['How is my tier decided?', 'By follower count: tier 1 is 1K to 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. You need at least 1,000 followers to claim offers. Comped can adjust your tier after checking your account.'],
       ['How do I use my comp at the restaurant?', 'Claim the offer to get a code. It is good for 7 days and you don’t need a reservation: walk in on a day the restaurant allows and show the code to your server. The restaurant enters it with the bill and takes the comp off at its own register.'],
       ['Do I need to book a time?', 'No. Your code is good for 7 days. If you won’t use it, give it up from the visit page so the spot reopens. Letting two codes expire unused within 90 days is a strike.'],
       ['What is my follower code?', 'A code you share with your followers. When a follower shows it at the restaurant, the restaurant logs it, and it counts as a customer you sent. Restaurants see that number on your track record.'],
@@ -33,7 +33,7 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
     items: [
       ['How do I set up an offer?', 'Pick what the creator posts: a Story, a Reel, a TikTok, or a TikTok and a Story. Then, for each follower tier you want, type the menu item they get and its menu price. Tiers you leave out never see the offer.'],
       ['What do I do when the creator arrives?', 'Enter the creator’s code and the bill before tip. Take the comp off at your own register.'],
-      ['What are the fees?', 'None for restaurants. You give the food and that is all. Creators pay a $9.99 a month membership, which isn’t being charged yet.'],
+      ['What are the fees?', 'None for restaurants. You give the food and that is all. Creators pay a $9.99 a month membership after a free first month. It isn’t being charged yet.'],
       ['How do I see the customers a creator sent?', 'When a follower shows a creator’s code, log it in the app. Your results show the count for each creator.'],
       ['Can I choose who comes?', 'You choose which follower tiers can claim each offer, you can invite creators, and you can block a creator.'],
       ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. Comped only checks that the requirements are met.'],

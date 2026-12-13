@@ -36,7 +36,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="strikes-and-removal">Strikes and removal</h2>
           <p>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
           <h2 id="fees">Fees</h2>
-          <p>Restaurants don’t pay Comped. Creators pay a membership of $9.99 a month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
+          <p>Restaurants don’t pay Comped. Creators pay a membership of $9.99 a month after a free first month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
           <h2 id="taxes">Taxes</h2>
           <p>A comped meal in exchange for a post may be taxable income. Each side handles its own taxes.</p>
           <h2 id="no-guarantees">No guarantees</h2>

@@ -13,10 +13,10 @@ const OWE = [
 
 const FAQ = [
   ['Do I get paid?', 'No. You get a comped meal, not money.'],
-  ['What does Comped cost?', '$9.99 a month for creators, and that is the only charge. Billing isn’t set up yet, so nobody is charged today.'],
+  ['What does Comped cost?', '$9.99 a month for creators after a free first month, and that is the only charge. Billing isn’t set up yet, so nobody is charged today.'],
   ['Why can’t I see some offers?', 'Restaurants choose which follower counts each offer is for. You only see the ones you can claim.'],
   ['What does the comp cover?', 'The menu item the restaurant listed for your follower count, up to its menu price. You pay for anything else, plus alcohol and the tip.'],
-  ['How is my tier set?', 'By your follower count: tier 1 is under 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. Comped can adjust it after checking your account.'],
+  ['How is my tier set?', 'By your follower count: tier 1 is 1K to 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. Comped can adjust it after checking your account.'],
   ['Do I have to book a time?', 'No. Claiming an offer gives you a code that is good for 7 days. Walk in on a day the restaurant allows. If you won’t use it, give the code up and nothing happens. Letting two codes expire within 90 days is a strike.'],
   ['What happens if I miss the 48-hour deadline?', 'A missed post is a strike. One strike suspends you for 30 days. A second removes you.'],
   ['How many visits can I book?', 'Until your first post is approved you can hold one open visit. You can visit the same restaurant once every 60 days.'],
@@ -62,7 +62,7 @@ export default function ForCreators() {
       <h2 className="section-title" id="who">Who it’s for</h2>
       <ul className="info-list">
         <li>You are 18 or older.</li>
-        <li>You have a public Instagram or TikTok account that you control.</li>
+        <li>You have a public Instagram or TikTok account that you control, with at least 1,000 followers.</li>
         <li>You can visit restaurants in Tempe or Scottsdale, Arizona. Those are the only areas for now.</li>
       </ul>
 

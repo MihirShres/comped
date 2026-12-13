@@ -131,8 +131,10 @@ export const offerOpenTo = (o: Pick<Offer, 'rewards' | 'tiers'>, tier: number) =
 // Menu price of what this follower level gets.
 export const offerComp = (o: Offer, tier: number) => offerReward(o, tier)?.cents ?? o.comp_cents;
 
-export const LEVEL_NAMES = ['Under 5K', '5K–10K', '10K+'];
-export const TIER_LABEL: Record<number, string> = { 1: 'Tier 1 · under 5K', 2: 'Tier 2 · 5K–10K', 3: 'Tier 3 · 10K+' };
+export const LEVEL_NAMES = ['1K–5K', '5K–10K', '10K+'];
+// Creators need this many followers to claim offers. Also enforced in claim_offer.
+export const MIN_FOLLOWERS = 1000;
+export const TIER_LABEL: Record<number, string> = { 1: 'Tier 1 · 1K–5K', 2: 'Tier 2 · 5K–10K', 3: 'Tier 3 · 10K+' };
 
 // Pricing, decided Dec 2026. Payments aren't built, so nothing is charged yet.
 export const CREATOR_PRICE = '$9.99 a month';

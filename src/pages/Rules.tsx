@@ -25,7 +25,8 @@ export default function Rules() {
       <h2 className="section-title" id="creators">For creators</h2>
       <ul className="rules">
         <li>You must be 18 or older with a public account. Your tier comes from your follower count and can be adjusted by Comped. You only see offers open to your tier.</li>
-        <li>Membership is $9.99 a month. It isn’t being charged yet.</li>
+        <li>You need at least 1,000 followers to claim offers.</li>
+        <li>Membership is $9.99 a month after a free first month. It isn’t being charged yet.</li>
         <li>The comp is the item the restaurant listed for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and the tip are yours to pay.</li>
         <li>Post within 48 hours of your visit, tag the restaurant, and keep videos up for 30 days.</li>
         <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad", say or show it in the video, and put it on screen in each Story.</li>
