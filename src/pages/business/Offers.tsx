@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, DAY_LABELS, errMsg, LEVEL_NAMES, offerReward, type ClaimStatus, type Offer } from '../../lib';
+import { supabase, money, DAY_LABELS, errMsg, LEVEL_NAMES, levelReward, type ClaimStatus, type Offer } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Spinner } from '../../ui';
 
@@ -66,7 +66,7 @@ export default function Offers() {
                 </div>
                 <dl className="biz-offer-levels">
                   {tiers.map((t) => {
-                    const r = offerReward(o, t);
+                    const r = levelReward(o, t);
                     return <div key={t}><dt>{LEVEL_NAMES[t - 1]}</dt><dd>{r ? `${r.item} · ${money(r.cents)}` : money(o.comp_cents)}</dd></div>;
                   })}
                 </dl>
@@ -83,7 +83,7 @@ export default function Offers() {
                   <div><dt>Posts approved</dt><dd>{n.approved}</dd></div>
                 </dl>
                 {n.cancelled > 0 && <div className="small muted">{n.cancelled} code{n.cancelled === 1 ? '' : 's'} given up.</div>}
-                <div className="row-meta">Only creators at the follower levels above see this · post within {o.post_window_hours}h</div>
+                <div className="row-meta">Creators below these follower levels don’t see this · post within {o.post_window_hours}h</div>
                 <div className="days" role="img" aria-label={'Visit days: ' + (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter((_, i) => o.visit_days.includes(i)).join(', ') || 'none')}>
                   {DAY_LABELS.map((d, i) => <span key={i} aria-hidden="true" className={o.visit_days.includes(i) ? 'on' : ''}>{d}</span>)}
                 </div>

@@ -125,7 +125,7 @@ const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
   ['Strikes', 'A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
   ['Comped checks posts', 'Comped checks every post for the tag and the disclosure. You never have to review anything.'],
-  ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is shown only to creators in the follower tiers you pick. Everyone else never sees it.'],
+  ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is hidden from creators with fewer followers than the lowest level you pick.'],
   ['Block a creator', 'A blocked creator can’t book your offers again.'],
   ['A monthly budget you set', 'You set a monthly comp budget for your restaurant.'],
 ];

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, errMsg, fmtFollowers, timeAgo, STATUS_LABEL, type ClaimStatus, type Offer, type Profile } from '../../lib';
+import { offerOpenTo, MIN_FOLLOWERS, supabase, errMsg, fmtFollowers, timeAgo, STATUS_LABEL, type ClaimStatus, type Offer, type Profile } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Rating, Spinner, Verified } from '../../ui';
 
@@ -117,7 +117,7 @@ export default function Creators() {
         <div className="stack">
           <p className="small muted" role="status">{shown.length} creator{shown.length === 1 ? '' : 's'}</p>
           {shown.map((p) => {
-            const eligible = !!offer && (offer.tiers ?? [1, 2, 3]).includes(p.tier);
+            const eligible = !!offer && p.followers >= MIN_FOLLOWERS && offerOpenTo(offer, p.tier);
             const done = !!offer && invited.has(offer.id + ':' + p.id);
             return (
               <div className="card pad" key={p.id}>
@@ -135,7 +135,7 @@ export default function Creators() {
                   <span className="small muted">{p.customers_sent} customers sent · {p.posts_approved} posts approved</span>
                   {offer && (
                     <button className="btn small dark biz-tap" disabled={done || !eligible} onClick={() => invite(p)}>
-                      {done ? 'Invited' : eligible ? 'Invite' : 'Tier not in offer'}
+                      {done ? 'Invited' : eligible ? 'Invite' : 'Too few followers'}
                     </button>
                   )}
                 </div>

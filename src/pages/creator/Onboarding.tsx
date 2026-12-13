@@ -50,7 +50,7 @@ export default function Onboarding({ onSkip }: { onSkip: () => void }) {
         <label className="field"><span>Handle</span><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourhandle" maxLength={40} required autoCapitalize="none" autoCorrect="off" /></label>
         <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
         {followers && (count >= MIN_FOLLOWERS
-          ? <p className="note good">{TIER_LABEL[tier]}. You only see offers that restaurants opened to your follower count.</p>
+          ? <p className="note good">{TIER_LABEL[tier]}. You see offers set for your follower count or lower.</p>
           : <p className="note warn">You need at least 1,000 followers to claim offers. You can still set up your profile and look around.</p>)}
         <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
         <label className="field"><span>One line about your content (optional)</span><input value={bio} onChange={(e) => setBio(e.target.value)} placeholder="e.g. Cheap eats around ASU" maxLength={200} /></label>

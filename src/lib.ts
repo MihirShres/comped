@@ -124,10 +124,19 @@ export async function loadRates(): Promise<RateRow[]> {
 export const rateFor = (rates: RateRow[], pkg: string | null, tier: number) =>
   rates.find((r) => r.package === pkg && r.tier === tier) ?? null;
 
-// What a creator at this follower level gets for this offer, or null if the restaurant didn't list that level.
-export const offerReward = (o: Pick<Offer, 'rewards'>, tier: number): Reward | null => o.rewards?.[String(tier)] ?? null;
+// What a creator at this follower level gets for this offer: the item for the highest level they reach.
+// Null if every listed level is above them. A bigger creator can claim an offer set for smaller levels.
+export const offerReward = (o: Pick<Offer, 'rewards'>, tier: number): Reward | null => {
+  for (let t = tier; t >= 1; t--) {
+    const r = o.rewards?.[String(t)];
+    if (r) return r;
+  }
+  return null;
+};
+// The item the restaurant listed for exactly this level, if any.
+export const levelReward = (o: Pick<Offer, 'rewards'>, tier: number): Reward | null => o.rewards?.[String(tier)] ?? null;
 export const offerOpenTo = (o: Pick<Offer, 'rewards' | 'tiers'>, tier: number) =>
-  o.rewards && Object.keys(o.rewards).length ? !!offerReward(o, tier) : (o.tiers ?? [1, 2, 3]).includes(tier);
+  o.rewards && Object.keys(o.rewards).length ? !!offerReward(o, tier) : tier >= Math.min(...(o.tiers?.length ? o.tiers : [1]));
 // Menu price of what this follower level gets.
 export const offerComp = (o: Offer, tier: number) => offerReward(o, tier)?.cents ?? o.comp_cents;
 

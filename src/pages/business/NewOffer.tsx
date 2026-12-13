@@ -141,7 +141,7 @@ export default function NewOffer() {
 
         <fieldset className="field biz-levels">
           <legend>Who can claim it, and what they get</legend>
-          <p className="small muted">You decide what a post is worth. For each follower level, name the menu item or items the creator gets and their menu price. Untick a level and creators of that size won’t see this offer at all.</p>
+          <p className="small muted">You decide what a post is worth. For each follower level, name the menu item or items the creator gets and their menu price. Creators with fewer followers than your lowest ticked level won’t see this offer at all. A bigger creator can still claim it and gets the item for the highest level they reach.</p>
           {[1, 2, 3].map((t) => {
             const r = rows[t - 1];
             const hint = rateFor(rates, pkg, t)?.comp_cents;
@@ -214,7 +214,7 @@ export default function NewOffer() {
                 {notes.trim() && <div className="small biz-quote">“{notes.trim()}”</div>}
               </CreatorsEyeCard>
             )}
-            <p className="small muted">Preview only. Each creator sees only what their own follower level gets. The photo and name come from your <Link className="inline-link" to="/settings">business settings</Link>.</p>
+            <p className="small muted">Preview only. Each creator sees only what their own follower level gets. Bigger creators get the item for the highest level you ticked. The photo and name come from your <Link className="inline-link" to="/settings">business settings</Link>.</p>
           </div>
         </div>
 

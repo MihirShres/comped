@@ -121,10 +121,10 @@ export default function CreatorProfile() {
                 ? `${profile.followers.toLocaleString()} of ${to.toLocaleString()} followers. ${toGo.toLocaleString()} more to reach Tier ${nextTier}.`
                 : `Your follower count is in the Tier ${nextTier} range. If your tier still shows Tier ${profile.tier}, Comped is checking it.`}
             </p>
-            <p className="small muted">You only see offers that restaurants opened to your follower count. Each restaurant decides what each level gets.</p>
+            <p className="small muted">You see offers set for your follower count or lower. Each restaurant decides what each level gets.</p>
           </>
         ) : (
-          <p className="small muted">You are in the top tier. You see every offer that restaurants opened to 10K+ followers.</p>
+          <p className="small muted">You are in the top tier. You see every offer.</p>
         )}
       </div>
 

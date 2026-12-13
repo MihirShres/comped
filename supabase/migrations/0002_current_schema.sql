@@ -560,8 +560,10 @@ begin
   end if;
 
   if v_offer.package is not null then
-    v_reward := v_offer.rewards -> (v_prof.tier::text);
-    if v_reward is null then raise exception 'This offer is not open to your follower level'; end if;
+    -- the item for the highest follower level this creator reaches
+    select e.value into v_reward from jsonb_each(v_offer.rewards) e
+     where e.key::int <= v_prof.tier order by e.key::int desc limit 1;
+    if v_reward is null then raise exception 'This offer needs more followers than you have'; end if;
     v_comp := (v_reward ->> 'cents')::int;
     v_item := v_reward ->> 'item';
     select coalesce(max(r.fee_cents), 0) into v_fee from public.rate_card r where r.package = v_offer.package and r.tier = v_prof.tier;
@@ -577,8 +579,8 @@ begin
     raise exception 'Finish your first visit and get the post approved before claiming another';
   end if;
   if exists (select 1 from public.claims c where c.business_id = v_biz.id and c.creator_id = v_uid
-             and c.status not in ('cancelled','expired') and c.visit_at > now() - interval '60 days') then
-    raise exception 'You can visit the same restaurant once every 60 days';
+             and c.status not in ('cancelled','expired') and c.visit_at > now() - interval '30 days') then
+    raise exception 'You can claim at the same restaurant once every 30 days';
   end if;
 
   loop
@@ -783,7 +785,7 @@ begin
   if v_biz.paused then raise exception 'Your listing is paused'; end if;
   select * into v_creator from public.profiles where id = p_creator_id and role = 'creator';
   if not found or v_creator.status <> 'active' then raise exception 'That creator can''t take offers right now'; end if;
-  if not (v_creator.tier = any (v_offer.tiers)) then raise exception 'That offer isn''t open to this creator''s tier'; end if;
+  if v_creator.followers < 1000 or v_creator.tier < (select min(t) from unnest(v_offer.tiers) t) then raise exception 'That offer needs more followers than this creator has'; end if;
   if exists (select 1 from public.blocks b where b.business_id = v_biz.id and b.creator_id = p_creator_id) then raise exception 'You blocked this creator'; end if;
   if exists (select 1 from public.invites i where i.offer_id = p_offer_id and i.creator_id = p_creator_id) then raise exception 'Already invited to this offer'; end if;
   if (select count(*) from public.invites i where i.business_id = v_biz.id and i.created_at > now() - interval '1 day') >= 10 then
@@ -936,7 +938,7 @@ begin
   insert into public.notifications (user_id, title, body, link)
   select p.id, 'New comp at ' || v_biz.name, new.deliverables || coalesce(' · ' || nullif(v_biz.neighborhood, ''), ''), '/offer/' || new.id
     from public.profiles p
-   where p.role = 'creator' and p.status = 'active' and coalesce(p.handle, '') <> '' and p.tier = any (new.tiers)
+   where p.role = 'creator' and p.status = 'active' and coalesce(p.handle, '') <> '' and p.followers >= 1000 and p.tier >= (select min(t) from unnest(new.tiers) t)
    order by p.created_at desc limit 1000;
   return null;
 end $function$

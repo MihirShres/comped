@@ -224,7 +224,7 @@ export default function OfferDetail() {
           </div>
           <p className="small muted">No reservation needed. Claim the offer, walk in on a day above, and show your code. If you won’t use it, give the code up so another creator can have the spot. Letting two codes expire within 90 days is a strike.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
-          {!eligible && <p className="note warn">This offer isn't open to your follower count.</p>}
+          {!eligible && <p className="note warn">This offer needs more followers than you have.</p>}
           {tooSmall && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
           {blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
           <ErrorNote msg={error} />
