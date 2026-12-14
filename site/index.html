@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comped</title>
-<meta name="claude:search" content="Marketing page for Comped, a pilot web app in Tempe and Scottsdale, Arizona where restaurants comp a meal for local creators in exchange for social posts and then count the customers each post brings in. It explains a visit in four steps, what each side gives and gets, how restaurants set offers, how customers are counted, pricing and common questions. The page is light and restrained, in the app's forest green with Inter and Inter Tight, and shows sample app screens in phone frames.">
-<meta name="description" content="Comped lets Tempe and Scottsdale restaurants trade a meal for a creator's post, then counts the customers each post brings in. Free for restaurants. $9.99 a month for creators after a free first month.">
+<title>On the House website preview</title>
+<meta name="claude:search" content="Marketing page for On the House, a pilot web app in Tempe and Scottsdale, Arizona where restaurants comp a meal for local creators in exchange for social posts and then count the customers each post brings in. It explains a visit in four steps, what each side gives and gets, how restaurants set offers, how customers are counted, pricing and common questions. The page is light and restrained, in the app's forest green with Inter and Inter Tight, and shows sample app screens in phone frames.">
+<meta name="description" content="On the House lets Tempe and Scottsdale restaurants trade a meal for a creator's post, then counts the customers each post brings in. Free for restaurants. $9.99 a month for creators after a free first month.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
 :root {
   --ink: #16130F;
@@ -30,6 +30,7 @@
   --on-brand-muted: #C7D9CF;
   --font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-head: 'Inter Tight', Inter, system-ui, sans-serif;
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
   --wrap: 1240px;
   --gutter: 32px;
   --section: 104px;
@@ -72,7 +73,7 @@ h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.005em; font-weight: 6
 /* Nav */
 .nav { position: sticky; top: 0; z-index: 20; background: var(--white); border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; align-items: center; height: 68px; gap: 28px; }
-.wordmark { font-family: var(--font-head); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; color: var(--brand); display: inline-flex; align-items: center; min-height: 44px; }
+.wordmark { gap: 9px; text-decoration: none; font-family: var(--font-display); font-weight: 400; font-size: 23px; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
 .nav-links { display: flex; gap: 4px; margin-left: 12px; }
 .nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 500; color: var(--ink-2); border-radius: 8px; }
 .nav-links a:hover { color: var(--ink); background: var(--surface); }
@@ -361,13 +362,15 @@ footer { padding: 48px 0 56px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+/* On the House: serif for the big lines only */
+h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-spacing: -0.012em !important; }
 </style>
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap">
-    <a class="wordmark" href="#top" aria-label="Comped, back to top">comped</a>
+    <a class="wordmark" href="#top" aria-label="On the House, back to top"><svg aria-hidden="true" viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="12.5" r="2.8" fill="var(--brand)"/><path d="M8.5 30.5a15.5 14.5 0 0 1 31 0z" fill="currentColor"/><path d="M5.5 35h37" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>On the House</span></a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
       <a href="#sides">What you sign up for</a>
@@ -386,8 +389,8 @@ footer { padding: 48px 0 56px; }
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1>Trade a meal for a post. See the customers it brings in.</h1>
-      <p class="lead">Restaurants comp a meal for a local creator. The creator posts about it within 48 hours. Then the restaurant sees how many customers that post sent.</p>
+      <h1>The meal’s on the house. The post is on you.</h1>
+      <p class="lead">A restaurant gives a local creator a free meal. The creator posts about it within 48 hours. Then the restaurant sees how many customers that post sent.</p>
       <div class="hero-cta">
         <a class="btn brand" data-app="/join?role=business">List your restaurant</a>
         <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
@@ -396,7 +399,7 @@ footer { padding: 48px 0 56px; }
     </div>
 
     <div>
-      <div class="stage" role="group" tabindex="0" aria-label="Two sample screens from the Comped app">
+      <div class="stage" role="group" tabindex="0" aria-label="Two sample screens from the On the House app">
 
         <figure class="phone" aria-label="Creator view of an offer">
           <div class="screen offer">
@@ -427,7 +430,7 @@ footer { padding: 48px 0 56px; }
                 <div class="ph-tr"><span>You get</span><strong>Burrito and a drink</strong></div>
                 <div class="ph-tr"><span>You post</span><strong>1 Instagram Reel</strong></div>
                 <div class="ph-tr"><span>Post within</span><strong>48 hours of visit</strong></div>
-                <div class="ph-tr"><span>Tag and disclose</span><strong>Free meal from @oldtownbirria #ad</strong></div>
+                <div class="ph-tr"><span>Tag and disclose</span><strong>Free meal from @oldtownbirria #ad #comped</strong></div>
                 <div class="ph-tr"><span>Your followers</span><strong>5K–10K</strong></div>
               </div>
               <div class="ph-claim">
@@ -531,7 +534,7 @@ footer { padding: 48px 0 56px; }
     <div class="band-copy">
       <h2>See which posts brought people in</h2>
       <p class="lead">Every creator gets a short code to share with their post. When a follower shows it at your counter, staff log it. Your results page adds it up, creator by creator.</p>
-      <p class="band-fine">Comped can't promise customers. It counts them, so you can decide what was worth it.</p>
+      <p class="band-fine">On the House can't promise customers. It counts them, so you can decide what was worth it.</p>
     </div>
     <div class="band-art">
       <figure class="phone" aria-label="Restaurant view of the Results screen">
@@ -545,14 +548,14 @@ footer { padding: 48px 0 56px; }
             <div class="ph-seg" aria-hidden="true"><span>30 days</span><span>90 days</span><span class="on">All time</span></div>
             <div class="ph-summary">4 creators posted so far. Creator codes brought in 31 customers for $91 of food.</div>
             <div class="ph-stats">
-              <div><strong>$91</strong><span>Food comped</span></div>
+              <div><strong>$91</strong><span>Food on the house</span></div>
               <div><strong>5</strong><span>Posts approved</span></div>
               <div><strong>31</strong><span>Customers who showed a code</span></div>
-              <div><strong>$3</strong><span>Food comped per customer</span></div>
+              <div><strong>$3</strong><span>Food on the house per customer</span></div>
             </div>
             <div class="ph-row"><div class="ph-section" style="margin-top:0">By creator</div><span class="ph-pillbtn">Download CSV</span></div>
             <div class="ph-card ph-rt">
-              <div class="ph-tr head"><span>Creator</span><span>Posts</span><span>Comped</span><span>Customers</span></div>
+              <div class="ph-tr head"><span>Creator</span><span>Posts</span><span>On the house</span><span>Customers</span></div>
               <div class="ph-tr"><span>@mia.eats</span><strong>2/2</strong><strong>$36</strong><strong class="g">14</strong></div>
               <div class="ph-tr"><span>@joshbites</span><strong>1/1</strong><strong>$25</strong><strong class="g">9</strong></div>
               <div class="ph-tr"><span>@devon.az</span><strong>1/1</strong><strong>$22</strong><strong class="g">6</strong></div>
@@ -609,7 +612,7 @@ footer { padding: 48px 0 56px; }
       <article class="side price">
         <h3>Creators</h3>
         <p class="amount">$9.99 <span>a month</span></p>
-        <p class="price-note">The first month is free. No monthly limit on comps. You still pay the tip and anything you order beyond the comped item.</p>
+        <p class="price-note">The first month is free. No monthly limit on comps. You still pay the tip and anything you order beyond the free item.</p>
         <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
       </article>
     </div>
@@ -644,8 +647,8 @@ footer { padding: 48px 0 56px; }
 <footer>
   <div class="wrap foot">
     <div class="foot-about">
-      <a class="wordmark" href="#top" aria-label="Comped, back to top">comped</a>
-      <p class="small">A pilot in Tempe and Scottsdale, Arizona. Comped never holds or moves money.</p>
+      <a class="wordmark" href="#top" aria-label="On the House, back to top"><svg aria-hidden="true" viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="12.5" r="2.8" fill="var(--brand)"/><path d="M8.5 30.5a15.5 14.5 0 0 1 31 0z" fill="currentColor"/><path d="M5.5 35h37" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>On the House</span></a>
+      <p class="small">A pilot in Tempe and Scottsdale, Arizona. On the House never holds or moves money.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
       <a data-app="/for-restaurants">For restaurants</a>
@@ -665,15 +668,15 @@ footer { padding: 48px 0 56px; }
   const FAQ = [
     ['What does it cost?', 'Restaurants pay nothing. Their only cost is the food they comp. Creators pay $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.'],
     ['Who decides what a creator gets?', 'The restaurant. For each offer it picks the post it wants and the menu item for each follower level. Creators see offers set for their level or lower.'],
-    ['Does Comped handle the bill?', 'No. Staff take the comped item off at the restaurant’s own register. The creator pays the restaurant for the tip and anything else they order.'],
+    ['Does On the House handle the bill?', 'No. Staff take the free item off at the restaurant’s own register. The creator pays the restaurant for the tip and anything else they order.'],
     ['What if a creator eats and never posts?', 'They get a strike and are suspended for 30 days. A second strike removes them. Letting two visit codes expire within 90 days is also a strike.'],
-    ['Will a post bring in customers?', 'Comped can’t promise that. It counts them. When a follower shows a creator’s code, staff log it, and the results page shows how many customers each creator sent.'],
-    ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own. Comped checks each post for the tag and the #ad disclosure, and approves it within 72 hours. The restaurant reviews nothing.'],
+    ['Will a post bring in customers?', 'On the House can’t promise that. It counts them. When a follower shows a creator’s code, staff log it, and the results page shows how many customers each creator sent.'],
+    ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own. On the House checks each post for the tag and the #ad disclosure, and approves it within 72 hours. The restaurant reviews nothing.'],
     ['Who can join?', 'Restaurants in Tempe and Scottsdale, Arizona. Creators who are 18 or older with a public account and at least 1,000 followers.'],
   ];
   const plus = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>';
   document.getElementById('faq-list').innerHTML = FAQ.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}${plus}</summary><p>${a}</p></details>`).join('');
-  document.querySelectorAll('a[data-app]').forEach((a) => { a.href = APP + a.dataset.app; });
+  document.querySelectorAll('a[data-app]').forEach((a) => { a.href = APP + a.dataset.app; a.target = '_blank'; a.rel = 'noopener'; });
 }
 </script>
 </body>
