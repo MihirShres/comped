@@ -78,7 +78,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {business.paused && <p className="note warn">Your listing is paused by Comped. Creators can't see your offers.</p>}
+      {business.paused && <p className="note warn">Your listing is paused by On the House. Creators can't see your offers.</p>}
 
       {claims !== null && todo.length > 0 && (
         <div className="card pad">
@@ -158,7 +158,7 @@ export default function Dashboard() {
         <div className="stat white"><strong>{thisMonth.length}</strong><span>Visits this month</span></div>
         <div className="stat white"><strong>{live}</strong><span>Posts approved</span></div>
         <div className="stat white"><strong>{codes.length}</strong><span>Customers from codes</span></div>
-        <div className="stat white"><strong>{money(used)}</strong><span>Food comped this month, at menu price</span></div>
+        <div className="stat white"><strong>{money(used)}</strong><span>Food on the house this month, at menu price</span></div>
       </div>
 
       {claims !== null && (

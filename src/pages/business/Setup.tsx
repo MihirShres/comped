@@ -103,7 +103,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
 
   return (
     <div className="page">
-      <Header title={editing ? 'Business settings' : 'Set up your business'} back={editing ? '/' : undefined} kicker={editing ? undefined : 'Comped for Business'} />
+      <Header title={editing ? 'Business settings' : 'Set up your business'} back={editing ? '/' : undefined} kicker={editing ? undefined : 'On the House for business'} />
       {!editing && <p className="muted">This is what creators see when they browse your offers. You can change any of it later.</p>}
       <form className="form" onSubmit={save}>
         <section className="biz-section" aria-labelledby="set-preview">
@@ -196,7 +196,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <h2 id="set-budget" className="biz-section-title">Budget</h2>
           <label className="field"><span>Monthly food-credit budget ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} aria-describedby="budget-help" /></label>
           <p id="budget-help" className="small muted biz-help">
-            The most food you plan to comp in a month{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. It is a guide for your dashboard, which warns you when used credit plus active codes go over it. It is food at your menu prices, not a payment to Comped. Comped fees are tracked, not charged, during the pilot.
+            The most food you plan to comp in a month{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. It is a guide for your dashboard, which warns you when used credit plus active codes go over it. It is food at your menu prices, not a payment to On the House. On the House fees are tracked, not charged, during the pilot.
           </p>
         </section>
 

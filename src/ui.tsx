@@ -304,8 +304,8 @@ export function Photo({ src, className }: { src: string; className?: string }) {
   return <img className={className} src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
 }
 
-// Small check badge for accounts Comped has checked.
-export function Verified({ on, label = 'Verified by Comped' }: { on?: boolean | null; label?: string }) {
+// Small check badge for accounts On the House has checked.
+export function Verified({ on, label = 'Verified by On the House' }: { on?: boolean | null; label?: string }) {
   if (!on) return null;
   return (
     <span className="verified" role="img" aria-label={label} title={label}>
@@ -342,8 +342,22 @@ export function InstallHint() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   return (
     <div className="note install">
-      <span><strong>Use Comped like an app.</strong> {ios ? 'Tap Share, then “Add to Home Screen”.' : 'Open your browser menu and tap “Add to Home screen”.'}</span>
+      <span><strong>Use On the House like an app.</strong> {ios ? 'Tap Share, then “Add to Home Screen”.' : 'Open your browser menu and tap “Add to Home screen”.'}</span>
       <button type="button" className="link-btn" aria-label="Dismiss tip" onClick={() => { try { localStorage.setItem('comped-install-hint', '1'); } catch { /* ignore */ } setShow(false); }}>Got it</button>
     </div>
   );
+}
+
+// The On the House logo: a roof over a plate, next to the name.
+export function Mark({ size = 22 }: { size?: number }) {
+  return (
+    <svg className="wordmark-mark" aria-hidden="true" viewBox="0 0 48 48" width={size} height={size}>
+      <circle className="mark-plate" cx="24" cy="12.5" r="2.8" />
+      <path d="M8.5 30.5a15.5 14.5 0 0 1 31 0z" fill="currentColor" />
+      <path d="M5.5 35h37" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+export function Wordmark({ light }: { light?: boolean }) {
+  return <span className={'wordmark' + (light ? ' light' : '')}><Mark size={light ? 18 : 22} />On the House</span>;
 }

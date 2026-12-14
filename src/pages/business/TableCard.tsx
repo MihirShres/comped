@@ -36,7 +36,7 @@ export default function TableCard() {
         <div className="biz-tc-staff">
           <strong>Staff: when a guest gives a code</strong>
           <ol>
-            <li>Open Comped → Redeem → Follower code</li>
+            <li>Open On the House → Redeem → Follower code</li>
             <li>Type the code and tap Log customer</li>
             {perk && <li>Give the perk: {perk}</li>}
           </ol>

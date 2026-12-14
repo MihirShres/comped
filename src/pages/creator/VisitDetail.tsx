@@ -123,7 +123,7 @@ export default function VisitDetail() {
     { label: 'Offer claimed', done: true, at: stamp(c.created_at), hint: '' },
     { label: 'Show your code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: c.status === 'booked' ? expiresLabel(c.visit_at) + '. No reservation needed' : '' },
     { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status), at: stamp(c.submitted_at), hint: c.status === 'changes_requested' ? 'Make the one fix and resubmit' : `Within ${o.post_window_hours} hours of the visit` },
-    { label: 'Approved', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'Comped checks it. Approved automatically within 72 hours' },
+    { label: 'Approved', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'On the House checks it. Approved automatically within 72 hours' },
   ];
   const nextIdx = live ? steps.findIndex((s) => !s.done) : -1;
   const msLeft = deadline ? deadline.getTime() - now : null;
@@ -218,8 +218,8 @@ export default function VisitDetail() {
             <div className="caption-text">{tag}</div>
             {b.instagram_handle
               ? <CopyButton text={tag} label="Copy handle" className="btn small secondary" />
-              : <p className="small muted">This restaurant hasn't added its Instagram handle yet. Add a location sticker with its name, and message Comped.</p>}
-            <p className="small muted">On a Story, use the mention sticker or type {tag}. Comped checks every post for the tag. A post without it gets no approval.</p>
+              : <p className="small muted">This restaurant hasn't added its Instagram handle yet. Add a location sticker with its name, and message On the House.</p>}
+            <p className="small muted">On a Story, use the mention sticker or type {tag}. On the House checks every post for the tag. A post without it gets no approval.</p>
           </div>
           <div className="caption-box">
             <div className="small muted">Start your caption with</div>
@@ -245,7 +245,7 @@ export default function VisitDetail() {
         </form>
       )}
 
-      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. Comped checks it, and it's approved automatically within 72 hours.</p>}
+      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. On the House checks it, and it's approved automatically within 72 hours.</p>}
       {c.status === 'approved' && (
         <div className="note good">
           Approved{c.auto_approved ? ' automatically' : ''}.
@@ -293,11 +293,11 @@ export default function VisitDetail() {
       <Link className="link-btn" to="/guide">Creator guide: posts that get approved first time</Link>
 
       {reported ? (
-        <p className="note">Thanks. Comped will look into it.</p>
+        <p className="note">Thanks. On the House will look into it.</p>
       ) : reporting ? (
         <form className="form" onSubmit={sendReport}>
           <label className="field"><span>What went wrong?</span><textarea rows={3} maxLength={600} value={report} onChange={(e) => setReport(e.target.value)} required /></label>
-          <button className="btn secondary">Send to Comped</button>
+          <button className="btn secondary">Send to On the House</button>
         </form>
       ) : (
         <button className="link-btn" onClick={() => setReporting(true)}>Report a problem with this visit</button>

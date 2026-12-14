@@ -86,8 +86,8 @@ export default function CreatorProfile() {
   ];
   const filled = parts.filter((x) => x.ok).length;
   const missing = parts.filter((x) => !x.ok).map((x) => x.label);
-  const codeLine = code ? `Show my code ${code} at restaurants I post about through Comped.` : '';
-  const inviteLine = 'I use Comped to get free meals at local restaurants in return for posts. It is a pilot in Tempe and Scottsdale.';
+  const codeLine = code ? `Show my code ${code} at restaurants I post about through On the House.` : '';
+  const inviteLine = 'I use On the House to get free meals at local restaurants in return for posts. It is a pilot in Tempe and Scottsdale.';
 
   return (
     <div className="page">
@@ -119,7 +119,7 @@ export default function CreatorProfile() {
             <p className="small muted">
               {toGo > 0
                 ? `${profile.followers.toLocaleString()} of ${to.toLocaleString()} followers. ${toGo.toLocaleString()} more to reach Tier ${nextTier}.`
-                : `Your follower count is in the Tier ${nextTier} range. If your tier still shows Tier ${profile.tier}, Comped is checking it.`}
+                : `Your follower count is in the Tier ${nextTier} range. If your tier still shows Tier ${profile.tier}, On the House is checking it.`}
             </p>
             <p className="small muted">You see offers set for your follower count or lower. Each restaurant decides what each level gets.</p>
           </>
@@ -165,10 +165,10 @@ export default function CreatorProfile() {
               </li>
             ))}
           </ul>
-          <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/account">Contact Comped</Link></p>
+          <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/account">Contact On the House</Link></p>
         </div>
       )}
-      {!profile.verified && profile.handle && <p className="note">Not verified yet. Comped checks new accounts and follower counts by hand. Changing your handle or follower count resets the badge.</p>}
+      {!profile.verified && profile.handle && <p className="note">Not verified yet. On the House checks new accounts and follower counts by hand. Changing your handle or follower count resets the badge.</p>}
 
       <h2 className="section-title">Your details</h2>
       <form className="form" onSubmit={save}>
@@ -184,7 +184,7 @@ export default function CreatorProfile() {
         <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
         <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
         <label className="field"><span>About your content</span><textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={2} maxLength={200} placeholder="e.g. Cheap eats around ASU" /></label>
-        <p className="small muted">Your follower count sets your tier, and your tier sets your comp. Keep it accurate. Comped checks, and can adjust your tier.</p>
+        <p className="small muted">Your follower count sets your tier, and your tier sets your comp. Keep it accurate. On the House checks, and can adjust your tier.</p>
         <ErrorNote msg={error} />
         {saved && <p className="note good">Saved.</p>}
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
@@ -194,7 +194,7 @@ export default function CreatorProfile() {
         <strong>Invite a creator friend</strong>
         <p className="small muted">Know someone who posts about food around Tempe or Scottsdale? Send them the link. There is no referral reward and invites aren't tracked.</p>
         <div className="btn-row cr-btn-row">
-          <ShareButton title="Comped" text={inviteLine} url={siteUrl()} label="Share link" copiedLabel="Link copied" />
+          <ShareButton title="On the House" text={inviteLine} url={siteUrl()} label="Share link" copiedLabel="Link copied" />
           <CopyButton text={siteUrl()} label="Copy link" />
         </div>
       </div>
@@ -202,7 +202,7 @@ export default function CreatorProfile() {
       <Link className="link-btn" to="/guide">Creator guide: posts that get approved first time</Link>
       <Link className="link-btn" to={'/creator/' + profile.id}>See your profile as restaurants see it</Link>
       <Link className="link-btn" to="/request">Request a restaurant</Link>
-      <Link className="link-btn" to="/rules">How Comped works and the rules</Link>
+      <Link className="link-btn" to="/rules">How On the House works and the rules</Link>
       <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>
       <Link className="link-btn" to="/account">Account, password and support</Link>
       <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, errMsg, type Role } from '../lib';
 import { useAuth } from '../auth';
-import { ErrorNote } from '../ui';
+import { ErrorNote, Wordmark } from '../ui';
 import { pendingRole, clearPendingRole } from '../components/OAuthButtons';
 
 // Shown once to someone who joined with Google or Apple, since those skip the sign-up form.
@@ -35,7 +35,7 @@ export default function FinishSignup() {
         <Link to="/help" className="link-btn">Help</Link>
       </div>
       <div className="auth-head">
-        <div className="wordmark">comped</div>
+        <Wordmark />
         <h1 className="display">Finish signing up</h1>
         <p className="muted">{session?.user.email ? `Signed in as ${session.user.email}. ` : ''}One more step and you're in.</p>
       </div>

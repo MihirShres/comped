@@ -96,7 +96,7 @@ export default function Redeem() {
           <div className="biz-takeoff">Take {money2(done.covered)} off</div>
           <div className="table">
             <div className="tr"><span>Bill before tip</span><strong>{money2(done.bill)}</strong></div>
-            <div className="tr"><span>Comped</span><strong className="brand">−{money2(done.covered)}</strong></div>
+            <div className="tr"><span>On the house</span><strong className="brand">−{money2(done.covered)}</strong></div>
             <div className="tr total"><span>Guest pays</span><strong>{money2(done.bill - done.covered)} plus tip</strong></div>
           </div>
           <div>

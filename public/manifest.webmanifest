@@ -1,7 +1,7 @@
 {
-  "name": "Comped",
-  "short_name": "Comped",
-  "description": "Local restaurants comp a meal, local creators post about it, and the restaurant sees the customers each post brought in.",
+  "name": "On the House",
+  "short_name": "On the House",
+  "description": "Local restaurants give creators a free meal for a post, and the restaurant sees the customers each post brought in.",
   "lang": "en",
   "start_url": ".",
   "scope": ".",

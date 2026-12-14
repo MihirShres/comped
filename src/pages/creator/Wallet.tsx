@@ -2,20 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, money, money2, fmtWhen, postDeadline, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { CopyButton, Empty, ErrorNote, Header, Logo, Spinner } from '../../ui';
+import { CopyButton, Empty, ErrorNote, Header, Logo, Spinner, Wordmark } from '../../ui';
 
 const covered = (c: Claim) => Math.min(c.bill_cents ?? 0, c.comp_cents);
 const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
 interface Month { key: string; date: Date; cents: number; visits: number }
 
-// Bar chart of food comped in each of the last six months. The same numbers are listed as text under it.
+// Bar chart of food on the house in each of the last six months. The same numbers are listed as text under it.
 function MonthChart({ months }: { months: Month[] }) {
   const max = Math.max(...months.map((m) => m.cents), 1);
   const W = 320, H = 150, top = 22, base = 122, slot = W / months.length, barW = 26;
   const summary = months.map((m) => `${m.date.toLocaleDateString([], { month: 'long' })} ${money2(m.cents)}`).join(', ');
   return (
-    <svg className="cr-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Food comped per month, last 6 months: ${summary}.`}>
+    <svg className="cr-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Food on the house per month, last 6 months: ${summary}.`}>
       <line x1="0" x2={W} y1={base + 0.5} y2={base + 0.5} stroke="#DCD8D0" strokeWidth="1" />
       {months.map((m, i) => {
         const h = m.cents > 0 ? Math.max(4, ((base - top) * m.cents) / max) : 0;
@@ -100,7 +100,7 @@ export default function Wallet() {
   }, [byMonth]);
 
   const summaryText = [
-    `Comped: food comped${profile?.handle ? ' to @' + profile.handle : ''}`,
+    `On the House: food on the house${profile?.handle ? ' to @' + profile.handle : ''}`,
     ...byYear.map(([y, v]) => `${y}: ${money2(v.cents)} across ${v.visits} visit${v.visits === 1 ? '' : 's'}`),
     `All time: ${money2(total)} across ${list.length} visit${list.length === 1 ? '' : 's'}`,
     'Each amount is the part of the bill the comp covered. Tips and anything over the comp are not included.',
@@ -109,11 +109,11 @@ export default function Wallet() {
   return (
     <div className="page">
       <Header title="My comps" />
-      <p className="muted small">A record of the free food you've received through Comped. It isn't money you can spend.</p>
+      <p className="muted small">A record of the free food you've received through On the House. It isn't money you can spend.</p>
       <div className="balance-card">
-        <div className="row-between"><span className="wordmark light">comped</span><span className="small">Creator</span></div>
+        <div className="row-between"><Wordmark light /><span className="small">Creator</span></div>
         <div>
-          <div className="small">Food comped so far</div>
+          <div className="small">Food on the house so far</div>
           <div className="big-number">{money2(total)}</div>
         </div>
         <div className="small">{list.length} visit{list.length === 1 ? '' : 's'} redeemed</div>
@@ -127,12 +127,12 @@ export default function Wallet() {
       {claims === null ? (
         <Spinner />
       ) : list.length === 0 ? (
-        <Empty title="Nothing yet" body="After your first comped visit, it'll show here." action={<Link className="btn secondary inline" to="/">Browse offers</Link>} />
+        <Empty title="Nothing yet" body="After your first visit, it'll show here." action={<Link className="btn secondary inline" to="/">Browse offers</Link>} />
       ) : (
         <>
           <h2 className="section-title">By month</h2>
           <div className="card pad">
-            <div className="small muted">Food comped per month, last 6 months</div>
+            <div className="small muted">Food on the house per month, last 6 months</div>
             <MonthChart months={lastSix} />
           </div>
           <div className="card table">
@@ -147,7 +147,7 @@ export default function Wallet() {
 
           <div className="card pad">
             <strong>For your records</strong>
-            <p className="small muted">A comped meal may count as taxable income. Comped doesn't give tax advice or send tax forms, so keep your own record. This copies your yearly totals as plain text.</p>
+            <p className="small muted">A free meal may count as taxable income. On the House doesn't give tax advice or send tax forms, so keep your own record. This copies your yearly totals as plain text.</p>
             <ul className="cr-years">
               {byYear.map(([y, v]) => <li key={y}><span>{y} · {v.visits} visit{v.visits === 1 ? '' : 's'}</span><strong>{money2(v.cents)}</strong></li>)}
             </ul>

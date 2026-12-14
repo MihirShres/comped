@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STOCK } from '../lib';
-import { Photo } from '../ui';
+import { Photo, Wordmark } from '../ui';
 import { ExampleMenu, Pricing } from '../components/Pricing';
 
 const STEPS = {
@@ -29,7 +29,7 @@ const FAQ = [
 
 const RULES = [
   ['48 hrs', 'to post after the visit'],
-  ['72 hrs', 'for Comped to check the post'],
+  ['72 hrs', 'for On the House to check the post'],
   ['7 days', 'to use a code'],
   ['2 strikes', 'and a creator is out'],
   ['#ad', 'on every post'],
@@ -47,7 +47,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
   return (
     <div className="page landing">
       <div className="lp-top">
-        <div className="wordmark">comped</div>
+        <Wordmark />
         {me
           ? <button className="btn small secondary" onClick={me.onContinue}>Continue</button>
           : <Link to="/join?mode=signin" className="btn small secondary">Sign in</Link>}
@@ -56,7 +56,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
       <section className="lp-hero">
         <div className="lp-hero-text">
         <p className="lp-eyebrow">Pilot in Tempe and Scottsdale, Arizona</p>
-        <h1 className="lp-headline">Feed your feed</h1>
+        <h1 className="lp-headline">The meal’s on the house. The post is on you.</h1>
         <p className="lead">Local restaurants comp a meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
         <div className="lp-cta">
           {me ? (
@@ -171,7 +171,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
       </section>
 
       <footer className="lp-foot small muted">
-        <div className="wordmark">comped</div>
+        <Wordmark />
         <nav className="lp-foot-links" aria-label="Footer">
           <Link to="/for-restaurants">For restaurants</Link>
           <Link to="/help">Help</Link>
@@ -179,7 +179,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
         </nav>
-        <span>© 2026 Comped · Tempe, AZ</span>
+        <span>© 2026 On the House · Tempe, AZ</span>
       </footer>
     </div>
   );

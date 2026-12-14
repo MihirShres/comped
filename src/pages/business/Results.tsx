@@ -8,7 +8,7 @@ import { TrendLine, countByWeek, downloadCsv, lastWeeks } from '../../components
 interface Redemption { creator_id: string; created_at: string }
 interface Row { id: string; handle: string; verified: boolean; visits: number; posts: number; comped: number; customers: number }
 
-// What the comped meals actually produced: posts and customers, per creator.
+// What the free meals actually produced: posts and customers, per creator.
 export default function Results() {
   const { business } = useAuth();
   const [claims, setClaims] = useState<Claim[] | null>(null);
@@ -59,9 +59,9 @@ export default function Results() {
   const perWeek = countByWeek(codes.map((r) => r.created_at), weeks);
 
   function exportCsv() {
-    const rowsOut: (string | number)[][] = [['creator', 'visits', 'posts approved', 'food comped', 'customers']];
+    const rowsOut: (string | number)[][] = [['creator', 'visits', 'posts approved', 'food on the house', 'customers']];
     list.forEach((r) => rowsOut.push([r.handle, r.visits, r.posts, (r.comped / 100).toFixed(2), r.customers]));
-    downloadCsv(`comped-results-${range === 'all' ? 'all-time' : range + '-days'}-${new Date().toISOString().slice(0, 10)}.csv`, rowsOut);
+    downloadCsv(`onthehouse-results-${range === 'all' ? 'all-time' : range + '-days'}-${new Date().toISOString().slice(0, 10)}.csv`, rowsOut);
   }
 
   return (
@@ -77,10 +77,10 @@ export default function Results() {
         <>
           {summary && <p className="biz-summary" role="status">{summary}</p>}
           <div className="stat-grid two">
-            <div className="stat"><strong>{money(comped)}</strong><span>Food comped</span></div>
+            <div className="stat"><strong>{money(comped)}</strong><span>Food on the house</span></div>
             <div className="stat"><strong>{posts}</strong><span>Posts approved</span></div>
             <div className="stat"><strong>{customers}</strong><span>Customers who showed a code</span></div>
-            <div className="stat"><strong>{customers ? money(Math.round(comped / customers)) : '—'}</strong><span>Food comped per customer</span></div>
+            <div className="stat"><strong>{customers ? money(Math.round(comped / customers)) : '—'}</strong><span>Food on the house per customer</span></div>
           </div>
           {noPost > 0 && <p className="note warn">{noPost} visit{noPost === 1 ? '' : 's'} ended with no post. Those creators got a strike.</p>}
           <p className="small muted">Customers are counted only when a follower shows a creator’s code and you log it on the Redeem tab, so the real number is likely higher. Ask every table “did a creator send you?”</p>
@@ -99,7 +99,7 @@ export default function Results() {
             <Empty title="No visits in this range" body="Once creators visit and post, you’ll see who brought customers in." />
           ) : (
             <div className="card table results-table">
-              <div className="tr head"><span>Creator</span><span>Posts</span><span>Comped</span><span>Customers</span></div>
+              <div className="tr head"><span>Creator</span><span>Posts</span><span>On the house</span><span>Customers</span></div>
               {list.map((r) => (
                 <Link className="tr" key={r.id} to={'/creator/' + r.id}>
                   <span>@{r.handle} <Verified on={r.verified} /></span>

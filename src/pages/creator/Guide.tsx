@@ -41,7 +41,7 @@ export default function Guide() {
           <li><strong>Post inside 48 hours.</strong> The clock starts when the restaurant enters your code. Your visit page shows the time left.</li>
           <li><strong>Leave it up for 30 days.</strong></li>
         </ol>
-        <p className="note">Comped checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
+        <p className="note">On the House checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
       </section>
 
       <section id="disclosure" className="cr-guide-sec">
@@ -94,7 +94,7 @@ export default function Guide() {
           <li>Tip on the full bill, not on what is left after the comp.</li>
           <li>Ask before filming staff or other guests, and keep lights and tripods out of the way.</li>
           <li>Tell them about allergies before you order. You can also message ahead.</li>
-          <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to Comped from the visit page.</li>
+          <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to On the House from the visit page.</li>
         </ul>
       </section>
 
@@ -120,11 +120,11 @@ export default function Guide() {
           <li><strong>The restaurant logs it at the register.</strong> Each time counts as one customer sent.</li>
           <li><strong>The count shows on your profile.</strong> Restaurants see “Customers sent” when you claim an offer and when they choose who to invite.</li>
         </ol>
-        <p className="note">Comped only counts codes a restaurant logs. Views, likes and follower growth aren’t tracked.</p>
+        <p className="note">On the House only counts codes a restaurant logs. Views, likes and follower growth aren’t tracked.</p>
       </section>
 
       <Link className="btn dark" to="/">Browse offers</Link>
-      <Link className="link-btn center-text" to="/account">Still stuck? Contact Comped</Link>
+      <Link className="link-btn center-text" to="/account">Still stuck? Contact On the House</Link>
     </div>
   );
 }

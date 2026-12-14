@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, errMsg, type Role } from '../lib';
 import { useAuth } from '../auth';
-import { ErrorNote } from '../ui';
+import { ErrorNote, Wordmark } from '../ui';
 
 // Shown when someone picked one side on the sign-up screen (say "I own a business") but
 // Google signed them into an account that was already made as the other side.
@@ -32,7 +32,7 @@ export default function SwitchType({ want, onDone }: { want: Role; onDone: () =>
         <Link to="/help" className="link-btn">Help</Link>
       </div>
       <div className="auth-head">
-        <div className="wordmark">comped</div>
+        <Wordmark />
         <h1 className="display">This is a {haveWord} account</h1>
         <p className="muted">
           {session?.user.email ? `${session.user.email} is` : 'This account is'} already set up as a {haveWord} account, and you picked {want === 'business' ? '“I own a business”' : '“I’m a creator”'}.

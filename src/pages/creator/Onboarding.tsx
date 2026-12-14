@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase, errMsg, TIER_LABEL, MIN_FOLLOWERS } from '../../lib';
 import { useAuth } from '../../auth';
-import { ErrorNote } from '../../ui';
+import { ErrorNote, Wordmark } from '../../ui';
 
 // First-run setup for creators: nothing can be claimed without a handle and follower count.
 export default function Onboarding({ onSkip }: { onSkip: () => void }) {
@@ -36,7 +36,7 @@ export default function Onboarding({ onSkip }: { onSkip: () => void }) {
 
   return (
     <div className="page auth">
-      <div className="wordmark">comped</div>
+      <Wordmark />
       <h1 className="display">Set up your creator profile</h1>
       <p className="muted">Restaurants see this when you book. It takes a minute.</p>
       <form className="form" onSubmit={save}>
@@ -54,7 +54,7 @@ export default function Onboarding({ onSkip }: { onSkip: () => void }) {
           : <p className="note warn">You need at least 1,000 followers to claim offers. You can still set up your profile and look around.</p>)}
         <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
         <label className="field"><span>One line about your content (optional)</span><input value={bio} onChange={(e) => setBio(e.target.value)} placeholder="e.g. Cheap eats around ASU" maxLength={200} /></label>
-        <p className="small muted">Keep the follower count honest. Comped checks, and can change your tier.</p>
+        <p className="small muted">Keep the follower count honest. On the House checks, and can change your tier.</p>
         <ErrorNote msg={error} />
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Start browsing'}</button>
       </form>

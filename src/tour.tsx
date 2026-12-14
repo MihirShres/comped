@@ -9,7 +9,7 @@ type Step = { route: string; target?: string; title: string; body: string };
 const CREATOR: Step[] = [
   { route: '/', target: 'tab-discover', title: 'Find a comp', body: 'Browse restaurants near you and claim a free meal. Claiming gives you a visit code that works for 7 days. No booking, just walk in.' },
   { route: '/visits', target: 'tab-visits', title: 'Your visits', body: 'Your codes live here. Show the code to staff when you order. After the meal you have 48 hours to post, then paste the link on the visit.' },
-  { route: '/wallet', target: 'tab-wallet', title: 'My comps', body: 'A record of every free meal you got through Comped, by month.' },
+  { route: '/wallet', target: 'tab-wallet', title: 'My comps', body: 'A record of every free meal you got through On the House, by month.' },
   { route: '/profile', target: 'tab-profile', title: 'Your profile', body: 'Your tier, rating and follower code. Put the code in your posts. Each paying customer who gives it to staff counts as a customer you sent.' },
   { route: '/profile', target: 'bell', title: 'Notifications', body: 'New messages, approvals and reminders show up here.' },
 ];
@@ -22,7 +22,7 @@ const BUSINESS: Step[] = [
   { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, hours, photos, table card and staff guide.' },
 ];
 
-const ADMIN: Step = { route: '/admin', target: 'tab-admin', title: 'Admin', body: 'Only Comped admins see this tab. Overview, reports, leads and announcements.' };
+const ADMIN: Step = { route: '/admin', target: 'tab-admin', title: 'Admin', body: 'Only On the House admins see this tab. Overview, reports, leads and announcements.' };
 
 const EVENT = 'comped-tour-start';
 
@@ -115,7 +115,7 @@ export function Tour({ role, userId, admin }: { role: 'creator' | 'business'; us
       <div className="tour-layer">
         <div className="tour-dim" />
         <div ref={cardRef} tabIndex={-1} className="tour-card tour-welcome" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-          <div className="tour-kicker">Welcome to Comped</div>
+          <div className="tour-kicker">Welcome to On the House</div>
           <h2 id="tour-title">Want a quick look around?</h2>
           <p>{steps.length} short tips on where things are. About 30 seconds. You can replay it anytime from {replayFrom}.</p>
           <div className="tour-actions">

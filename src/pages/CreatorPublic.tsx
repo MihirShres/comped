@@ -38,11 +38,11 @@ export default function CreatorPublic() {
           <div className="row-title">{p.full_name} <Verified on={p.verified} /></div>
           <div className="row-meta">{fmtFollowers(p.followers)} followers · {TIER_LABEL[p.tier]?.split(' · ')[0]}</div>
           <Rating avg={p.rating_avg} count={p.rating_count} />
-          {memberSince && <div className="row-meta">On Comped since {memberSince}</div>}
+          {memberSince && <div className="row-meta">On On the House since {memberSince}</div>}
         </div>
       </div>
       {p.bio && <p className="body-text">{p.bio}</p>}
-      {!p.verified && <p className="small muted">Follower count is self-reported and not yet checked by Comped.</p>}
+      {!p.verified && <p className="small muted">Follower count is self-reported and not yet checked by On the House.</p>}
       {p.status !== 'active' && <p className="note warn">This creator is currently {p.status}.</p>}
 
       <div className="stat-grid two">
@@ -61,7 +61,7 @@ export default function CreatorPublic() {
 
       {link && <a className="btn secondary" href={link} target="_blank" rel="noreferrer">Open their {p.platform === 'tiktok' ? 'TikTok' : 'Instagram'} ↗</a>}
 
-      <h2 className="section-title">Posts through Comped</h2>
+      <h2 className="section-title">Posts through On the House</h2>
       {posts.length === 0 ? (
         <p className="muted">No approved posts yet.</p>
       ) : (

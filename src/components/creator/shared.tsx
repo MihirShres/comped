@@ -137,7 +137,7 @@ export function milestonesFor(p: MilestoneFields): Milestone[] {
     { key: 'c1', label: 'First customer sent', icon: 'people', earned: sent >= 1, need: '1 follower shows your code' },
     { key: 'c10', label: '10 customers sent', icon: 'people', earned: sent >= 10, need: more(sent, 10, 'customer') },
     { key: 'c25', label: '25 customers sent', icon: 'people', earned: sent >= 25, need: more(sent, 25, 'customer') },
-    { key: 'ver', label: 'Verified', icon: 'check', earned: !!p.verified, need: 'Comped checks your account' },
+    { key: 'ver', label: 'Verified', icon: 'check', earned: !!p.verified, need: 'On the House checks your account' },
     { key: 'clean', label: 'Clean record', icon: 'shield', earned: posts >= 5 && (p.strikes ?? 0) === 0, need: (p.strikes ?? 0) > 0 ? '5 posts and no strikes' : more(posts, 5, 'approved post') + ', no strikes' },
     { key: 'rated', label: 'Rated 4.5 or higher', icon: 'star', earned: rated, need: 'Average 4.5 from 3 or more restaurants' },
   ];
