@@ -7,16 +7,16 @@ import { useNavigate } from 'react-router-dom';
 type Step = { route: string; target?: string; title: string; body: string };
 
 const CREATOR: Step[] = [
-  { route: '/', target: 'tab-discover', title: 'Find a comp', body: 'Browse restaurants near you and claim a free meal. A claim is good for 7 days. No booking, just walk in.' },
+  { route: '/', target: 'tab-discover', title: 'Find a free meal', body: 'Browse restaurants near you and claim a free meal. A claim is good for 7 days. No booking, just walk in.' },
   { route: '/visits', target: 'tab-visits', title: 'Your visits', body: 'Your claims live here. When you order, scan the restaurant’s On the House QR code and show staff the pass on your phone. After the meal you have 48 hours to post, then paste the link on the visit.' },
-  { route: '/wallet', target: 'tab-wallet', title: 'My comps', body: 'A record of every free meal you got through On the House, by month.' },
+  { route: '/wallet', target: 'tab-wallet', title: 'My free meals', body: 'A record of every free meal you got through On the House, by month.' },
   { route: '/profile', target: 'tab-profile', title: 'Your profile', body: 'Your tier, rating and follower code. Put the code in your posts. Each paying customer who gives it to staff counts as a customer you sent.' },
   { route: '/profile', target: 'bell', title: 'Notifications', body: 'New messages, approvals and reminders show up here.' },
 ];
 
 const BUSINESS: Step[] = [
   { route: '/', target: 'tab-home', title: 'Home', body: 'Today at a glance: who is coming in, active claims, your budget and how many customers creators sent.' },
-  { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a comp. You pick the post type, what each follower level gets, the days and how many spots.' },
+  { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a free meal. You pick the post type, what each follower level gets, the days and how many spots.' },
   { route: '/redeem', target: 'tab-redeem', title: 'Redeem', body: 'Creators check themselves in by scanning your QR card and show staff a green pass, so there is nothing to enter. This tab lists who checked in. Log follower codes here when a customer says a creator sent them.' },
   { route: '/reviews', target: 'tab-posts', title: 'Posts', body: 'Approve each post or ask for one fix. If you do nothing, it’s approved after 72 hours.' },
   { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, hours, photos, table card and staff guide.' },

@@ -26,7 +26,7 @@ export default function CompPass({ c, handle }: { c: Claim; handle: string | nul
       <div className="cr-pass-biz">{c.businesses?.name}</div>
       <div className="cr-pass-handle">@{handle || 'creator'}</div>
       <div className="cr-pass-box">
-        <div className="cr-pass-label">Comp this item</div>
+        <div className="cr-pass-label">Take this item off the bill</div>
         <div className="cr-pass-item">{item || `Food up to ${money2(c.comp_cents)}`}</div>
         {item && <div className="cr-pass-price">Menu price {money2(c.comp_cents)}</div>}
       </div>

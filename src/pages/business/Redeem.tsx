@@ -58,7 +58,7 @@ export default function Redeem() {
       <Header title="Redeem" kicker="At the table" right={<Link to="/staff-guide" className="btn small secondary">Staff guide</Link>} />
 
       <h2 className="section-title tight">Creator check-ins</h2>
-      <p className="muted small">Nothing to enter. A creator scans your QR card when they order, and their phone shows a green pass with the item to comp. Take that item off the bill. Each check-in is listed here.</p>
+      <p className="muted small">Nothing to enter. A creator scans your QR card when they order, and their phone shows a green pass with the item that is on the house. Take that item off the bill. Each check-in is listed here.</p>
       {checkedIn === null ? null : checkedIn.length === 0 ? (
         <p className="small muted">No check-ins in the last 24 hours.</p>
       ) : (
@@ -68,7 +68,7 @@ export default function Redeem() {
               <Avatar handle={c.profiles?.handle} />
               <div className="row-main">
                 <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                <div className="row-meta">Checked in {c.redeemed_at ? (timeAgo(c.redeemed_at) === 'now' ? 'just now' : timeAgo(c.redeemed_at) + ' ago') : ''} · comp: {compText(c)}</div>
+                <div className="row-meta">Checked in {c.redeemed_at ? (timeAgo(c.redeemed_at) === 'now' ? 'just now' : timeAgo(c.redeemed_at) + ' ago') : ''} · on the house: {compText(c)}</div>
               </div>
             </Link>
           ))}
@@ -87,7 +87,7 @@ export default function Redeem() {
                 <Avatar handle={c.profiles?.handle} />
                 <div className="row-main">
                   <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                  <div className="row-meta">Coming today{c.coming_note ? ` · ${c.coming_note}` : ''} · comp: {compText(c)}</div>
+                  <div className="row-meta">Coming today{c.coming_note ? ` · ${c.coming_note}` : ''} · on the house: {compText(c)}</div>
                 </div>
               </div>
             ))}

@@ -184,7 +184,7 @@ export default function CreatorProfile() {
         <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
         <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
         <label className="field"><span>About your content</span><textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={2} maxLength={200} placeholder="e.g. Cheap eats around ASU" /></label>
-        <p className="small muted">Your follower count sets your tier, and your tier sets your comp. Keep it accurate. On the House checks, and can adjust your tier.</p>
+        <p className="small muted">Your follower count sets your tier, and your tier sets what you get. Keep it accurate. On the House checks, and can adjust your tier.</p>
         <ErrorNote msg={error} />
         {saved && <p className="note good">Saved.</p>}
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>

@@ -84,7 +84,7 @@ export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; 
       ? [
           { to: '/', label: 'Discover', icon: Icon.discover, end: true, tour: 'tab-discover' },
           { to: '/visits', label: 'Visits', icon: Icon.visits, tour: 'tab-visits' },
-          { to: '/wallet', label: 'My comps', icon: Icon.wallet, tour: 'tab-wallet' },
+          { to: '/wallet', label: 'My meals', icon: Icon.wallet, tour: 'tab-wallet' },
           { to: '/profile', label: 'Profile', icon: Icon.profile, tour: 'tab-profile' },
         ]
       : [

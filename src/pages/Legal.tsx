@@ -47,7 +47,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
       ) : (
         <>
           <h2 id="what-we-collect">What we collect</h2>
-          <p>Your name, email and password (stored hashed by our sign-in provider). For creators: handle, platform, follower count, city and bio. For restaurants: business details and photos you upload. For visits: when the offer was claimed and used, the item comped and its menu price, your post link, messages, ratings and reports.</p>
+          <p>Your name, email and password (stored hashed by our sign-in provider). For creators: handle, platform, follower count, city and bio. For restaurants: business details and photos you upload. For visits: when the offer was claimed and used, the free item and its menu price, your post link, messages, ratings and reports.</p>
           <h2 id="what-others-can-see">What others can see</h2>
           <p>Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts, strikes and how many customers used their code. Only the two sides of a visit can see its messages and details. Your email is never shown to other users.</p>
           <h2 id="how-we-use-it">How we use it</h2>

@@ -14,7 +14,7 @@ const STEPS = {
   business: [
     ['Post an offer', 'Pick the post and the menu item it earns.'],
     ['Creators book', 'See who is coming.'],
-    ['They scan your QR code', 'Their phone shows what to comp.'],
+    ['They scan your QR code', 'Their phone shows what to take off the bill.'],
     ['That’s it', 'We check every post for you.'],
   ],
 } as const;
@@ -57,7 +57,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
         <div className="lp-hero-text">
         <p className="lp-eyebrow">Pilot in Tempe and Scottsdale, Arizona</p>
         <h1 className="lp-headline">The meal’s on the house. The post is on you.</h1>
-        <p className="lead">Local restaurants comp a meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
+        <p className="lead">Local restaurants give a free meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
         <div className="lp-cta">
           {me ? (
             <>

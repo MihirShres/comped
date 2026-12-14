@@ -244,13 +244,13 @@ export default function Discover() {
       ) : shown.length === 0 ? (
         <Empty
           title={filtering ? 'No offers match' : 'Nothing here yet'}
-          body={filtering ? (todayOnly ? 'No matching offers take visits today. Try another filter.' : 'Try a different search or filter.') : 'New comps from local spots show up here. Check back soon.'}
+          body={filtering ? (todayOnly ? 'No matching offers take visits today. Try another filter.' : 'Try a different search or filter.') : 'New free meals from local spots show up here. Check back soon.'}
           action={filtering ? <button type="button" className="btn secondary inline" onClick={clearFilters}>Clear filters</button> : undefined}
         />
       ) : (
         <>
           <div className="row-between">
-            <h2 className="section-title tight">Open comps <span className="cr-count">{shown.length}</span></h2>
+            <h2 className="section-title tight">Open offers <span className="cr-count">{shown.length}</span></h2>
             <label className="sort">
               <span className="sr-only">Sort by</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
@@ -265,7 +265,7 @@ export default function Discover() {
               <Link key={o.id} to={`/offer/${o.id}`} className="feature-card">
                 <div className="feature-img" style={{ background: tint(o.businesses?.brand_color) }}>
                   {o.businesses && <Cover business={o.businesses} />}
-                  <span className="chip-white cr-get-chip">{offerReward(o, tier)?.item ?? money(offerComp(o, tier)) + ' comp'}</span>
+                  <span className="chip-white cr-get-chip">{offerReward(o, tier)?.item ?? money(offerComp(o, tier)) + ' free'}</span>
                   <Heart on={saved.has(o.id)} onToggle={() => toggle(o.id)} />
                   {o.businesses && <div className="feature-logo"><Logo business={o.businesses} size={44} /></div>}
                   <OfferTags o={o} className="cr-tags on-img" />
@@ -310,7 +310,7 @@ export default function Discover() {
                 {o.businesses && <Thumb business={o.businesses} size={44} />}
                 <span className="cr-recent-main">
                   <span className="cr-recent-title">{o.businesses?.name}</span>
-                  <span className="cr-recent-meta">{offerReward(o, tier)?.item ?? money(offerComp(o, tier)) + ' comp'}{o.businesses?.is_demo ? ' · Sample' : ''}</span>
+                  <span className="cr-recent-meta">{offerReward(o, tier)?.item ?? money(offerComp(o, tier)) + ' free'}{o.businesses?.is_demo ? ' · Sample' : ''}</span>
                 </span>
               </Link>
             ))}
@@ -329,7 +329,7 @@ export default function Discover() {
 // "You get 2 tacos" for this creator's follower level.
 function getLine(o: Offer, tier: number) {
   const r = offerReward(o, tier);
-  return r ? `You get ${r.item}` : `${money(offerComp(o, tier))} comp`;
+  return r ? `You get ${r.item}` : `${money(offerComp(o, tier))} free`;
 }
 
 function tint(hex?: string) {

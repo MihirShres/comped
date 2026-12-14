@@ -117,7 +117,7 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 const STEPS = [
   ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for 1K to 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
   ['A creator claims it', 'They have 7 days to walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
-  ['They scan your QR card', 'The creator scans your On the House QR card in the app when they order. Their phone shows a live pass with the item to comp. You take that item off at your own register. Nothing to type.'],
+  ['They scan your QR card', 'The creator scans your On the House QR card in the app when they order. Their phone shows a live pass with the item that is on the house. You take that item off at your own register. Nothing to type.'],
   ['Count customers', 'Nothing to approve: On the House checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
 ];
 
@@ -127,12 +127,12 @@ const PROTECTIONS = [
   ['On the House checks posts', 'On the House checks every post for the tag and the disclosure. You never have to review anything.'],
   ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is hidden from creators with fewer followers than the lowest level you pick.'],
   ['Block a creator', 'A blocked creator can’t book your offers again.'],
-  ['A monthly budget you set', 'You set a monthly comp budget for your restaurant.'],
+  ['A monthly budget you set', 'You set a monthly budget for free meals for your restaurant.'],
 ];
 
 const FAQ = [
-  ['Does On the House take payment or handle the bill?', 'No. On the House never holds or moves money. You take the comp off the bill at your own register.'],
-  ['What exactly does the comp cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
+  ['Does On the House take payment or handle the bill?', 'No. On the House never holds or moves money. You take the free item off the bill at your own register.'],
+  ['What exactly does the free meal cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
   ['Will a post bring in customers?', 'On the House can’t promise that. What it does is count: each creator has a follower code, and every time a follower shows it you log it. You see the number per creator and decide if it was worth it.'],
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. On the House only checks that the requirements are met, such as the tag and the disclosure.'],
   ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #onthehouse”, and creators confirm it before they can submit.'],
@@ -196,7 +196,7 @@ export default function ForRestaurants() {
     <div className="page info-page">
       <Header title="See how many customers a free meal brings in" back="/" kicker="On the House for restaurants" />
       <p className="info-lead">
-        You comp a meal for a local creator. They post about it within 48 hours. When their followers come in and show the creator’s code,
+        You give a local creator a free meal. They post about it within 48 hours. When their followers come in and show the creator’s code,
         you log it, so you can count the customers each post sent.
       </p>
       {!session && <Link to="/join?role=business" className="btn dark">Sign up your restaurant</Link>}

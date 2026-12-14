@@ -177,8 +177,8 @@ export default function OfferDetail() {
         <details>
           <summary>The fine print</summary>
           <dl>
-            <dt>Comp limit</dt>
-            <dd>The comp is {reward ? reward.item : 'food and non-alcoholic drinks'}, up to {money(comp)} off your bill. Anything over that is on you.</dd>
+            <dt>Limit</dt>
+            <dd>You get {reward ? reward.item : 'food and non-alcoholic drinks'}, up to {money(comp)} off your bill. Anything over that is on you.</dd>
             <dt>Alcohol and tip</dt>
             <dd>Neither is covered. Bring a card for both.</dd>
             <dt>{offer.post_window_hours} hours to post</dt>

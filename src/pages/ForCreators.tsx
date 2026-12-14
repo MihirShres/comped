@@ -15,11 +15,11 @@ const FAQ = [
   ['Do I get paid?', 'No. You get a free meal, not money.'],
   ['What does On the House cost?', '$9.99 a month for creators after a free first month, and that is the only charge. Billing isn’t set up yet, so nobody is charged today.'],
   ['Why can’t I see some offers?', 'Restaurants choose how many followers each offer needs. You see the ones set for your follower count or lower, and the rest are left out.'],
-  ['What does the comp cover?', 'The menu item the restaurant listed for your follower count, up to its menu price. You pay for anything else, plus alcohol and the tip.'],
+  ['What does the free meal cover?', 'The menu item the restaurant listed for your follower count, up to its menu price. You pay for anything else, plus alcohol and the tip.'],
   ['How is my tier set?', 'By your follower count: tier 1 is 1K to 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. On the House can adjust it after checking your account.'],
   ['Do I have to book a time?', 'No. A claim is good for 7 days. Walk in on a day the restaurant allows and scan its On the House QR code in the app when you order. If you won’t use the claim, give it up and nothing happens. Letting two claims expire within 90 days is a strike.'],
   ['What happens if I miss the 48-hour deadline?', 'A missed post is a strike. One strike suspends you for 30 days. A second removes you.'],
-  ['How many visits can I book?', 'Until your first post is approved you can hold one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on comps.'],
+  ['How many visits can I book?', 'Until your first post is approved you can hold one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on free meals.'],
   ['Does On the House post for me or connect to my account?', 'No. You post on Instagram or TikTok yourself and paste the link into On the House.'],
   ['Is a free meal taxable?', 'A free meal in exchange for a post may count as taxable income. Check with a tax professional.'],
 ];
@@ -31,7 +31,7 @@ export default function ForCreators() {
     <div className="page info-page">
       <Header title="A free meal for an honest post" back="/" kicker="On the House for creators" />
       <p className="info-lead">
-        Local restaurants comp your meal. You post about it within 48 hours and say it was free. Each restaurant lists what a post earns, so there is nothing to negotiate.
+        Local restaurants give you a free meal. You post about it within 48 hours and say it was free. Each restaurant lists what a post earns, so there is nothing to negotiate.
       </p>
       {!session && <Link to="/join?role=creator" className="btn dark">Join as a creator</Link>}
       <p className="small muted">A pilot in Tempe and Scottsdale, Arizona.</p>

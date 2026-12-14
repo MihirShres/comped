@@ -4,7 +4,7 @@ import { Header } from '../../ui';
 const SECTIONS = [
   { id: 'approved', label: 'Getting approved' },
   { id: 'disclosure', label: 'Disclosure' },
-  { id: 'comp', label: 'What the comp covers' },
+  { id: 'comp', label: 'What the free meal covers' },
   { id: 'etiquette', label: 'At the restaurant' },
   { id: 'strikes', label: 'Strikes' },
   { id: 'codes', label: 'Follower codes' },
@@ -76,13 +76,13 @@ export default function Guide() {
       </section>
 
       <section id="comp" className="cr-guide-sec">
-        <h2 className="section-title">What the comp covers</h2>
+        <h2 className="section-title">What the free meal covers</h2>
         <div className="card table">
           <div className="tr"><span>Covered</span><strong>The item the restaurant listed for you, up to its menu price</strong></div>
           <div className="tr"><span>You pay</span><strong>Anything else you order, alcohol, and the tip</strong></div>
           <div className="tr"><span>Who decides</span><strong>The restaurant, by what you post and your follower count</strong></div>
         </div>
-        <p className="body-text">The comp comes off your bill at the restaurant. It isn’t cash, and what you don’t use doesn’t carry over. Bring a card for the rest.</p>
+        <p className="body-text">The free item comes off your bill at the restaurant. It isn’t cash, and what you don’t use doesn’t carry over. Bring a card for the rest.</p>
         <p className="small muted"><Link className="inline-link" to="/rules">See all the rules</Link></p>
       </section>
 
@@ -91,7 +91,7 @@ export default function Guide() {
         <ul className="rules">
           <li>Arrive at the time you booked. If you are running late, message the restaurant from your visit page.</li>
           <li>Scan the restaurant’s On the House QR code and show your server the pass when you order, not when the bill comes.</li>
-          <li>Tip on the full bill, not on what is left after the comp.</li>
+          <li>Tip on the full bill, not on what is left after the free item comes off.</li>
           <li>Ask before filming staff or other guests, and keep lights and tripods out of the way.</li>
           <li>Tell them about allergies before you order. You can also message ahead.</li>
           <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to On the House from the visit page.</li>

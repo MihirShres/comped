@@ -22,13 +22,13 @@ export default function StaffGuide() {
         <h2 className="biz-card-title">What to do at the table</h2>
         <ol className="how">
           <li><span className="how-n" aria-hidden="true">1</span><div><strong>The creator scans our QR card</strong><p>They do it in the On the House app when they order. Point them to the card if they ask.</p></div></li>
-          <li><span className="how-n" aria-hidden="true">2</span><div><strong>Look at their phone</strong><p>A green On the House pass shows our name, their handle, the item to comp and a clock that ticks every second.</p></div></li>
-          <li><span className="how-n" aria-hidden="true">3</span><div><strong>Take that item off the bill</strong><p>Comp the item the pass names at the register. There is nothing to type into On the House.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">2</span><div><strong>Look at their phone</strong><p>A green On the House pass shows our name, their handle, the item that is on the house and a clock that ticks every second.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">3</span><div><strong>Take that item off the bill</strong><p>Take the item the pass names off the bill at the register. There is nothing to type into On the House.</p></div></li>
         </ol>
       </section>
 
       <section className="card pad">
-        <h2 className="biz-card-title">What the comp covers</h2>
+        <h2 className="biz-card-title">What the free meal covers</h2>
         <div className="biz-two">
           <div>
             <div className="biz-label">Covered</div>
@@ -47,7 +47,7 @@ export default function StaffGuide() {
           <li>The clock on the pass must be moving and show the right time. A still picture is a screenshot, not a pass.</li>
           <li>The pass must show our restaurant’s name. Each claim checks in once and the pass stays up for 3 hours.</li>
           <li>If their scan fails, the app tells them why: no claim here, or the claim is more than 7 days old.</li>
-          <li>Still stuck? Get a manager. Don't comp the meal without a live pass. Every check-in is listed on the Redeem tab.</li>
+          <li>Still stuck? Get a manager. Don't give the free meal without a live pass. Every check-in is listed on the Redeem tab.</li>
         </ul>
       </section>
 

@@ -10,7 +10,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // Plain guidance for picking a post type. Matched to the list by its label, so nothing is assumed about ids.
 const GUIDE = [
   { when: 'Slow weekday', label: '1 Instagram Story', why: 'Stories disappear after 24 hours, so this usually earns the smallest item. Pick the walk-in days you want busier.' },
-  { when: 'New menu item', label: '1 Instagram Reel', why: 'One video that stays on the creator’s profile and keeps getting found. Make the comp the dish you want filmed.' },
+  { when: 'New menu item', label: '1 Instagram Reel', why: 'One video that stays on the creator’s profile and keeps getting found. Make the free item the dish you want filmed.' },
   { when: 'Reaching new people', label: '1 TikTok (30s+)', why: 'TikTok shows videos to people who don’t follow the creator yet.' },
   { when: 'New opening', label: '1 TikTok + 1 Story', why: 'A video that stays up plus a Story for today. Fits when you want the most attention on one moment.' },
 ];
@@ -219,7 +219,7 @@ export default function NewOffer() {
         </div>
 
         <div className="card table">
-          <div className="tr"><span>Most food you could comp</span><strong>{spots} × {money(maxComp)} = {money(spots * maxComp)}</strong></div>
+          <div className="tr"><span>Most food you could give away</span><strong>{spots} × {money(maxComp)} = {money(spots * maxComp)}</strong></div>
           <div className="tr"><span>What On the House costs you</span><strong>Nothing</strong></div>
         </div>
         <p className="small muted">Creators post within 48 hours. Restaurants don’t pay On the House. Creators pay a {CREATOR_PRICE} membership after a free first month. It isn’t being charged yet.</p>

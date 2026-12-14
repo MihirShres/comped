@@ -49,7 +49,7 @@ export default function TableCard() {
       <Header title="QR and table cards" back="/" kicker="Print for the counter or tables" />
 
       <h2 className="section-title tight biz-no-print">Check-in QR code</h2>
-      <p className="muted small biz-no-print">Creators scan this in the On the House app when they order. Their phone then shows a green pass with the item to comp, so staff have nothing to enter. Print it and keep it where people order, or show it from this screen. It only works for a signed-in creator with a claim at {business.name}.</p>
+      <p className="muted small biz-no-print">Creators scan this in the On the House app when they order. Their phone then shows a green pass with the item that is on the house, so staff have nothing to enter. Print it and keep it where people order, or show it from this screen. It only works for a signed-in creator with a claim at {business.name}.</p>
       <ErrorNote msg={error} />
       <div className="biz-table-card biz-qr-card">
         <div className="biz-tc-top" style={{ background: color, color: ink }}>

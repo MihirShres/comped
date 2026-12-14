@@ -46,7 +46,7 @@ export default function Dashboard() {
   const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0;
   const upcoming = all.filter((c) => c.status === 'booked');
   const toReview = all.filter((c) => c.status === 'submitted');
-  // Active claims haven't used any credit yet, but each one can use up to its comp amount.
+  // Active claims haven't used any credit yet, but each one can use up to the menu price of its item.
   const committed = upcoming.reduce((s, c) => s + c.comp_cents, 0);
   const committedPct = budget > 0 ? Math.max(0, Math.min(100 - pct, Math.round((committed / budget) * 100))) : 0;
   const over = used + committed - budget;
@@ -108,7 +108,7 @@ export default function Dashboard() {
                 <div className="biz-today-row" key={c.id}>
                   <Link to={'/visit/' + c.id} className="row-main">
                     <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                    <div className="row-meta">{c.coming_note ? c.coming_note + ' · ' : ''}Comp: {compText(c)}</div>
+                    <div className="row-meta">{c.coming_note ? c.coming_note + ' · ' : ''}On the house: {compText(c)}</div>
                   </Link>
                   <Link to="/redeem" className="btn small dark biz-tap" aria-label={`Redeem visit for @${c.profiles?.handle ?? 'creator'}`}>Redeem</Link>
                 </div>
