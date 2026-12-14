@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase, errMsg, SUPABASE_URL, SUPABASE_KEY, type Role } from '../lib';
+import { DEMO } from '../demo';
 
 type Provider = 'apple' | 'google';
 const PENDING_ROLE = 'comped-pending-role';
@@ -9,6 +10,7 @@ const LAST_METHOD = 'comped-last-method';
 let enabledCache: Provider[] | null = null;
 async function enabledProviders(): Promise<Provider[]> {
   if (enabledCache) return enabledCache;
+  if (DEMO) return (enabledCache = []); // the preview never talks to the real project
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } });
     const ext = (await res.json())?.external ?? {};

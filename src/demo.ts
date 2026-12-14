@@ -26,6 +26,7 @@ export const art = (bg: string, v: number) => {
 
 const CREATOR_ID = 'demo-creator';
 const OWNER_ID = 'demo-owner';
+const NEW_OWNER_ID = 'demo-new-owner';
 
 const prof = (id: string, full_name: string, handle: string, platform: string, followers: number, extra: Row = {}): Row => ({
   id, role: 'creator', full_name, handle, platform, followers, tier: followers >= 10000 ? 3 : followers >= 5000 ? 2 : 1,
@@ -63,6 +64,7 @@ function seed(): Record<string, Row[]> {
   const profiles = [
     prof(CREATOR_ID, 'Maya Torres', 'maya.eats.az', 'instagram', 6400, { bio: 'Tempe food and coffee. Made-up sample account.', posts_approved: 3, posts_on_time: 3, customers_sent: 11 }),
     { ...prof(OWNER_ID, 'Sample owner', 'owner', 'instagram', 0), role: 'business', handle: null },
+    { ...prof(NEW_OWNER_ID, 'New owner', 'newowner', 'instagram', 0), role: 'business', handle: null, created_at: new Date().toISOString() },
     prof('c2', 'Devon Park', 'devon.tries.it', 'tiktok', 12800, { verified: true, customers_sent: 23 }),
     prof('c3', 'Priya Nair', 'priya.plates', 'instagram', 3900, { customers_sent: 6 }),
     prof('c4', 'Luis Ortega', 'luis.az.eats', 'tiktok', 8100, { customers_sent: 14 }),
@@ -134,9 +136,12 @@ const FK: Record<string, [string, string]> = { offers: ['offers', 'offer_id'], b
 // ----- who is "signed in" -----
 export type DemoRole = 'visitor' | 'creator' | 'business';
 let role: DemoRole = 'visitor';
+// Signing up as a restaurant in the preview starts a fresh one with nothing set up.
+let ownerId = OWNER_ID;
 const listeners = new Set<(evt: string, s: unknown) => void>();
 const roleListeners = new Set<(r: DemoRole) => void>();
-const uid = () => (role === 'creator' ? CREATOR_ID : role === 'business' ? OWNER_ID : null);
+const uid = () => (role === 'creator' ? CREATOR_ID : role === 'business' ? ownerId : null);
+const myBiz = () => db.businesses.find((b) => b.owner_id === ownerId)?.id;
 const session = () => (uid() ? { user: { id: uid(), email: 'sample@onthehouseapp.com' } } : null);
 export const demoRole = () => role;
 export const onDemoRole = (fn: (r: DemoRole) => void) => { roleListeners.add(fn); return () => { roleListeners.delete(fn); }; };
@@ -196,7 +201,7 @@ class Query implements PromiseLike<Row> {
     const scoped = this.table === 'notifications' ? rows.filter((r) => r.user_id === uid()) : rows;
     const match = scoped.filter((r) => (this.byId || !r.hidden) && this.filters.every((f) => f(r)));
     if (this.write?.kind === 'insert') {
-      const list = (Array.isArray(this.write.values) ? this.write.values : [this.write.values!]).map((v) => ({ id: 'new' + Math.random().toString(36).slice(2, 8), created_at: new Date().toISOString(), ...v }));
+      const list = (Array.isArray(this.write.values) ? this.write.values : [this.write.values!]).map((v) => ({ id: 'new' + Math.random().toString(36).slice(2, 8), created_at: new Date().toISOString(), ...defaults(this.table), ...v, ...filled(this.table, v) }));
       rows.push(...list);
       return { data: this.one ? list[0] : list, error: null };
     }
@@ -214,6 +219,21 @@ class Query implements PromiseLike<Row> {
   }
 }
 
+// What the database would fill in on its own for a new restaurant or offer.
+function defaults(table: string): Row {
+  if (table === 'businesses') return { is_demo: false, paused: false, rating_avg: null, rating_count: 0, verified: false };
+  if (table === 'offers') return { spots_claimed: 0, active: true, bonus_cents: 0, post_window_hours: 48, min_followers: 0, visit_note: '', notes: '' };
+  return {};
+}
+function filled(table: string, v: Row): Row {
+  if (table === 'businesses') return { photo_url: v.photo_url || art(v.brand_color || '#1E4D3B', 2), gallery: v.gallery?.length ? v.gallery : [art(v.brand_color || '#1E4D3B', 2), art(v.brand_color || '#1E4D3B', 3)] };
+  if (table === 'offers') {
+    const keys = Object.keys(v.rewards ?? {});
+    const label = db.rate_card.find((r) => r.package === v.package)?.label ?? v.deliverables;
+    return { tiers: keys.map(Number), deliverables: label, comp_cents: Math.max(0, ...keys.map((k) => v.rewards[k].cents)) };
+  }
+  return {};
+}
 const find = (table: string, id: unknown) => (db[table] ?? []).find((r) => r.id === id);
 const code6 = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
@@ -223,8 +243,9 @@ function rpc(fn: string, a: Row = {}): Row {
     case 'claim_offer': {
       const o = find('offers', a.p_offer_id)!;
       const tier = me?.tier ?? 1;
-      const r = o.rewards[String(tier)] ?? o.rewards['1'];
-      const c = claim('v' + Date.now(), Number(String(o.id).slice(1)), uid()!, 'booked', code6(), r.item, r.cents, { tier, visit_at: ahead(7 * D), created_at: new Date().toISOString() });
+      let r = o.rewards['1'] ?? Object.values(o.rewards)[0];
+      for (let t = tier; t >= 1; t--) if (o.rewards[String(t)]) { r = o.rewards[String(t)]; break; }
+      const c = claim('v' + Date.now(), Number(String(o.id).slice(1)), uid()!, 'booked', code6(), r.item, r.cents, { tier, visit_at: ahead(7 * D), created_at: new Date().toISOString(), offer_id: o.id, business_id: o.business_id });
       db.claims.push(c); o.spots_claimed += 1;
       return c;
     }
@@ -233,7 +254,7 @@ function rpc(fn: string, a: Row = {}): Row {
     case 'submit_post': { const c = find('claims', a.p_claim_id); if (c) { c.status = 'submitted'; c.post_url = a.p_url; c.submitted_at = new Date().toISOString(); } return {}; }
     case 'rate_business': { const c = find('claims', a.p_claim_id); if (c) c.business_rating = a.p_stars; return {}; }
     case 'redeem_claim': {
-      const c = db.claims.find((x) => x.code === a.p_code && x.status === 'booked' && x.business_id === 'b1');
+      const c = db.claims.find((x) => x.code === a.p_code && x.status === 'booked' && x.business_id === myBiz());
       if (!c) throw new Error('No active code matches. In this preview, try D9F4KM.');
       Object.assign(c, { status: 'redeemed', bill_cents: a.p_bill_cents, redeemed_at: new Date().toISOString(), visit_at: new Date().toISOString(), deadline_at: ahead(48 * H) });
       return { ...c, profiles: find('profiles', c.creator_id) };
@@ -241,7 +262,7 @@ function rpc(fn: string, a: Row = {}): Row {
     case 'log_follower_code': {
       const p = db.profiles.find((x) => x.promo_code === String(a.p_code).toUpperCase());
       if (!p) throw new Error('No creator has that code. In this preview, try DEVON10.');
-      db.code_redemptions.push({ id: 'cr' + Date.now(), business_id: 'b1', creator_id: p.id, created_at: new Date().toISOString() });
+      db.code_redemptions.push({ id: 'cr' + Date.now(), business_id: myBiz(), creator_id: p.id, created_at: new Date().toISOString() });
       return p.handle;
     }
     case 'send_message': db.messages.push({ id: 'm' + Date.now(), claim_id: a.p_claim_id, sender_id: uid(), body: a.p_body, created_at: new Date().toISOString() }); return {};
@@ -262,7 +283,11 @@ export const demoClient = {
     getSession: () => Promise.resolve({ data: { session: session() }, error: null }),
     onAuthStateChange: (fn: (evt: string, s: unknown) => void) => { listeners.add(fn); return { data: { subscription: { unsubscribe: () => listeners.delete(fn) } } }; },
     signOut: () => signIn('visitor'),
-    signUp: (x: { options?: { data?: { role?: string } } }) => signIn(x?.options?.data?.role === 'business' ? 'business' : 'creator'),
+    signUp: (x: { options?: { data?: { role?: string; full_name?: string } } }) => {
+      const biz = x?.options?.data?.role === 'business';
+      if (biz) { ownerId = NEW_OWNER_ID; const p = find('profiles', NEW_OWNER_ID); if (p && x.options?.data?.full_name) p.full_name = x.options.data.full_name; }
+      return signIn(biz ? 'business' : 'creator');
+    },
     signInWithPassword: () => signIn('creator'),
     signInWithOAuth: () => signIn('creator'),
     updateUser: () => Promise.resolve({ data: {}, error: null }),
