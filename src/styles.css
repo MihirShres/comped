@@ -497,7 +497,7 @@ a.creator-head { text-decoration: none; }
 /* Proof of customers: the one full-bleed band on the page. */
 .lp-proof { margin: var(--s-4) calc(var(--gutter) * -1) 0; padding: var(--s-8) var(--gutter); background: var(--brand); color: var(--white); display: flex; flex-direction: column; gap: 14px; }
 .lp-proof :focus-visible { outline-color: var(--white); }
-.lp-proof-kicker { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+.lp-proof-kicker { margin: 0; font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0.01em; color: var(--mint, #BFD8C9); }
 .lp-proof h2 { font-size: var(--fs-title); line-height: 1.1; letter-spacing: -0.8px; }
 .lp-proof > p { margin: 0; font-size: var(--fs-lg); line-height: 1.45; color: rgba(255, 255, 255, 0.92); }
 .lp-flow { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: flow; }

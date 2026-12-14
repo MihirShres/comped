@@ -116,28 +116,28 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 
 const STEPS = [
   ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for 1K to 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
-  ['A creator claims it', 'They have 7 days to walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
-  ['They scan your QR card', 'The creator scans your On the House QR card in the app when they order. Their phone shows a live pass with the item to comp. You take that item off at your own register. Nothing to type.'],
-  ['Count customers', 'Nothing to approve: On the House checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
+  ['A creator walks in', 'They pick your offer in the app at your restaurant, on a day you allow. No reservations or holds to manage. Each offer has the number of spots you set, and a spot is only used when a creator scans in.'],
+  ['They scan your QR card', 'The creator scans your On the House QR card in the app when they order. Their phone shows a live pass with the item that is on the house. You take that item off at your own register. Nothing to type.'],
+  ['See the posts', 'Nothing to approve: On the House checks every post for your tag and the disclosure. Your results page lists each creator who came in, what they got and their post.'],
 ];
 
 const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
-  ['Strikes', 'A missed post is a strike, and so is letting two claims expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
+  ['Strikes', 'A missed post is a strike. One strike suspends the creator for 30 days. A second removes them.'],
   ['On the House checks posts', 'On the House checks every post for the tag and the disclosure. You never have to review anything.'],
   ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is hidden from creators with fewer followers than the lowest level you pick.'],
-  ['Block a creator', 'A blocked creator can’t book your offers again.'],
-  ['A monthly budget you set', 'You set a monthly comp budget for your restaurant.'],
+  ['Block a creator', 'A blocked creator can’t claim your offers again.'],
+  ['A monthly budget you set', 'You set a monthly budget for free meals for your restaurant.'],
 ];
 
 const FAQ = [
-  ['Does On the House take payment or handle the bill?', 'No. On the House never holds or moves money. You take the comp off the bill at your own register.'],
-  ['What exactly does the comp cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
-  ['Will a post bring in customers?', 'On the House can’t promise that. What it does is count: each creator has a follower code, and every time a follower shows it you log it. You see the number per creator and decide if it was worth it.'],
+  ['Does On the House take payment or handle the bill?', 'No. On the House never holds or moves money. You take the free item off the bill at your own register.'],
+  ['What exactly does the free meal cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
+  ['Will a post bring in customers?', 'On the House can’t promise that, and it doesn’t track customers. You get posts about your restaurant from local creators, you see every post, and the only cost is the menu item you chose.'],
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. On the House only checks that the requirements are met, such as the tag and the disclosure.'],
-  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #comped”, and creators confirm it before they can submit.'],
+  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #onthehouse”, and creators confirm it before they can submit.'],
   ['Do I have to review posts?', 'No. On the House checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell On the House” on the post.'],
-  ['What if the creator never comes in?', 'Nothing for you to do. The claim expires after 7 days, and the spot reopens. A creator who lets two claims expire within 90 days gets a strike.'],
+  ['Can someone without the app scan the code and get a free meal?', 'No. The QR code only works inside the app, for a signed-in creator with at least 1,000 followers, once every 30 days at your restaurant, and only while your offer has spots left. Anyone else who scans it gets a page that says it is for creators. Staff give the free item only when they see the live pass.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],
   ['Where is On the House available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
 ];
@@ -194,10 +194,10 @@ export default function ForRestaurants() {
 
   return (
     <div className="page info-page">
-      <Header title="See how many customers a free meal brings in" back="/" kicker="On the House for restaurants" />
+      <Header title="Get local creators posting about your restaurant" back="/" kicker="On the House for restaurants" />
       <p className="info-lead">
-        You comp a meal for a local creator. They post about it within 48 hours. When their followers come in and show the creator’s code,
-        you log it, so you can count the customers each post sent.
+        You give a local creator a free menu item. They post about your restaurant within 48 hours and tag you.
+        It costs you the food and nothing else.
       </p>
       {!session && <Link to="/join?role=business" className="btn dark">Sign up your restaurant</Link>}
       <p className="small muted">A pilot in Tempe and Scottsdale, Arizona. Free for restaurants.</p>

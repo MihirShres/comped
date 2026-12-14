@@ -1,6 +1,7 @@
--- Comped: full current schema, generated from the live Supabase project on 2026-12-11.
+-- On the House: full current schema, generated from the live Supabase project on 2026-12-11.
 -- Updated by hand on 2026-12-12 to include 0003 (rate card) and 0005 (restaurant sets the comp, no fees).
 -- Updated by hand on 2026-12-13 to include 0009 (scan to check in: business_checkin, check_in, my_checkin_token, new wording).
+-- Updated by hand on 2026-12-13 to include 0011 (claim on the spot: claim_and_check_in, claim_offer no longer callable by creators).
 -- Not folded in yet: 0008 (switch_account_type). For a fresh project, run 0008 after this file.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
@@ -372,7 +373,7 @@ begin
     update public.claims set status = 'approved', approved_at = now(), reviewed_at = now() where id = p_claim_id;
   else
     update public.claims set status = 'no_post', reviewed_at = now() where id = p_claim_id;
-    if v_claim.status <> 'no_post' then perform public.add_strike(v_claim.creator_id, v_claim.id, 'Post rejected by Comped'); end if;
+    if v_claim.status <> 'no_post' then perform public.add_strike(v_claim.creator_id, v_claim.id, 'Post rejected by On the House'); end if;
   end if;
 end $function$
 ;
@@ -442,7 +443,7 @@ begin
   if not public.is_admin() then raise exception 'Admins only'; end if;
   if p_kind = 'creator' then
     update public.profiles set verified = p_on where id = p_id and role = 'creator';
-    if p_on then perform public.notify(p_id, 'You''re verified', 'Comped checked your account and follower count. Restaurants now see a verified badge.', '/profile'); end if;
+    if p_on then perform public.notify(p_id, 'You''re verified', 'On the House checked your account and follower count. Restaurants now see a verified badge.', '/profile'); end if;
   elsif p_kind = 'business' then
     update public.businesses set verified = p_on where id = p_id returning owner_id into v_owner;
     if p_on then perform public.notify(v_owner, 'Your restaurant is verified', 'Creators now see a verified badge on your listing.', '/'); end if;
@@ -467,7 +468,7 @@ begin
   update public.claims set coming_at = now(), coming_note = v_note where id = p_claim_id;
   select b.owner_id into v_owner from public.businesses b where b.id = v_claim.business_id;
   select '@' || coalesce(nullif(p.handle, ''), p.full_name) into v_handle from public.profiles p where p.id = v_claim.creator_id;
-  perform public.notify(v_owner, v_handle || ' is coming in today', coalesce(nullif(v_note, ''), 'They''ll scan your Comped QR code and show you their pass.'), '/visit/' || p_claim_id);
+  perform public.notify(v_owner, v_handle || ' is coming in today', coalesce(nullif(v_note, ''), 'They''ll scan your On the House QR code and show you their pass.'), '/visit/' || p_claim_id);
 end $function$
 ;
 
@@ -549,11 +550,11 @@ CREATE OR REPLACE FUNCTION public.check_in(p_token text)
 as $function$
 declare v_uid uuid := auth.uid(); v_biz uuid; v_name text; v_claim public.claims; v_hours int;
 begin
-  if v_uid is null then raise exception 'Sign in to Comped first'; end if;
+  if v_uid is null then raise exception 'Sign in to On the House first'; end if;
   select t.business_id, b.name into v_biz, v_name
     from public.business_checkin t join public.businesses b on b.id = t.business_id
    where t.token = trim(coalesce(p_token, ''));
-  if v_biz is null then raise exception 'That is not a Comped check-in code'; end if;
+  if v_biz is null then raise exception 'That is not an On the House check-in code'; end if;
 
   select c.* into v_claim from public.claims c
    where c.creator_id = v_uid and c.business_id = v_biz and c.status = 'booked' and c.visit_at >= now()
@@ -569,6 +570,41 @@ begin
 
   select o.post_window_hours into v_hours from public.offers o where o.id = v_claim.offer_id;
   -- bill_cents is set to the item's menu price so comped totals keep adding up.
+  update public.claims set status = 'redeemed', bill_cents = comp_cents, redeemed_at = now(), visit_at = now(), reminded = false,
+         deadline_at = now() + make_interval(hours => coalesce(v_hours, 48))
+   where id = v_claim.id returning * into v_claim;
+  return v_claim;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.claim_and_check_in(p_offer_id uuid, p_token text)
+ returns public.claims
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_uid uuid := auth.uid(); v_biz uuid; v_offer_biz uuid; v_hours int; v_claim public.claims;
+begin
+  if v_uid is null then raise exception 'Sign in to On the House first'; end if;
+  select t.business_id into v_biz from public.business_checkin t where t.token = trim(coalesce(p_token, ''));
+  if v_biz is null then raise exception 'That is not an On the House check-in code'; end if;
+  select o.business_id, o.post_window_hours into v_offer_biz, v_hours from public.offers o where o.id = p_offer_id;
+  if v_offer_biz is null then raise exception 'This offer is no longer available'; end if;
+  if v_offer_biz <> v_biz then raise exception 'That QR code is for a different restaurant'; end if;
+
+  -- Already holding a claim here: check that one in. Otherwise claim now.
+  select c.* into v_claim from public.claims c
+   where c.creator_id = v_uid and c.business_id = v_biz and c.status = 'booked' and c.visit_at >= now()
+   order by c.created_at limit 1 for update;
+  if not found then
+    -- Scanned twice: show the same visit again instead of an error.
+    select c.* into v_claim from public.claims c
+     where c.creator_id = v_uid and c.business_id = v_biz and c.status = 'redeemed' and c.redeemed_at > now() - interval '3 hours'
+     order by c.redeemed_at desc limit 1;
+    if found then return v_claim; end if;
+    v_claim := public.claim_offer(p_offer_id);
+  end if;
+
   update public.claims set status = 'redeemed', bill_cents = comp_cents, redeemed_at = now(), visit_at = now(), reminded = false,
          deadline_at = now() + make_interval(hours => coalesce(v_hours, 48))
    where id = v_claim.id returning * into v_claim;
@@ -776,7 +812,7 @@ begin
     new.posts_approved := old.posts_approved;
     new.posts_on_time := old.posts_on_time;
     new.customers_sent := old.customers_sent;
-    -- changing the handle or follower count drops the verified badge until Comped re-checks
+    -- changing the handle or follower count drops the verified badge until On the House re-checks
     if new.handle is distinct from old.handle or new.followers is distinct from old.followers or new.platform is distinct from old.platform then
       new.verified := false;
     else
@@ -838,7 +874,7 @@ begin
     raise exception 'You can send 10 invites a day';
   end if;
   insert into public.invites (offer_id, business_id, creator_id) values (p_offer_id, v_biz.id, p_creator_id);
-  perform public.notify(p_creator_id, v_biz.name || ' invited you', v_offer.deliverables || ' for a comped meal. Tap to see the offer.', '/offer/' || p_offer_id);
+  perform public.notify(p_creator_id, v_biz.name || ' invited you', v_offer.deliverables || ' for a free meal. Tap to see the offer.', '/offer/' || p_offer_id);
 end $function$
 ;
 
@@ -866,7 +902,7 @@ begin
   if not found then raise exception 'No creator has that code'; end if;
   if not exists (select 1 from public.claims c where c.business_id = v_biz and c.creator_id = v_creator.id
                  and c.status in ('redeemed','submitted','changes_requested','approved')) then
-    raise exception 'That creator has not visited your business through Comped';
+    raise exception 'That creator has not visited your business through On the House';
   end if;
   insert into public.code_redemptions (business_id, creator_id) values (v_biz, v_creator.id);
   return v_creator.handle;
@@ -937,14 +973,14 @@ begin
   v_c := '/visits/' || new.id;
   v_b := '/visit/' || new.id;
   if tg_op = 'INSERT' then
-    perform public.notify(v_owner, 'New claim', v_handle || ' claimed your offer. They have 7 days to come in.', v_b);
+    null;
   elsif new.status is distinct from old.status then
     if new.status = 'cancelled' then
       perform public.notify(v_owner, 'Claim given up', v_handle || ' gave up their claim. The spot is open again.', v_b);
     elsif new.status = 'redeemed' then
       perform public.notify(new.creator_id, 'Checked in at ' || v_biz, 'Post within 48 hours and submit your link.', v_c);
       perform public.notify(v_owner, v_handle || ' checked in',
-        case when coalesce(new.comp_item, '') <> '' then 'Comp: ' || new.comp_item || '. ' else '' end || 'They have 48 hours to post.', v_b);
+        case when coalesce(new.comp_item, '') <> '' then 'On the house: ' || new.comp_item || '. ' else '' end || 'They have 48 hours to post.', v_b);
     elsif new.status = 'submitted' then
       perform public.notify(v_owner, 'A post is ready to review', v_handle || ' submitted their post. It auto-approves in 72 hours.', '/reviews');
     elsif new.status = 'approved' then
@@ -1002,7 +1038,7 @@ begin
   select * into v_biz from public.businesses where id = new.business_id;
   if v_biz.is_demo or v_biz.paused or not new.active then return null; end if;
   insert into public.notifications (user_id, title, body, link)
-  select p.id, 'New comp at ' || v_biz.name, new.deliverables || coalesce(' · ' || nullif(v_biz.neighborhood, ''), ''), '/offer/' || new.id
+  select p.id, 'New free meal at ' || v_biz.name, new.deliverables || coalesce(' · ' || nullif(v_biz.neighborhood, ''), ''), '/offer/' || new.id
     from public.profiles p
    where p.role = 'creator' and p.status = 'active' and coalesce(p.handle, '') <> '' and p.followers >= 1000 and p.tier >= (select min(t) from unnest(new.tiers) t)
    order by p.created_at desc limit 1000;
@@ -1126,7 +1162,7 @@ begin
     update public.claims set status = 'approved', approved_at = now(), reviewed_at = now(), review_note = left(coalesce(p_note, ''), 500)
      where id = p_claim_id returning * into v_claim;
   else
-    if v_claim.changes_count >= 1 then raise exception 'You can ask for one fix. Approve the post or report it to Comped.'; end if;
+    if v_claim.changes_count >= 1 then raise exception 'You can ask for one fix. Approve the post or report it to On the House.'; end if;
     if coalesce(trim(p_note), '') = '' then raise exception 'Tell the creator what to fix'; end if;
     update public.claims set status = 'changes_requested', changes_count = changes_count + 1, reviewed_at = now(),
            review_note = left(p_note, 500), deadline_at = now() + interval '48 hours'
@@ -1254,8 +1290,10 @@ revoke all on function cancel_claim(uuid) from public, anon, authenticated;
 grant execute on function cancel_claim(uuid) to authenticated;
 revoke all on function check_in(text) from public, anon, authenticated;
 grant execute on function check_in(text) to authenticated;
+revoke all on function claim_and_check_in(uuid,text) from public, anon, authenticated;
+grant execute on function claim_and_check_in(uuid,text) to authenticated;
+-- claim_offer is only called by claim_and_check_in: creators claim at the restaurant by scanning.
 revoke all on function claim_offer(uuid) from public, anon, authenticated;
-grant execute on function claim_offer(uuid) to authenticated;
 revoke all on function contact_support(text) from public, anon, authenticated;
 grant execute on function contact_support(text) to authenticated;
 revoke all on function creator_posts(uuid) from public, anon, authenticated;

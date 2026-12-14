@@ -5,7 +5,7 @@ const UPDATED = 'December 13, 2026';
 
 const SECTIONS = {
   terms: ['What On the House is', 'Who can use it', 'The deal each visit', 'Honest posts and disclosure', 'Content', 'Strikes and removal', 'Fees', 'Taxes', 'No guarantees', 'Changes'],
-  privacy: ['What we collect', 'What others can see', 'How we use it', 'Where it lives', 'Follower codes', 'Your choices'],
+  privacy: ['What we collect', 'What others can see', 'How we use it', 'Where it lives', 'Your choices'],
 };
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -34,7 +34,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="content">Content</h2>
           <p>Creators own their posts. By posting through On the House, a creator lets the restaurant repost that content on its own social pages with credit. Paid ads need the creator’s separate agreement.</p>
           <h2 id="strikes-and-removal">Strikes and removal</h2>
-          <p>A missed post is a strike, and so is letting two claims expire unused within 90 days. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
+          <p>A missed post is a strike. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
           <h2 id="fees">Fees</h2>
           <p>Restaurants don’t pay On the House. Creators pay a membership of $9.99 a month after a free first month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
           <h2 id="taxes">Taxes</h2>
@@ -47,15 +47,13 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
       ) : (
         <>
           <h2 id="what-we-collect">What we collect</h2>
-          <p>Your name, email and password (stored hashed by our sign-in provider). For creators: handle, platform, follower count, city and bio. For restaurants: business details and photos you upload. For visits: when the offer was claimed and used, the item comped and its menu price, your post link, messages, ratings and reports.</p>
+          <p>Your name, email and password (stored hashed by our sign-in provider). For creators: handle, platform, follower count, city and bio. For restaurants: business details and photos you upload. For visits: when the offer was claimed and used, the free item and its menu price, your post link, messages, ratings and reports.</p>
           <h2 id="what-others-can-see">What others can see</h2>
-          <p>Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts, strikes and how many customers used their code. Only the two sides of a visit can see its messages and details. Your email is never shown to other users.</p>
+          <p>Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts and strikes. Only the two sides of a visit can see its messages and details. Your email is never shown to other users.</p>
           <h2 id="how-we-use-it">How we use it</h2>
           <p>To run visits, enforce the rules, show track records, and contact you about your account. We don’t sell your data and we don’t run ads.</p>
           <h2 id="where-it-lives">Where it lives</h2>
           <p>Data is stored with Supabase (database and sign-in) and the site is served by GitHub Pages. Sample food photos load from Unsplash.</p>
-          <h2 id="follower-codes">Follower codes</h2>
-          <p>When a follower shows a creator’s code, the restaurant logs only that the code was used. We don’t collect anything about the follower.</p>
           <h2 id="your-choices">Your choices</h2>
           <p>You can edit your profile any time. To delete your account and its data, use “Delete my account” on the Account page and we’ll remove it within 30 days.</p>
         </>

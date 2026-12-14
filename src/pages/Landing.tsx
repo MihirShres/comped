@@ -7,14 +7,14 @@ import { ExampleMenu, Pricing } from '../components/Pricing';
 const STEPS = {
   creator: [
     ['Pick a spot', 'You only see offers you can claim.'],
-    ['Claim it', 'You have 7 days to walk in.'],
-    ['Eat', 'Scan the QR code there. You cover the tip.'],
+    ['Walk in', 'No booking. Go on a day they allow.'],
+    ['Scan and eat', 'Scan the QR code to claim it. You cover the tip.'],
     ['Post', 'Within 48 hours. Tag the spot.'],
   ],
   business: [
     ['Post an offer', 'Pick the post and the menu item it earns.'],
-    ['Creators book', 'See who is coming.'],
-    ['They scan your QR code', 'Their phone shows what to comp.'],
+    ['Creators walk in', 'Up to the number of spots you set.'],
+    ['They scan your QR code', 'Their phone shows what to take off the bill.'],
     ['That’s it', 'We check every post for you.'],
   ],
 } as const;
@@ -23,14 +23,14 @@ const FAQ = [
   ['Does money change hands at the table?', 'No. Restaurants give food. Creators give posts.'],
   ['What does it cost?', 'Restaurants pay nothing. Creators pay $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.'],
   ['What if a creator never posts?', 'They get a strike. Two strikes and they’re out.'],
-  ['Do posts say the meal was free?', 'Yes. Every post includes #ad and #comped.'],
+  ['Do posts say the meal was free?', 'Yes. Every post includes #ad and #onthehouse.'],
   ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own.'],
 ];
 
 const RULES = [
   ['48 hrs', 'to post after the visit'],
   ['72 hrs', 'for On the House to check the post'],
-  ['7 days', 'to use a claim'],
+  ['1 scan', 'to claim at the restaurant'],
   ['2 strikes', 'and a creator is out'],
   ['#ad', 'on every post'],
 ];
@@ -57,7 +57,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
         <div className="lp-hero-text">
         <p className="lp-eyebrow">Pilot in Tempe and Scottsdale, Arizona</p>
         <h1 className="lp-headline">The meal’s on the house. The post is on you.</h1>
-        <p className="lead">Local restaurants comp a meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
+        <p className="lead">Local restaurants give a free meal. Local creators post about it. No cash, no booking, one scan at the table.</p>
         <div className="lp-cta">
           {me ? (
             <>
@@ -84,6 +84,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
       </section>
 
       <section className="lp-proof" aria-labelledby="lp-proof-title">
+        <p className="lp-proof-kicker">Feed your feed</p>
         <h2 id="lp-proof-title">Free food. Real posts.</h2>
         <p>Creators eat, restaurants get seen.</p>
       </section>
@@ -101,7 +102,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
       </article>
       <article className="card pad lp-aud alt">
         <span className="lp-aud-label">Restaurants</span>
-        <h3>Pay in food. Get customers.</h3>
+        <h3>Pay in food. Get posts.</h3>
         <ul className="lp-checks">
           <li>{Check}<span>No cash. No haggling.</span></li>
           <li>{Check}<span>You pick the menu item. No fees.</span></li>

@@ -99,3 +99,9 @@ Free Supabase projects pause after about a week with no activity. If the app sto
 - No booked times. `claim_offer(p_offer_id)` gives a code good for 7 days; `claims.visit_at` is the code's expiry until redeemed, then the visit time.
 - Creators can give a code up any time, or send an optional heads-up (`announce_visit`). Unused codes expire and reopen the spot; two expiries in 90 days is a strike. `mark_no_show` is retired.
 - Offers have `visit_note` ("times to avoid").
+
+## Current flow (Dec 13, 2026, replaces the notes above where they differ)
+
+- Creators claim on the spot. They open an offer at the restaurant, tap "Scan to get it now" and scan the restaurant's QR code (`/table-card` prints it). `claim_and_check_in(p_offer_id, p_token)` claims the offer and checks them in with one scan, then the visit page shows a live pass naming the free item. Staff type nothing.
+- No claiming ahead: creators can no longer call `claim_offer` directly, so there are no 7-day claims, no giving up a claim and no expired-claim strike. The only strike is a missed post.
+- Follower codes and "customers sent" are no longer shown or logged in the app. The tables and columns are still in the database, unused.

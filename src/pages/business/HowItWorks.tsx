@@ -2,9 +2,9 @@ import { Header } from '../../ui';
 
 const STEPS = [
   ['Make an offer', 'Pick a post and the menu item a creator gets for it.'],
-  ['A creator walks in', 'They scan your QR code and show a green pass. You take the item it names off the bill.'],
+  ['A creator walks in', 'They open your offer, scan your QR code and show a green pass. You take the item it names off the bill.'],
   ['They post', 'Within 48 hours. It shows up under Posts.'],
-  ['See who came', 'When a customer shows a creator’s code, you count it. Results adds it up.'],
+  ['See what you got', 'Results adds up your visits, posts and the food you gave.'],
 ];
 
 // A short video of the whole restaurant side, with the same four steps written out underneath.

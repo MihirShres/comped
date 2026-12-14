@@ -12,16 +12,15 @@ const STORED = {
   creator: [
     'Your name, email and password. The password is stored hashed by the sign-in provider.',
     'Your handle, platform, follower count, city and bio.',
-    'Your tier, follower code, strikes, rating, approved posts and the number of customers who used your code.',
-    'Your visits: when you claimed and visited, the item comped and its menu price, your post link, messages, ratings and reports.',
+    'Your tier, strikes, rating and approved posts.',
+    'Your visits: when you claimed and visited, the free item and its menu price, your post link, messages, ratings and reports.',
     'Offers you saved, restaurants you asked for, and your in-app notifications.',
   ],
   business: [
     'Your name, email and password. The password is stored hashed by the sign-in provider.',
     'Your listing: business details, hours, menu highlights, photos you uploaded and your monthly budget.',
     'Your offers, invites you sent and creators you blocked.',
-    'Visits: when creators claimed and visited, the item comped and its menu price, post links, messages, ratings and reports.',
-    'Each time you logged a follower code. Nothing about the follower is stored.',
+    'Visits: when creators claimed and visited, the free item and its menu price, post links, messages, ratings and reports.',
     'Your in-app notifications.',
   ],
 };
@@ -132,7 +131,7 @@ export default function Account() {
       ) : confirmDelete ? (
         <div className="card pad">
           <strong>Delete your account?</strong>
-          <p className="small muted">This removes your profile{profile?.role === 'business' ? ', listing and offers' : ', track record and follower code'}. It can’t be undone. Finish open visits or give up unused claims first.</p>
+          <p className="small muted">This removes your profile{profile?.role === 'business' ? ', listing and offers' : ' and track record'}. It can’t be undone. Finish open visits or give up unused claims first.</p>
           <div className="btn-row">
             <button className="btn secondary" onClick={() => setConfirmDelete(false)}>Keep my account</button>
             <button className="btn danger-btn" onClick={askDelete}>Request deletion</button>

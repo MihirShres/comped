@@ -4,10 +4,9 @@ import { Header } from '../../ui';
 const SECTIONS = [
   { id: 'approved', label: 'Getting approved' },
   { id: 'disclosure', label: 'Disclosure' },
-  { id: 'comp', label: 'What the comp covers' },
+  { id: 'comp', label: 'What the free meal covers' },
   { id: 'etiquette', label: 'At the restaurant' },
   { id: 'strikes', label: 'Strikes' },
-  { id: 'codes', label: 'Follower codes' },
 ];
 
 function Tick({ ok }: { ok: boolean }) {
@@ -23,7 +22,7 @@ export default function Guide() {
   return (
     <div className="page cr-guide">
       <Header title="Creator guide" back kicker="About a 3 minute read" />
-      <p className="lead">How to book, eat, post and get approved without a fix.</p>
+      <p className="lead">How to claim, eat, post and get approved without a fix.</p>
 
       <nav className="cr-toc" aria-label="On this page">
         {SECTIONS.map((s) => <a key={s.id} href={'#' + s.id} onClick={(e) => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ block: 'start' }); }}>{s.label}</a>)}
@@ -48,18 +47,18 @@ export default function Guide() {
         <h2 className="section-title">The disclosure rule</h2>
         <p className="body-text">Your followers have to be able to tell the meal was free before they read anything else. Three things, every time:</p>
         <ul className="cr-checklist">
-          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #comped”.</span></li>
+          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #onthehouse”.</span></li>
           <li><Tick ok /><span>The video says or shows that the meal was free.</span></li>
           <li><Tick ok /><span>Each Story has the disclosure on screen and tags the restaurant.</span></li>
         </ul>
         <div className="cr-examples">
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example that passes</div>
-            <p>“Free meal from @saguarotaqueria #ad #comped. The birria tacos are the order here.”</p>
+            <p>“Free meal from @saguarotaqueria #ad #onthehouse. The birria tacos are the order here.”</p>
           </div>
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example Story that passes</div>
-            <p>A clip of the food with “Free meal #ad #comped” as on-screen text and @saguarotaqueria tagged.</p>
+            <p>A clip of the food with “Free meal #ad #onthehouse” as on-screen text and @saguarotaqueria tagged.</p>
           </div>
           <div className="cr-example bad">
             <div className="cr-example-head"><Tick ok={false} /> Example that gets sent back</div>
@@ -76,24 +75,24 @@ export default function Guide() {
       </section>
 
       <section id="comp" className="cr-guide-sec">
-        <h2 className="section-title">What the comp covers</h2>
+        <h2 className="section-title">What the free meal covers</h2>
         <div className="card table">
           <div className="tr"><span>Covered</span><strong>The item the restaurant listed for you, up to its menu price</strong></div>
           <div className="tr"><span>You pay</span><strong>Anything else you order, alcohol, and the tip</strong></div>
           <div className="tr"><span>Who decides</span><strong>The restaurant, by what you post and your follower count</strong></div>
         </div>
-        <p className="body-text">The comp comes off your bill at the restaurant. It isn’t cash, and what you don’t use doesn’t carry over. Bring a card for the rest.</p>
+        <p className="body-text">The free item comes off your bill at the restaurant. It isn’t cash, and what you don’t use doesn’t carry over. Bring a card for the rest.</p>
         <p className="small muted"><Link className="inline-link" to="/rules">See all the rules</Link></p>
       </section>
 
       <section id="etiquette" className="cr-guide-sec">
         <h2 className="section-title">At the restaurant</h2>
         <ul className="rules">
-          <li>Arrive at the time you booked. If you are running late, message the restaurant from your visit page.</li>
-          <li>Scan the restaurant’s On the House QR code and show your server the pass when you order, not when the bill comes.</li>
-          <li>Tip on the full bill, not on what is left after the comp.</li>
+          <li>Go on a day the offer allows. You claim the offer at the restaurant, so there is nothing to book.</li>
+          <li>Open the offer, scan the restaurant’s On the House QR code and show your server the pass when you order, not when the bill comes.</li>
+          <li>Tip on the full bill, not on what is left after the free item comes off.</li>
           <li>Ask before filming staff or other guests, and keep lights and tripods out of the way.</li>
-          <li>Tell them about allergies before you order. You can also message ahead.</li>
+          <li>Tell them about allergies before you order.</li>
           <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to On the House from the visit page.</li>
         </ul>
       </section>
@@ -101,26 +100,14 @@ export default function Guide() {
       <section id="strikes" className="cr-guide-sec">
         <h2 className="section-title">What earns a strike</h2>
         <div className="card table">
-          <div className="tr"><span>Two expired claims</span><strong>You let two claims run out unused within 90 days</strong></div>
           <div className="tr"><span>Missed post</span><strong>No post submitted before the deadline</strong></div>
         </div>
         <div className="card table">
           <div className="tr"><span>1 strike</span><strong>Suspended for 30 days</strong></div>
           <div className="tr"><span>2 strikes</span><strong>Account removed</strong></div>
         </div>
-        <p className="body-text">Not going to use a claim? Give it up from the visit page any time before it expires. That is not a strike, and the spot goes to another creator. You never need a reservation: a claim is good for 7 days on the days the restaurant allows.</p>
+        <p className="body-text">You never need a reservation and there is nothing to cancel. An offer is only claimed when you scan the restaurant’s QR code, which also starts your 48 hours to post.</p>
         <p className="small muted">Your strikes and their reasons are listed on your <Link className="inline-link" to="/profile">profile</Link>.</p>
-      </section>
-
-      <section id="codes" className="cr-guide-sec">
-        <h2 className="section-title">How follower codes build your track record</h2>
-        <ol className="cr-numbered">
-          <li><strong>You have one code.</strong> It is on your profile and stays the same for every restaurant.</li>
-          <li><strong>Share it once a post is approved.</strong> Tell followers to show the code at that restaurant. Some restaurants add a perk for followers who do, shown on the offer page.</li>
-          <li><strong>The restaurant logs it at the register.</strong> Each time counts as one customer sent.</li>
-          <li><strong>The count shows on your profile.</strong> Restaurants see “Customers sent” when you claim an offer and when they choose who to invite.</li>
-        </ol>
-        <p className="note">On the House only counts codes a restaurant logs. Views, likes and follower growth aren’t tracked.</p>
       </section>
 
       <Link className="btn dark" to="/">Browse offers</Link>

@@ -23,7 +23,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [budget, setBudget] = useState('500');
   const [description, setDescription] = useState('');
-  const [perk, setPerk] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
   const [hours, setHours] = useState('');
   const [website, setWebsite] = useState('');
@@ -44,7 +43,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     setColor(business.brand_color);
     setBudget(String(Math.round(business.monthly_budget_cents / 100)));
     setDescription(business.description ?? '');
-    setPerk(business.follower_perk ?? '');
     setPhoto(business.photo_url);
     setHours(business.hours ?? '');
     setWebsite(business.website ?? '');
@@ -81,7 +79,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
       brand_color: color,
       monthly_budget_cents: Math.max(0, Math.round(parseFloat(budget || '0') * 100)),
       description: description.trim(),
-      follower_perk: perk.trim(),
       photo_url: photo,
       hours: hours.trim(),
       website: site,
@@ -123,7 +120,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
       {description.trim() && <div className="biz-quote">{description.trim()}</div>}
       {hours.trim() && <div className="card-meta">{hours.trim()}</div>}
       {dishes.length > 0 && <div className="tags biz-tags">{dishes.slice(0, 4).map((d) => <span key={d}>{d}</span>)}</div>}
-      {perk.trim() && <div className="biz-eye-perk">Show a creator’s code and get: <strong>{perk.trim()}</strong></div>}
       <div className="card-meta">Tag {tag.startsWith('@') ? tag : '@yourspot'} in every post</div>
     </CreatorsEyeCard>
   );
@@ -194,7 +190,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
             <label className="field"><span>Area or neighborhood</span><input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Mill Ave, Tempe" maxLength={60} /></label>
             <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
-            <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #comped”.</p>
+            <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #onthehouse”.</p>
           </div>
         </details>
 
@@ -229,17 +225,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
         </details>
 
         <details className="biz-fold">
-          <summary>Perk for customers who show a code</summary>
-          <div className="biz-fold-body">
-            <label className="field"><span>Perk</span>
-              <input value={perk} onChange={(e) => setPerk(e.target.value)} maxLength={80} placeholder="e.g. Free chips and salsa" />
-              <Count n={perk.length} max={80} />
-            </label>
-            <p className="small muted biz-help">Something small, like a free side or drink. It gives a customer a reason to say which creator sent them, which is how you count them. It prints on your table card.</p>
-          </div>
-        </details>
-
-        <details className="biz-fold">
           <summary>Hours, dishes and details</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Type of place</span>
@@ -263,7 +248,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <summary>Monthly food budget</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Most food to give away in a month ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
-            <p className="small muted biz-help">A guide only{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. Home warns you if you’re about to go over it. It’s food at your menu prices, not a payment to On the House.</p>
+            <p className="small muted biz-help">A guide only{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. Home warns you if you go over it. It’s food at your menu prices, not a payment to On the House.</p>
           </div>
         </details>
 
@@ -274,7 +259,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
 
       <div className="biz-menu">
         <Link to="/how-it-works">How it works</Link>
-        <Link to="/table-card">QR code and table card</Link>
+        <Link to="/table-card">QR card</Link>
         <Link to="/staff-guide">Staff guide</Link>
         <Link to="/account">Account and password</Link>
         <button type="button" onClick={startTour}>Take the tour again</button>

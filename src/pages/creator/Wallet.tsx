@@ -103,12 +103,12 @@ export default function Wallet() {
     `On the House: food on the house${profile?.handle ? ' to @' + profile.handle : ''}`,
     ...byYear.map(([y, v]) => `${y}: ${money2(v.cents)} across ${v.visits} visit${v.visits === 1 ? '' : 's'}`),
     `All time: ${money2(total)} across ${list.length} visit${list.length === 1 ? '' : 's'}`,
-    'Each amount is the part of the bill the comp covered. Tips and anything over the comp are not included.',
+    'Each amount is the part of the bill that was on the house. Tips and anything over that are not included.',
   ].join('\n');
 
   return (
     <div className="page">
-      <Header title="My comps" />
+      <Header title="My free meals" />
       <p className="muted small">A record of the free food you've received through On the House. It isn't money you can spend.</p>
       <div className="balance-card">
         <div className="row-between"><Wordmark light /><span className="small">Creator</span></div>

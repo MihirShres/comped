@@ -4,6 +4,8 @@
   --mint: #BFD8C9;
 }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 400; font-size: var(--fs-h3); letter-spacing: -0.2px; color: var(--ink); white-space: nowrap; line-height: 1; }
+.wordmark-mark { color: var(--brand); flex: none; }
+.wordmark.light .wordmark-mark { color: var(--white); }
 .wordmark .mark-roof { stroke: var(--ink); }
 .wordmark .mark-plate { fill: var(--brand); }
 .wordmark.light { color: var(--white); font-size: var(--fs-lg); gap: 6px; }

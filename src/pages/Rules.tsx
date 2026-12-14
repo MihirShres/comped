@@ -27,24 +27,24 @@ export default function Rules() {
         <li>You must be 18 or older with a public account. Your tier comes from your follower count and can be adjusted by On the House. You see offers set for your tier or lower. Offers that need more followers are left out.</li>
         <li>You need at least 1,000 followers to claim offers.</li>
         <li>Membership is $9.99 a month after a free first month. It isn’t being charged yet.</li>
-        <li>The comp is the item the restaurant listed for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and the tip are yours to pay.</li>
+        <li>The free meal is the item the restaurant listed for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and the tip are yours to pay.</li>
         <li>Post within 48 hours of your visit, tag the restaurant, and keep videos up for 30 days.</li>
-        <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #comped", say or show it in the video, and put it on screen in each Story.</li>
+        <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #onthehouse", say or show it in the video, and put it on screen in each Story.</li>
         <li>Reviews are your honest opinion. On the House can ask for one fix if a requirement is missing, never for a nicer review.</li>
-        <li>No reservation needed. A claim is good for 7 days; walk in on a day the restaurant allows and scan its On the House QR code in the app when you order. If you won’t use the claim, give it up.</li>
-        <li>A missed post is a strike. Letting two claims expire unused within 90 days is also a strike. One strike suspends you for 30 days; a second removes you.</li>
-        <li>Until your first post is approved you can hold one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on comps.</li>
+        <li>No reservation and no claiming ahead. Walk in on a day the restaurant allows, open its offer and scan its On the House QR code in the app when you order. That scan claims the offer, so only scan once you are there.</li>
+        <li>A missed post is a strike. One strike suspends you for 30 days; a second removes you.</li>
+        <li>Until your first post is approved you can hold one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on free meals.</li>
         <li>A free meal in exchange for a post may count as taxable income. Check with a tax professional.</li>
       </ul>
 
       <h2 className="section-title" id="restaurants">For restaurants</h2>
       <ul className="rules">
         <li>For each offer, pick what the creator posts (a Story, a Reel, a TikTok, or a TikTok and a Story) and, for each follower count you want, the menu item they get and its menu price. Creators with fewer followers than your lowest level never see the offer. Bigger creators can claim it and get the item for the highest level you listed.</li>
-        <li>Keep your On the House QR card where creators order. A creator scans it in the app and shows staff a live pass with the item to comp. Take that item off at your own register.</li>
+        <li>Keep your On the House QR card where creators order. A creator scans it in the app and shows staff a live pass with the item that is on the house. Take that item off at your own register.</li>
         <li>You don't review posts. On the House checks each one, and it's approved automatically within 72 hours. Tell On the House if something looks wrong.</li>
         <li>Restaurants don’t pay On the House. Your only cost is the food.</li>
         <li>You may repost the content on your own social pages with credit. Using it in paid ads needs the creator's agreement.</li>
-        <li>You may not ask for a positive review, and you must honor an active claim on the days your offer allows.</li>
+        <li>You may not ask for a positive review, and you must honor a creator’s live pass on the days your offer allows.</li>
       </ul>
 
       <nav className="link-row small" aria-label="More information">

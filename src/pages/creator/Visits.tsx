@@ -8,10 +8,10 @@ import { nextAction, useNow } from '../../components/creator/shared';
 type TabKey = 'upcoming' | 'post' | 'review' | 'past';
 
 const TABS: { key: TabKey; label: string; empty: string }[] = [
-  { key: 'upcoming', label: 'Active claims', empty: 'No active claims. Claim an offer on Discover to get one.' },
+  { key: 'upcoming', label: 'Active claims', empty: 'No active claims.' },
   { key: 'post', label: 'To post', empty: 'Nothing to post. After a visit, your post shows here with its deadline.' },
   { key: 'review', label: 'In review', empty: 'No posts waiting on a restaurant.' },
-  { key: 'past', label: 'Past', empty: 'Finished visits and claims you gave up show here.' },
+  { key: 'past', label: 'Past', empty: 'Finished visits show here.' },
 ];
 
 const tabOf = (c: Claim): TabKey =>
@@ -49,6 +49,8 @@ export default function Visits() {
   const tab: TabKey = picked ?? (groups.post.length ? 'post' : groups.upcoming.length ? 'upcoming' : groups.review.length ? 'review' : 'past');
   const list = groups[tab];
   const current = TABS.find((t) => t.key === tab)!;
+  // Offers are claimed at the restaurant now, so the held-claims tab only shows if an old one is still open.
+  const tabs = TABS.filter((t) => t.key !== 'upcoming' || groups.upcoming.length > 0);
 
   return (
     <div className="page">
@@ -57,11 +59,11 @@ export default function Visits() {
       {claims === null ? (
         <Spinner />
       ) : claims.length === 0 ? (
-        <Empty title="No visits yet" body="Claim an offer on Discover and it'll show up here." action={<Link className="btn secondary inline" to="/">Browse offers</Link>} />
+        <Empty title="No visits yet" body="Scan a restaurant's QR code from one of its offers and the visit shows up here." action={<Link className="btn secondary inline" to="/">Browse offers</Link>} />
       ) : (
         <>
           <div className="tabs-line cr-tabs" role="tablist" aria-label="Visits by stage">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button key={t.key} type="button" role="tab" id={'visits-tab-' + t.key} aria-selected={tab === t.key} aria-controls="visits-panel" className={tab === t.key ? 'on' : ''} onClick={() => setPicked(t.key)}>
                 {t.label} <span className="cr-count" aria-label={`${groups[t.key].length} visits`}>{groups[t.key].length}</span>
               </button>

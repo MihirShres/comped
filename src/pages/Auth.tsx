@@ -79,7 +79,7 @@ export default function AuthPage() {
         <p className="muted">
           {mode === 'signin'
             ? 'Sign in the same way you joined.'
-            : role === 'business' ? 'List your restaurant and post your first offer in a few minutes.' : 'Add your handle next, then start claiming comps.'}
+            : role === 'business' ? 'List your restaurant and post your first offer in a few minutes.' : 'Add your handle next, then start claiming free meals.'}
         </p>
       </div>
 

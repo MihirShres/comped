@@ -229,7 +229,7 @@ export default function NewOffer() {
                 ))}
               </div>
             </div>
-            <p className="small muted">No bookings. A claim lasts 7 days, and the creator walks in on one of these days.</p>
+            <p className="small muted">No bookings. Creators walk in on these days and claim it by scanning your QR code. A spot is used only when they scan.</p>
             <details className="biz-fold plain" open={!!(notes || visitNote) || undefined}>
               <summary>Add a note for creators (optional)</summary>
               <div className="biz-fold-body">
