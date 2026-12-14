@@ -15,15 +15,15 @@ export default function StaffGuide() {
 
       <section className="card pad">
         <h2 className="biz-card-title">What a Comped visit is</h2>
-        <p className="body-text">A local creator claimed a free meal here through Comped. In return they post about us within 48 hours. They can walk in on any day our offer allows, with no reservation, and show a 6-character visit code on their phone. Some will send a heads-up first, which shows on the dashboard.</p>
+        <p className="body-text">A local creator claimed a free meal here through Comped. In return they post about us within 48 hours. They can walk in on any day our offer allows, with no reservation. They check themselves in by scanning our Comped QR card. Some will send a heads-up first, which shows on the dashboard.</p>
       </section>
 
       <section className="card pad">
-        <h2 className="biz-card-title">Three steps at the table</h2>
+        <h2 className="biz-card-title">What to do at the table</h2>
         <ol className="how">
-          <li><span className="how-n" aria-hidden="true">1</span><div><strong>Ask for the visit code</strong><p>The creator shows it on their phone. Serve them like any other guest.</p></div></li>
-          <li><span className="how-n" aria-hidden="true">2</span><div><strong>Open Comped → Redeem</strong><p>Type the code and the bill total before tip. Leave alcohol out of the total.</p></div></li>
-          <li><span className="how-n" aria-hidden="true">3</span><div><strong>Take the amount off</strong><p>The screen says how much to take off and what the guest pays. Apply that as a discount at the register.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">1</span><div><strong>The creator scans our QR card</strong><p>They do it in the Comped app when they order. Point them to the card if they ask.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">2</span><div><strong>Look at their phone</strong><p>A green Comped pass shows our name, their handle, the item to comp and a clock that ticks every second.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">3</span><div><strong>Take that item off the bill</strong><p>Comp the item the pass names at the register. There is nothing to type into Comped.</p></div></li>
         </ol>
       </section>
 
@@ -32,7 +32,7 @@ export default function StaffGuide() {
         <div className="biz-two">
           <div>
             <div className="biz-label">Covered</div>
-            <ul className="rules tight"><li>The item listed for that visit</li><li>Up to its menu price, shown when you enter the code</li></ul>
+            <ul className="rules tight"><li>The item named on the pass</li><li>Its menu price is shown under it</li></ul>
           </div>
           <div>
             <div className="biz-label">Guest pays</div>
@@ -42,12 +42,12 @@ export default function StaffGuide() {
       </section>
 
       <section className="card pad">
-        <h2 className="biz-card-title">If the code doesn't work</h2>
+        <h2 className="biz-card-title">If something looks off</h2>
         <ul className="rules tight">
-          <li>Read it back one character at a time. Zero and the letter O are easy to swap.</li>
-          <li>“Already used” means the visit was redeemed before. Each code works once.</li>
-          <li>“No visit with that code” means the code is for a different restaurant, was given up, or was typed wrong. “This code expired” means it is more than 7 days old.</li>
-          <li>Still stuck? Get a manager. Don't comp the meal without a code that redeems.</li>
+          <li>The clock on the pass must be moving and show the right time. A still picture is a screenshot, not a pass.</li>
+          <li>The pass must show our restaurant’s name. Each claim checks in once and the pass stays up for 3 hours.</li>
+          <li>If their scan fails, the app tells them why: no claim here, or the claim is more than 7 days old.</li>
+          <li>Still stuck? Get a manager. Don't comp the meal without a live pass. Every check-in is listed on the Redeem tab.</li>
         </ul>
       </section>
 
@@ -62,14 +62,14 @@ export default function StaffGuide() {
 
       <section className="card pad">
         <h2 className="biz-card-title">If a creator never comes in</h2>
-        <p className="body-text">Nothing to do. A code lasts 7 days. If the creator doesn’t use it, it expires by itself and the spot goes back to other creators. A creator who lets two codes expire within 90 days gets a strike automatically.</p>
+        <p className="body-text">Nothing to do. A claim lasts 7 days. If the creator doesn’t use it, it expires by itself and the spot goes back to other creators. A creator who lets two claims expire within 90 days gets a strike automatically.</p>
       </section>
 
       <div className="biz-no-print stack">
         <button type="button" className="btn secondary" onClick={() => window.print()}>Print this guide</button>
         <div className="btn-row">
           <Link className="btn dark" to="/redeem">Go to Redeem</Link>
-          <Link className="btn secondary" to="/table-card">Table card</Link>
+          <Link className="btn secondary" to="/table-card">QR and table cards</Link>
         </div>
       </div>
     </div>

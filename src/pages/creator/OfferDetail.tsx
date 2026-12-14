@@ -182,13 +182,13 @@ export default function OfferDetail() {
             <dt>Alcohol and tip</dt>
             <dd>Neither is covered. Bring a card for both.</dd>
             <dt>{offer.post_window_hours} hours to post</dt>
-            <dd>The clock starts when the restaurant enters your code. Submit the link in Comped before it runs out.</dd>
+            <dd>The clock starts when you scan the restaurant’s QR code to check in. Submit the link in Comped before it runs out.</dd>
             <dt>One fix</dt>
             <dd>Comped checks the post for the tag and disclosure. It's approved automatically within 72 hours.</dd>
             <dt>Strikes</dt>
-            <dd>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike is a 30-day suspension. Two and your account is removed.</dd>
+            <dd>A missed post is a strike, and so is letting two claims expire unused within 90 days. One strike is a 30-day suspension. Two and your account is removed.</dd>
             <dt>If you can’t go</dt>
-            <dd>Your code is good for 7 days. If you won’t use it, give it up from the visit page so the spot can go to someone else. Letting two codes expire within 90 days is a strike.</dd>
+            <dd>Your claim is good for 7 days. If you won’t use it, give it up from the visit page so the spot can go to someone else. Letting two claims expire within 90 days is a strike.</dd>
           </dl>
         </details>
       </div>
@@ -218,11 +218,11 @@ export default function OfferDetail() {
           <h2 className="section-title">When you can go</h2>
           <div className="card table">
             <div className="tr"><span>Walk in</span><strong>{openDays ? openDays : 'Any day they’re open'}</strong></div>
-            <div className="tr"><span>Your code lasts</span><strong>7 days from when you claim</strong></div>
+            <div className="tr"><span>Your claim lasts</span><strong>7 days from when you claim</strong></div>
             {offer.visit_note && <div className="tr"><span>From the restaurant</span><strong>{offer.visit_note}</strong></div>}
             {b.hours && <div className="tr"><span>Hours</span><strong>{b.hours}</strong></div>}
           </div>
-          <p className="small muted">No reservation needed. Claim the offer, walk in on a day above, and show your code. If you won’t use it, give the code up so another creator can have the spot. Letting two codes expire within 90 days is a strike.</p>
+          <p className="small muted">No reservation needed. Claim the offer, walk in on a day above, and scan the restaurant’s Comped QR code when you order. If you won’t use it, give the claim up so another creator can have the spot. Letting two claims expire within 90 days is a strike.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
           {!eligible && <p className="note warn">This offer needs more followers than you have.</p>}
           {tooSmall && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
@@ -231,7 +231,7 @@ export default function OfferDetail() {
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
             <button className="btn dark" disabled={busy || left <= 0 || b.is_demo || !eligible || blocked || tooSmall} onClick={claim}>
-              {busy ? 'Claiming…' : 'Claim and get my code'}
+              {busy ? 'Claiming…' : 'Claim this offer'}
             </button>
           </div>
         </>

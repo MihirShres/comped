@@ -5,6 +5,7 @@ import { useAuth } from '../../auth';
 import { CopyButton, ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
 import { dayRange } from '../../components/creator/shared';
 import Thread from '../../components/Thread';
+import CompPass, { passLive } from '../../components/creator/CompPass';
 import { fmtLeft, useNow } from '../../components/creator/shared';
 
 // Warns, without blocking, when the link doesn't look like a post the restaurant can open.
@@ -45,6 +46,7 @@ export default function VisitDetail() {
   const [reported, setReported] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const now = useNow(30000);
+  const showPass = !!c && passLive(c, now);
 
   const load = useCallback(() => {
     if (!id) return;
@@ -114,14 +116,13 @@ export default function VisitDetail() {
   const b = c.businesses!;
   const o = c.offers!;
   const deadline = postDeadline(c);
-  const covered = c.bill_cents != null ? Math.min(c.bill_cents, c.comp_cents) : null;
   const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
   const visited = !['booked', 'cancelled', 'expired', 'no_show'].includes(c.status);
   const days = dayRange(o.visit_days);
   const live = ['booked', 'redeemed', 'submitted', 'changes_requested'].includes(c.status);
   const steps = [
     { label: 'Offer claimed', done: true, at: stamp(c.created_at), hint: '' },
-    { label: 'Show your code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: c.status === 'booked' ? expiresLabel(c.visit_at) + '. No reservation needed' : '' },
+    { label: 'Scan the QR code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: c.status === 'booked' ? expiresLabel(c.visit_at) + '. No reservation needed' : '' },
     { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status), at: stamp(c.submitted_at), hint: c.status === 'changes_requested' ? 'Make the one fix and resubmit' : `Within ${o.post_window_hours} hours of the visit` },
     { label: 'Approved', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'Comped checks it. Approved automatically within 72 hours' },
   ];
@@ -134,11 +135,13 @@ export default function VisitDetail() {
     <div className="page">
       <Header title={b.name} back="/visits" kicker={<span className="kicker-row"><Logo business={b} size={22} />{visitWhen(c)}</span>} right={<StatusPill status={c.status} />} />
 
+      {showPass && <CompPass c={c} handle={profile?.handle} />}
       {c.status === 'booked' && (
-        <div className="code-card">
-          <div className="small muted">Show this code to your server</div>
-          <div className="code" aria-label={'Code ' + c.code.split('').join(' ')}>{c.code}</div>
-          <div className="small muted">{c.comp_item ? `You get ${c.comp_item}, up to ${money2(c.comp_cents)} off your bill.` : `Covers up to ${money2(c.comp_cents)} of your bill.`} Tip is on you.</div>
+        <div className="cr-checkin-card">
+          <strong>Check in when you order</strong>
+          <div className="small muted">Scan the Comped QR code at {b.name}. Your phone turns into a pass to show your server.</div>
+          <Link className="btn" to="/scan">Scan to check in</Link>
+          <div className="small muted">{c.comp_item ? `You get ${c.comp_item} (menu price ${money2(c.comp_cents)}).` : `Covers up to ${money2(c.comp_cents)} of your bill.`} Tip is on you.</div>
           <div className="small muted">{expiresLabel(c.visit_at)}{days ? ` · Walk in ${days}` : ''}</div>
         </div>
       )}
@@ -147,7 +150,7 @@ export default function VisitDetail() {
         <div className="card pad">
           <strong>{comingToday(c) ? 'They know you’re coming today' : 'Going today?'}</strong>
           {comingToday(c) ? (
-            <p className="small muted" role="status">{b.name} got a heads-up{c.coming_note ? `: “${c.coming_note}”` : ''}. Just show your code when you order.</p>
+            <p className="small muted" role="status">{b.name} got a heads-up{c.coming_note ? `: “${c.coming_note}”` : ''}. Scan their Comped QR code when you order.</p>
           ) : (
             <>
               <p className="small muted">Optional. A heads-up helps the restaurant, but you can also just walk in.</p>
@@ -166,9 +169,9 @@ export default function VisitDetail() {
         <div className="card pad">
           <strong>Before you go</strong>
           <ul className="rules tight">
-            <li>{c.comp_item ? `Your comp is ${c.comp_item}, up to ${money2(c.comp_cents)}.` : `Covers food and non-alcoholic drinks up to ${money2(c.comp_cents)}.`} Bring a card for the rest and the tip.</li>
+            <li>{c.comp_item ? `Your comp is ${c.comp_item}.` : `Covers food and non-alcoholic drinks up to ${money2(c.comp_cents)}.`} Bring a card for the rest and the tip.</li>
             <li>Film while you’re there: the food, the space, one clip of you eating.</li>
-            <li>Not going to use it? Give the code up below so another creator gets the spot. Letting two codes expire within 90 days is a strike.</li>
+            <li>Not going to use it? Give the claim up below so another creator gets the spot. Letting two claims expire within 90 days is a strike.</li>
           </ul>
         </div>
       )}
@@ -188,14 +191,6 @@ export default function VisitDetail() {
           </li>
         ))}
       </ol>
-
-      {covered != null && (
-        <div className="card table">
-          <div className="tr"><span>Your bill</span><span>{money2(c.bill_cents)}</span></div>
-          <div className="tr"><span>Covered by comp</span><strong className="brand">−{money2(covered)}</strong></div>
-          <div className="tr total"><span>You paid</span><strong>{money2((c.bill_cents ?? 0) - covered)} + tip</strong></div>
-        </div>
-      )}
 
       {c.status === 'changes_requested' && c.review_note && (
         <div className="note warn"><strong>The restaurant asked for one fix:</strong> {c.review_note}</div>
@@ -276,16 +271,16 @@ export default function VisitDetail() {
         <>
           <ErrorNote msg={error} />
           {confirming ? (
-            <div className="card pad cr-confirm" role="group" aria-label="Confirm giving up the code">
-              <strong>Give up this code?</strong>
-              <p className="small muted">Your spot at {b.name} opens up for another creator. There’s no penalty for giving a code up before it expires.</p>
+            <div className="card pad cr-confirm" role="group" aria-label="Confirm giving up the claim">
+              <strong>Give up this claim?</strong>
+              <p className="small muted">Your spot at {b.name} opens up for another creator. There’s no penalty for giving a claim up before it expires.</p>
               <div className="btn-row cr-btn-row">
-                <button type="button" className="btn secondary" onClick={() => setConfirming(false)}>Keep my code</button>
+                <button type="button" className="btn secondary" onClick={() => setConfirming(false)}>Keep my claim</button>
                 <button type="button" className="btn danger-btn" onClick={() => { cancel(); refresh(); }}>Yes, give it up</button>
               </div>
             </div>
           ) : (
-            <button type="button" className="link-btn danger" onClick={() => setConfirming(true)}>I won’t use this code</button>
+            <button type="button" className="link-btn danger" onClick={() => setConfirming(true)}>I won’t use this claim</button>
           )}
         </>
       )}

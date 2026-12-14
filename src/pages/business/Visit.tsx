@@ -11,12 +11,12 @@ interface Step { label: string; at: string | null; state: 'done' | 'next' | 'tod
 // The visit as a list of steps, with times where the database has them.
 function timeline(c: Claim, deadline: Date | null): Step[] {
   const steps: Step[] = [{ label: 'Claimed', at: c.created_at, state: 'done', note: c.status === 'booked' ? expiresLabel(c.visit_at) + '. They can walk in any open day.' : undefined }];
-  if (c.status === 'cancelled') return [...steps, { label: 'Code given up', at: null, state: 'bad', note: 'The creator gave the code up. No comp was used.' }];
-  if (c.status === 'expired') return [...steps, { label: 'Expired', at: null, state: 'bad', note: c.redeemed_at ? undefined : 'The code wasn’t used within 7 days. The spot reopened.' }];
+  if (c.status === 'cancelled') return [...steps, { label: 'Claim given up', at: null, state: 'bad', note: 'The creator gave the claim up. No comp was used.' }];
+  if (c.status === 'expired') return [...steps, { label: 'Expired', at: null, state: 'bad', note: c.redeemed_at ? undefined : 'The claim wasn’t used within 7 days. The spot reopened.' }];
   if (c.status === 'no_show') return [...steps, { label: 'No-show', at: null, state: 'bad', note: 'The creator got a strike. No comp was used.' }];
 
   const redeemed = !!c.redeemed_at;
-  steps.push({ label: 'Redeemed at the table', at: c.redeemed_at, state: redeemed ? 'done' : 'next', note: redeemed ? undefined : 'Enter their code on the Redeem tab when they arrive.' });
+  steps.push({ label: 'Checked in at the restaurant', at: c.redeemed_at, state: redeemed ? 'done' : 'next', note: redeemed ? undefined : 'They scan your QR card when they order and show staff their pass. Nothing for you to enter.' });
 
   if (c.status === 'no_post') {
     steps.push({ label: 'No post', at: null, state: 'bad', note: 'The creator did not post in time and got a strike.' });
@@ -109,7 +109,7 @@ export default function BusinessVisit() {
       <div className="card table">
         <div className="tr"><span>They post</span><strong>{c.offers?.deliverables}</strong></div>
         <div className="tr"><span>Comp</span><strong>{compText(c)}</strong></div>
-        {covered != null && <div className="tr"><span>Bill / comped</span><strong>{money2(c.bill_cents)} / {money2(covered)}</strong></div>}
+        {covered != null && <div className="tr"><span>Comped</span><strong>{money2(covered)}</strong></div>}
         {deadline && ['redeemed', 'changes_requested'].includes(c.status) && <div className="tr"><span>Post due</span><strong>{fmtWhen(deadline.toISOString())}</strong></div>}
       </div>
 
@@ -133,7 +133,7 @@ export default function BusinessVisit() {
       </section>
 
       {comingToday(c) && <p className="note good" role="status">{handle} said they’re coming in today{c.coming_note ? `: “${c.coming_note}”` : ''}.</p>}
-      {c.status === 'booked' && <Link to="/redeem" className="btn dark">Enter their code when they arrive</Link>}
+      {c.status === 'booked' && <Link to="/table-card" className="btn dark">Open your check-in QR code</Link>}
       {c.status === 'submitted' && <Link to="/reviews" className="btn dark">Review their post</Link>}
       {c.post_url?.startsWith('https://') && <a className="btn secondary" href={c.post_url} target="_blank" rel="noreferrer">Open post ↗</a>}
 

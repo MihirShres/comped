@@ -209,7 +209,7 @@ export default function Discover() {
             <Link to={`/visits/${booked.id}`} className="cr-next-card">
               <Thumb business={booked.businesses} size={48} />
               <span className="cr-next-main">
-                <span className="cr-next-kicker">Your active code</span>
+                <span className="cr-next-kicker">Your active claim</span>
                 <span className="cr-next-title">{booked.businesses.name}</span>
                 <span className="cr-next-meta">{expiresLabel(booked.visit_at)} · Walk in any open day</span>
               </span>

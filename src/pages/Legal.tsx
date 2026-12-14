@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Header } from '../ui';
 
-const UPDATED = 'December 10, 2026';
+const UPDATED = 'December 13, 2026';
 
 const SECTIONS = {
   terms: ['What Comped is', 'Who can use it', 'The deal each visit', 'Honest posts and disclosure', 'Content', 'Strikes and removal', 'Fees', 'Taxes', 'No guarantees', 'Changes'],
@@ -34,7 +34,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="content">Content</h2>
           <p>Creators own their posts. By posting through Comped, a creator lets the restaurant repost that content on its own social pages with credit. Paid ads need the creator’s separate agreement.</p>
           <h2 id="strikes-and-removal">Strikes and removal</h2>
-          <p>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
+          <p>A missed post is a strike, and so is letting two claims expire unused within 90 days. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
           <h2 id="fees">Fees</h2>
           <p>Restaurants don’t pay Comped. Creators pay a membership of $9.99 a month after a free first month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
           <h2 id="taxes">Taxes</h2>
@@ -47,9 +47,9 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
       ) : (
         <>
           <h2 id="what-we-collect">What we collect</h2>
-          <p>Your name, email and password (stored hashed by our sign-in provider). For creators: handle, platform, follower count, city and bio. For restaurants: business details and photos you upload. For visits: when the offer was claimed and used, the bill amount the restaurant enters, your post link, messages, ratings and reports.</p>
+          <p>Your name, email and password (stored hashed by our sign-in provider). For creators: handle, platform, follower count, city and bio. For restaurants: business details and photos you upload. For visits: when the offer was claimed and used, the item comped and its menu price, your post link, messages, ratings and reports.</p>
           <h2 id="what-others-can-see">What others can see</h2>
-          <p>Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts, strikes and how many customers used their code. Only the two sides of a visit can see its messages, bill and code. Your email is never shown to other users.</p>
+          <p>Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts, strikes and how many customers used their code. Only the two sides of a visit can see its messages and details. Your email is never shown to other users.</p>
           <h2 id="how-we-use-it">How we use it</h2>
           <p>To run visits, enforce the rules, show track records, and contact you about your account. We don’t sell your data and we don’t run ads.</p>
           <h2 id="where-it-lives">Where it lives</h2>

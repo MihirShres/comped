@@ -8,10 +8,10 @@ import { nextAction, useNow } from '../../components/creator/shared';
 type TabKey = 'upcoming' | 'post' | 'review' | 'past';
 
 const TABS: { key: TabKey; label: string; empty: string }[] = [
-  { key: 'upcoming', label: 'Active codes', empty: 'No active codes. Claim an offer on Discover to get one.' },
+  { key: 'upcoming', label: 'Active claims', empty: 'No active claims. Claim an offer on Discover to get one.' },
   { key: 'post', label: 'To post', empty: 'Nothing to post. After a visit, your post shows here with its deadline.' },
   { key: 'review', label: 'In review', empty: 'No posts waiting on a restaurant.' },
-  { key: 'past', label: 'Past', empty: 'Finished visits and codes you gave up show here.' },
+  { key: 'past', label: 'Past', empty: 'Finished visits and claims you gave up show here.' },
 ];
 
 const tabOf = (c: Claim): TabKey =>

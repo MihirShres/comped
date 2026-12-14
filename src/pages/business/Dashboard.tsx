@@ -46,7 +46,7 @@ export default function Dashboard() {
   const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0;
   const upcoming = all.filter((c) => c.status === 'booked');
   const toReview = all.filter((c) => c.status === 'submitted');
-  // Active codes haven't used any credit yet, but each one can use up to its comp amount.
+  // Active claims haven't used any credit yet, but each one can use up to its comp amount.
   const committed = upcoming.reduce((s, c) => s + c.comp_cents, 0);
   const committedPct = budget > 0 ? Math.max(0, Math.min(100 - pct, Math.round((committed / budget) * 100))) : 0;
   const over = used + committed - budget;
@@ -99,7 +99,7 @@ export default function Dashboard() {
             <span className="small muted">{new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</span>
           </div>
           {todayVisits.length === 0 && toReview.length === 0 && (
-            <p className="small muted">No creator has said they’re coming today, and no new posts. Creators with an active code can still walk in.</p>
+            <p className="small muted">No creator has said they’re coming today, and no new posts. Creators with an active claim can still walk in.</p>
           )}
           {todayVisits.length > 0 && (
             <div className="biz-today-list">
@@ -138,18 +138,18 @@ export default function Dashboard() {
       <div className="card pad">
         <div className="row-between"><span className="muted small">Food credit remaining this month</span></div>
         <div className="big-number dark">{money(Math.max(0, budget - used))} <span className="muted unit">of {money(budget)}</span></div>
-        <div className="biz-budget-bar" role="img" aria-label={`${money(used)} used and ${money(committed)} in active codes, out of a ${money(budget)} monthly budget`}>
+        <div className="biz-budget-bar" role="img" aria-label={`${money(used)} used and ${money(committed)} in active claims, out of a ${money(budget)} monthly budget`}>
           <div className="biz-used" style={{ width: pct + '%' }} />
           <div className="biz-committed" style={{ width: committedPct + '%' }} />
         </div>
         <div className="biz-budget-key">
           <span><i className="biz-key-used" aria-hidden="true" />Used <strong>{money(used)}</strong></span>
-          <span><i className="biz-key-committed" aria-hidden="true" />Active codes, not yet used <strong>{money(committed)}</strong></span>
+          <span><i className="biz-key-committed" aria-hidden="true" />Active claims, not yet used <strong>{money(committed)}</strong></span>
         </div>
-        {committed > 0 && <p className="small muted">This is the most {upcoming.length === 1 ? 'the 1 active code' : `the ${upcoming.length} active codes`} could use. A code only uses credit when you redeem it.</p>}
+        {committed > 0 && <p className="small muted">This is the most {upcoming.length === 1 ? 'the 1 active claim' : `the ${upcoming.length} active claims`} could use. A claim only uses credit when the creator checks in.</p>}
         {over > 0 && (
           <p className="note warn" role="status">
-            Used plus active codes is {money(over)} over your {money(budget)} monthly budget. Pause an offer or raise the budget in <Link className="inline-link" to="/settings">Settings</Link>.
+            Used plus active claims is {money(over)} over your {money(budget)} monthly budget. Pause an offer or raise the budget in <Link className="inline-link" to="/settings">Settings</Link>.
           </p>
         )}
       </div>
@@ -165,26 +165,26 @@ export default function Dashboard() {
         <section className="card pad" aria-labelledby="weeks-title">
           <h2 id="weeks-title" className="biz-card-title">Last 8 weeks</h2>
           <WeeklyBars weeks={weeks} a={visitsByWeek} b={codesByWeek} aLabel="Visits" bLabel="Customers from codes" caption="Visits redeemed and customers from codes, per week, for the last 8 weeks" />
-          <p className="small muted">Visits are counted when redeemed. Customers are counted each time you log a follower code.</p>
+          <p className="small muted">Visits are counted when the creator checks in. Customers are counted each time you log a follower code.</p>
         </section>
       )}
 
       <div className="shortcut-grid">
         <Link to="/results" className="card pad shortcut"><strong>Results</strong><span className="small muted">Posts and customers per creator</span></Link>
         <Link to="/creators" className="card pad shortcut"><strong>Find creators</strong><span className="small muted">Browse track records and invite</span></Link>
-        <Link to="/table-card" className="card pad shortcut"><strong>Table card</strong><span className="small muted">Print a sign that asks for codes</span></Link>
+        <Link to="/table-card" className="card pad shortcut"><strong>QR and table cards</strong><span className="small muted">Print your check-in QR code</span></Link>
         <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
       </div>
       <InstallHint />
 
-      <h2 className="section-title">Active codes</h2>
-      {upcoming.length > 0 && <p className="small muted">These creators claimed an offer and can walk in any open day until their code expires. Unused codes expire on their own and the spot reopens.</p>}
+      <h2 className="section-title">Active claims</h2>
+      {upcoming.length > 0 && <p className="small muted">These creators claimed an offer and can walk in any open day until their claim expires. Unused claims expire on their own and the spot reopens.</p>}
       <ErrorNote msg={error} />
       {claims === null ? (
         <Spinner />
       ) : upcoming.length === 0 ? (
         <Empty
-          title={activeOffers ? 'No active codes yet' : 'Post your first offer'}
+          title={activeOffers ? 'No active claims yet' : 'Post your first offer'}
           body={activeOffers ? 'When creators claim your offer, they appear here until they come in.' : 'Make an offer and nearby creators can claim it right away.'}
           action={!activeOffers ? <Link className="btn dark inline" to="/offers/new">Create an offer</Link> : undefined}
         />

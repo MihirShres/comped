@@ -188,7 +188,7 @@ export default function NewOffer() {
         <label className="field"><span>Times to avoid (optional)</span>
           <input value={visitNote} onChange={(e) => setVisitNote(e.target.value)} maxLength={160} placeholder="e.g. Not Fri or Sat after 6pm. Before 5pm is best." />
         </label>
-        <p className="small muted">Creators don’t book a time. They get a code that lasts 7 days and walk in on the days above. Some will send a heads-up first, which shows on your dashboard.</p>
+        <p className="small muted">Creators don’t book a time. Their claim lasts 7 days and they walk in on the days above. Some will send a heads-up first, which shows on your dashboard.</p>
 
         <label className="field"><span>Notes for creators (optional)</span>
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={400} rows={3} placeholder="e.g. Try the birria tacos. Table for two max." />
