@@ -35,6 +35,7 @@ import CreatorPublic from './pages/CreatorPublic';
 import Onboarding from './pages/creator/Onboarding';
 import RequestRestaurant from './pages/creator/Request';
 import FinishSignup from './pages/FinishSignup';
+import HowItWorks from './pages/business/HowItWorks';
 import { Tour } from './tour';
 
 export default function App() {
@@ -94,6 +95,7 @@ export default function App() {
           <Route path="/help" element={<Help />} />
           <Route path="/for-restaurants" element={<ForRestaurants />} />
           <Route path="/for-creators" element={<ForCreators />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="*" element={<BusinessSetup />} />
           </Routes>
         </div>
@@ -114,6 +116,7 @@ export default function App() {
           <Route path="/table-card" element={<TableCard />} />
           <Route path="/staff-guide" element={<StaffGuide />} />
           <Route path="/creators" element={<Creators />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/account" element={<Account />} />
           <Route path="/creator/:id" element={<CreatorPublic />} />
           <Route path="/inbox" element={<Inbox />} />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, DAY_LABELS, errMsg, LEVEL_NAMES, levelReward, type ClaimStatus, type Offer } from '../../lib';
+import { supabase, money, errMsg, LEVEL_NAMES, levelReward, type ClaimStatus, type Offer } from '../../lib';
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Spinner } from '../../ui';
 
@@ -45,59 +45,60 @@ export default function Offers() {
 
   return (
     <div className="page">
-      <Header title="Offers" right={<Link to="/offers/new" className="btn small dark">+ New</Link>} />
+      <Header title="Offers" />
       <ErrorNote msg={error} />
       {offers === null ? (
         <Spinner />
       ) : offers.length === 0 ? (
-        <Empty title="No offers yet" body="Create one and nearby creators can claim it." action={<Link className="btn dark inline" to="/offers/new">Create an offer</Link>} />
+        <Empty title="No offers yet" body="An offer is a free menu item a creator gets for posting about you." action={<Link className="btn brand-btn inline" to="/offers/new">Make an offer</Link>} />
       ) : (
-        <div className="stack">
-          {offers.map((o) => {
-            const tiers = (o.tiers ?? [1, 2, 3]).slice().sort();
-            const n = counts.get(o.id) ?? { booked: 0, visited: 0, approved: 0, cancelled: 0 };
-            const left = Math.max(0, o.spots_total - o.spots_claimed);
-            const pct = o.spots_total > 0 ? Math.min(100, Math.round((o.spots_claimed / o.spots_total) * 100)) : 0;
-            return (
-              <div key={o.id} className={'card pad offer-card' + (o.active ? '' : ' paused')}>
-                <div className="row-between">
-                  <div className="row-title">{o.deliverables}</div>
-                  <span className={'pill ' + (o.active ? 'pill-approved' : 'pill-cancelled')}>{o.active ? (left === 0 ? 'Full' : 'Live') : 'Paused'}</span>
-                </div>
-                <dl className="biz-offer-levels">
-                  {tiers.map((t) => {
-                    const r = levelReward(o, t);
-                    return <div key={t}><dt>{LEVEL_NAMES[t - 1]}</dt><dd>{r ? `${r.item} · ${money(r.cents)}` : money(o.comp_cents)}</dd></div>;
-                  })}
-                </dl>
-                <div>
-                  <div className="row-between small">
-                    <span><strong>{o.spots_claimed} of {o.spots_total}</strong> spots claimed</span>
-                    <span className="muted">{left === 0 ? 'No spots left' : `${left} left`}</span>
+        <>
+          <Link className="btn brand-btn" to="/offers/new">Make an offer</Link>
+          <div className="stack">
+            {offers.map((o) => {
+              const tiers = (o.tiers ?? [1, 2, 3]).slice().sort();
+              const n = counts.get(o.id) ?? { booked: 0, visited: 0, approved: 0, cancelled: 0 };
+              const left = Math.max(0, o.spots_total - o.spots_claimed);
+              const items = tiers.map((t) => levelReward(o, t));
+              const first = items.find(Boolean);
+              const same = items.every((r) => r && first && r.item === first.item && r.cents === first.cents);
+              return (
+                <div key={o.id} className={'card pad offer-card' + (o.active ? '' : ' paused')}>
+                  <div className="row-between">
+                    <div className="row-title">{first ? first.item : money(o.comp_cents)}{!same && first ? ' and up' : ''}</div>
+                    <span className={'pill ' + (o.active ? 'pill-approved' : 'pill-cancelled')}>{o.active ? (left === 0 ? 'Full' : 'Live') : 'Paused'}</span>
                   </div>
-                  <div className="bar biz-bar" role="progressbar" aria-valuenow={o.spots_claimed} aria-valuemin={0} aria-valuemax={o.spots_total} aria-label="Spots claimed"><div style={{ width: pct + '%' }} /></div>
+                  <div className="row-meta">For {o.deliverables} · {o.spots_claimed} of {o.spots_total} claimed</div>
+                  <div className="btn-row">
+                    <Link className="btn secondary small biz-tap" to={`/offers/${o.id}/edit`}>Edit</Link>
+                    <button className="btn secondary small biz-tap" onClick={() => toggle(o)}>{o.active ? 'Pause' : 'Resume'}</button>
+                  </div>
+                  <details className="biz-fold plain">
+                    <summary>More</summary>
+                    <div className="biz-fold-body">
+                      <dl className="biz-offer-levels">
+                        {tiers.map((t) => {
+                          const r = levelReward(o, t);
+                          return <div key={t}><dt>{LEVEL_NAMES[t - 1]} followers</dt><dd>{r ? `${r.item} · ${money(r.cents)}` : money(o.comp_cents)}</dd></div>;
+                        })}
+                        <div><dt>Walk-in days</dt><dd>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter((_, i) => o.visit_days.includes(i)).join(', ') || 'None'}</dd></div>
+                        <div><dt>Open codes</dt><dd>{n.booked}</dd></div>
+                        <div><dt>Visited</dt><dd>{n.visited}</dd></div>
+                        <div><dt>Posts approved</dt><dd>{n.approved}</dd></div>
+                        {n.cancelled > 0 && <div><dt>Codes given up</dt><dd>{n.cancelled}</dd></div>}
+                      </dl>
+                      {o.notes && <div className="small muted">“{o.notes}”</div>}
+                      <div className="btn-row wrap">
+                        <Link className="btn secondary small biz-tap" to={`/offers/new?from=${o.id}`}>Duplicate</Link>
+                        {o.active && left > 0 && <Link className="btn secondary small biz-tap" to="/creators">Invite creators</Link>}
+                      </div>
+                    </div>
+                  </details>
                 </div>
-                <dl className="biz-counts">
-                  <div><dt>Active codes</dt><dd>{n.booked}</dd></div>
-                  <div><dt>Visited</dt><dd>{n.visited}</dd></div>
-                  <div><dt>Posts approved</dt><dd>{n.approved}</dd></div>
-                </dl>
-                {n.cancelled > 0 && <div className="small muted">{n.cancelled} code{n.cancelled === 1 ? '' : 's'} given up.</div>}
-                <div className="row-meta">Creators below these follower levels don’t see this · post within {o.post_window_hours}h</div>
-                <div className="days" role="img" aria-label={'Visit days: ' + (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter((_, i) => o.visit_days.includes(i)).join(', ') || 'none')}>
-                  {DAY_LABELS.map((d, i) => <span key={i} aria-hidden="true" className={o.visit_days.includes(i) ? 'on' : ''}>{d}</span>)}
-                </div>
-                {o.notes && <div className="small muted">“{o.notes}”</div>}
-                <div className="btn-row wrap">
-                  <button className="btn secondary small biz-tap" onClick={() => toggle(o)}>{o.active ? 'Pause offer' : 'Resume offer'}</button>
-                  <Link className="btn secondary small biz-tap" to={`/offers/${o.id}/edit`}>Edit</Link>
-                  <Link className="btn secondary small biz-tap" to={`/offers/new?from=${o.id}`}>Duplicate</Link>
-                  {o.active && left > 0 && <Link className="btn secondary small biz-tap" to="/creators">Invite creators</Link>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

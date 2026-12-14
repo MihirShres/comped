@@ -1,0 +1,23 @@
+import { Header } from '../../ui';
+
+const STEPS = [
+  ['Make an offer', 'Pick a post and the menu item a creator gets for it.'],
+  ['A creator walks in', 'They show a code. You type it in with the bill and take the item off.'],
+  ['They post', 'Within 48 hours. It shows up under Posts.'],
+  ['See who came', 'When a customer shows a creator’s code, you count it. Results adds it up.'],
+];
+
+// A short video of the whole restaurant side, with the same four steps written out underneath.
+export default function HowItWorks() {
+  return (
+    <div className="page">
+      <Header title="How it works" back />
+      <video className="biz-video" controls playsInline preload="metadata" src={import.meta.env.BASE_URL + 'restaurant-walkthrough.mp4'} />
+      <ol className="biz-how">
+        {STEPS.map(([t, b], i) => (
+          <li key={t}><b aria-hidden="true">{i + 1}</b><div><strong>{t}</strong><span>{b}</span></div></li>
+        ))}
+      </ol>
+    </div>
+  );
+}

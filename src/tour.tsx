@@ -15,11 +15,11 @@ const CREATOR: Step[] = [
 ];
 
 const BUSINESS: Step[] = [
-  { route: '/', target: 'tab-home', title: 'Home', body: 'Today at a glance: who is coming in, active codes, your budget and how many customers creators sent.' },
-  { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a comp. You pick the post type, what each follower level gets, the days and how many spots.' },
-  { route: '/redeem', target: 'tab-redeem', title: 'Redeem', body: 'At the table: enter the creator’s visit code and the bill. Log follower codes here too, when a customer says a creator sent them.' },
+  { route: '/', target: 'tab-home', title: 'Home', body: 'The next thing to do, and how many visits, posts and customers you’ve had.' },
+  { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a free meal. You pick the post, the menu item, the days and how many creators.' },
+  { route: '/redeem', target: 'tab-redeem', title: 'Redeem', body: 'When a creator orders, type their code and the bill. When a customer says a creator sent them, enter that code here too.' },
   { route: '/reviews', target: 'tab-posts', title: 'Posts', body: 'Approve each post or ask for one fix. If you do nothing, it’s approved after 72 hours.' },
-  { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, hours, photos, table card and staff guide.' },
+  { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, photos, perk, budget, table card and staff guide.' },
 ];
 
 const ADMIN: Step = { route: '/admin', target: 'tab-admin', title: 'Admin', body: 'Only On the House admins see this tab. Overview, reports, leads and announcements.' };

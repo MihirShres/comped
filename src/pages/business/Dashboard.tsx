@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { compText, supabase, money, type Claim, visitWhen, comingToday } from '../../lib';
+import { compText, supabase, money, type Claim, comingToday } from '../../lib';
 import { useAuth } from '../../auth';
-import { Bell, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, StatusPill, Verified } from '../../ui';
-import { Avatar, WeeklyBars, autoApproveAt, countByWeek, lastWeeks, timeLeft } from '../../components/business/shared';
+import { Bell, ErrorNote, Logo, Spinner, Verified } from '../../ui';
+import { Avatar } from '../../components/business/shared';
 
 interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } }
 
@@ -39,203 +39,100 @@ export default function Dashboard() {
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
   const all = claims ?? [];
-  const inMonth = (iso: string | null) => !!iso && new Date(iso) >= monthStart;
-  const thisMonth = all.filter((c) => inMonth(c.redeemed_at));
+  const thisMonth = all.filter((c) => !!c.redeemed_at && new Date(c.redeemed_at) >= monthStart);
   const used = thisMonth.reduce((s, c) => s + Math.min(c.bill_cents ?? 0, c.comp_cents), 0);
   const budget = business.monthly_budget_cents;
-  const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0;
   const upcoming = all.filter((c) => c.status === 'booked');
   const toReview = all.filter((c) => c.status === 'submitted');
-  // Active codes haven't used any credit yet, but each one can use up to its comp amount.
   const committed = upcoming.reduce((s, c) => s + c.comp_cents, 0);
-  const committedPct = budget > 0 ? Math.max(0, Math.min(100 - pct, Math.round((committed / budget) * 100))) : 0;
   const over = used + committed - budget;
-  const todayVisits = upcoming.filter((c) => comingToday(c));
-  const weeks = lastWeeks(8);
-  const visitsByWeek = countByWeek(all.map((c) => c.redeemed_at), weeks);
-  const codesByWeek = countByWeek(codes.map((r) => r.created_at), weeks);
+  const today = upcoming.filter((c) => comingToday(c));
   const live = all.filter((c) => c.status === 'approved').length;
-  const toRate = all.filter((c) => c.status === 'approved' && !c.creator_rating).slice(0, 5);
-  const recent = all.filter((c) => c.status !== 'booked').sort((a, b) => +new Date(b.visit_at) - +new Date(a.visit_at)).slice(0, 6);
-  const checklist = [
-    { label: 'Add a cover photo', done: !!business.photo_url, to: '/settings' },
-    { label: 'Add hours and dishes worth ordering', done: !!business.hours && !!business.menu_highlights, to: '/settings' },
-    { label: 'Set a perk for followers who show a code', done: !!business.follower_perk, to: '/settings' },
-    { label: 'Post your first offer', done: activeOffers > 0 || all.length > 0, to: '/offers/new' },
-    { label: 'Invite a creator', done: all.length > 0, to: '/creators' },
-  ];
-  const todo = checklist.filter((t) => !t.done);
+  const toRate = all.filter((c) => c.status === 'approved' && !c.creator_rating);
+  const at = (c: Claim) => '@' + (c.profiles?.handle ?? 'creator');
+  const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+  // One thing to do at a time. The first that applies wins.
+  const next: { title: string; body: string; to: string; cta: string } =
+    activeOffers === 0 && all.length === 0
+      ? { title: 'Make your first offer', body: 'Pick a post and the menu item a creator gets for it. It takes about a minute.', to: '/offers/new', cta: 'Make an offer' }
+      : toReview.length > 0
+        ? { title: `${n(toReview.length, 'new post', 'new posts')} to look at`, body: 'If you do nothing, a post is approved on its own after 72 hours.', to: '/reviews', cta: 'See posts' }
+        : today.length > 0
+          ? { title: `${at(today[0])}${today.length > 1 ? ` and ${today.length - 1} more` : ''} coming today`, body: 'When they order, type in their code and the bill.', to: '/redeem', cta: 'Redeem a code' }
+          : upcoming.length > 0
+            ? { title: `${n(upcoming.length, 'creator', 'creators')} can walk in`, body: 'They show a code when they order. Type it in with the bill.', to: '/redeem', cta: 'Redeem a code' }
+            : toRate.length > 0
+              ? { title: `Rate ${at(toRate[0])}`, body: 'Their post is up. A rating helps other restaurants.', to: '/visit/' + toRate[0].id, cta: 'Rate' }
+              : !business.follower_perk
+                ? { title: 'Add a perk for customers', body: 'A free side or drink gives customers a reason to show a creator’s code. That is how you count them.', to: '/settings', cta: 'Add a perk' }
+                : activeOffers === 0
+                  ? { title: 'No offer is live', body: 'Creators can’t claim anything right now.', to: '/offers', cta: 'See offers' }
+                  : { title: 'You’re all set', body: 'Your offer is live. Creators can claim it and walk in.', to: '/offers', cta: 'See offers' };
 
   return (
-    <div className="page grey">
+    <div className="page">
       <header className="header">
         <div className="header-row">
           <div>
-            <div className="kicker kicker-row"><Logo business={business} size={22} />{business.name}<Verified on={business.verified} /></div>
-            <h1>{new Date().toLocaleDateString([], { month: 'long' })}</h1>
+            <div className="kicker kicker-row"><Logo business={business} size={22} />Home<Verified on={business.verified} /></div>
+            <h1>{business.name}</h1>
           </div>
           <div className="header-actions"><Bell /><Link to="/settings" className="btn small secondary" data-tour="settings">Settings</Link></div>
         </div>
       </header>
 
       {business.paused && <p className="note warn">Your listing is paused by On the House. Creators can't see your offers.</p>}
-
-      {claims !== null && todo.length > 0 && (
-        <div className="card pad">
-          <div className="row-between"><strong>Finish setting up</strong><span className="small muted">{checklist.length - todo.length} of {checklist.length} done</span></div>
-          {checklist.map((t) => (
-            <Link key={t.label} to={t.to} className={'step' + (t.done ? ' done' : '')}>
-              <span className="dot" aria-hidden="true">{t.done ? '✓' : ''}</span>
-              <span>{t.label}{t.done && <span className="sr-only"> (done)</span>}</span>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {claims !== null && (
-        <section className="card pad" aria-labelledby="today-title">
-          <div className="row-between">
-            <h2 id="today-title" className="biz-card-title">Today</h2>
-            <span className="small muted">{new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</span>
-          </div>
-          {todayVisits.length === 0 && toReview.length === 0 && (
-            <p className="small muted">No creator has said they’re coming today, and no new posts. Creators with an active code can still walk in.</p>
-          )}
-          {todayVisits.length > 0 && (
-            <div className="biz-today-list">
-              <div className="biz-label">Said they’re coming today</div>
-              {todayVisits.map((c) => (
-                <div className="biz-today-row" key={c.id}>
-                  <Link to={'/visit/' + c.id} className="row-main">
-                    <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                    <div className="row-meta">{c.coming_note ? c.coming_note + ' · ' : ''}Comp: {compText(c)}</div>
-                  </Link>
-                  <Link to="/redeem" className="btn small dark biz-tap" aria-label={`Redeem visit for @${c.profiles?.handle ?? 'creator'}`}>Redeem</Link>
-                </div>
-              ))}
-            </div>
-          )}
-          {toReview.length > 0 && (
-            <div className="biz-today-list">
-              <div className="biz-label">New posts</div>
-              {toReview.map((c) => {
-                const at = autoApproveAt(c.submitted_at);
-                return (
-                  <div className="biz-today-row" key={c.id}>
-                    <Link to={'/visit/' + c.id} className="row-main">
-                      <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                      <div className="row-meta">{at ? `Approved automatically in ${timeLeft(at)}` : 'Posted'}</div>
-                    </Link>
-                    <Link to="/reviews" className="btn small secondary biz-tap" aria-label={`See post from @${c.profiles?.handle ?? 'creator'}`}>See</Link>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      <div className="card pad">
-        <div className="row-between"><span className="muted small">Food credit remaining this month</span></div>
-        <div className="big-number dark">{money(Math.max(0, budget - used))} <span className="muted unit">of {money(budget)}</span></div>
-        <div className="biz-budget-bar" role="img" aria-label={`${money(used)} used and ${money(committed)} in active codes, out of a ${money(budget)} monthly budget`}>
-          <div className="biz-used" style={{ width: pct + '%' }} />
-          <div className="biz-committed" style={{ width: committedPct + '%' }} />
-        </div>
-        <div className="biz-budget-key">
-          <span><i className="biz-key-used" aria-hidden="true" />Used <strong>{money(used)}</strong></span>
-          <span><i className="biz-key-committed" aria-hidden="true" />Active codes, not yet used <strong>{money(committed)}</strong></span>
-        </div>
-        {committed > 0 && <p className="small muted">This is the most {upcoming.length === 1 ? 'the 1 active code' : `the ${upcoming.length} active codes`} could use. A code only uses credit when you redeem it.</p>}
-        {over > 0 && (
-          <p className="note warn" role="status">
-            Used plus active codes is {money(over)} over your {money(budget)} monthly budget. Pause an offer or raise the budget in <Link className="inline-link" to="/settings">Settings</Link>.
-          </p>
-        )}
-      </div>
-
-      <div className="stat-grid two">
-        <div className="stat white"><strong>{thisMonth.length}</strong><span>Visits this month</span></div>
-        <div className="stat white"><strong>{live}</strong><span>Posts approved</span></div>
-        <div className="stat white"><strong>{codes.length}</strong><span>Customers from codes</span></div>
-        <div className="stat white"><strong>{money(used)}</strong><span>Food on the house this month, at menu price</span></div>
-      </div>
-
-      {claims !== null && (
-        <section className="card pad" aria-labelledby="weeks-title">
-          <h2 id="weeks-title" className="biz-card-title">Last 8 weeks</h2>
-          <WeeklyBars weeks={weeks} a={visitsByWeek} b={codesByWeek} aLabel="Visits" bLabel="Customers from codes" caption="Visits redeemed and customers from codes, per week, for the last 8 weeks" />
-          <p className="small muted">Visits are counted when redeemed. Customers are counted each time you log a follower code.</p>
-        </section>
-      )}
-
-      <div className="shortcut-grid">
-        <Link to="/results" className="card pad shortcut"><strong>Results</strong><span className="small muted">Posts and customers per creator</span></Link>
-        <Link to="/creators" className="card pad shortcut"><strong>Find creators</strong><span className="small muted">Browse track records and invite</span></Link>
-        <Link to="/table-card" className="card pad shortcut"><strong>Table card</strong><span className="small muted">Print a sign that asks for codes</span></Link>
-        <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
-      </div>
-      <InstallHint />
-
-      <h2 className="section-title">Active codes</h2>
-      {upcoming.length > 0 && <p className="small muted">These creators claimed an offer and can walk in any open day until their code expires. Unused codes expire on their own and the spot reopens.</p>}
       <ErrorNote msg={error} />
-      {claims === null ? (
-        <Spinner />
-      ) : upcoming.length === 0 ? (
-        <Empty
-          title={activeOffers ? 'No active codes yet' : 'Post your first offer'}
-          body={activeOffers ? 'When creators claim your offer, they appear here until they come in.' : 'Make an offer and nearby creators can claim it right away.'}
-          action={!activeOffers ? <Link className="btn dark inline" to="/offers/new">Create an offer</Link> : undefined}
-        />
-      ) : (
-        <div className="card list-card">
-          {upcoming.map((c) => {
-            return (
-              <div className="row" key={c.id}>
-                <Avatar handle={c.profiles?.handle} />
-                <Link to={'/visit/' + c.id} className="row-main">
-                  <div className="row-title">@{c.profiles?.handle} <Rating avg={c.profiles?.rating_avg ?? null} count={c.profiles?.rating_count ?? 0} /></div>
-                  <div className="row-meta">{visitWhen(c)} · {c.offers?.deliverables} · {compText(c)}</div>
-                  <div className="row-meta">{c.profiles?.customers_sent ?? 0} customers sent · {c.profiles?.posts_approved ?? 0} posts approved</div>
-                </Link>
-                {comingToday(c) ? <span className="pill pill-approved">Coming today</span> : <StatusPill status={c.status} />}
+
+      {claims === null ? <Spinner /> : (
+        <>
+          <section className="biz-next" aria-label="Next thing to do">
+            <div className="biz-next-label">Next</div>
+            <h2>{next.title}</h2>
+            <p>{next.body}</p>
+            <Link className="btn" to={next.to}>{next.cta}</Link>
+          </section>
+
+          {over > 0 && (
+            <p className="note warn" role="status">
+              Food given plus open codes is {money(over)} over your {money(budget)} monthly budget. Pause an offer or raise the budget in <Link className="inline-link" to="/settings">Settings</Link>.
+            </p>
+          )}
+
+          <Link to="/results" className="biz-nums" aria-label="This month. Open results">
+            <div><strong>{thisMonth.length}</strong><span>Visits this month</span></div>
+            <div><strong>{live}</strong><span>Posts</span></div>
+            <div><strong>{codes.length}</strong><span>Customers</span></div>
+          </Link>
+
+          {upcoming.length > 0 && (
+            <>
+              <h2 className="section-title">Creators with a code</h2>
+              <div className="card list-card">
+                {upcoming.map((c) => (
+                  <Link className="row" key={c.id} to={'/visit/' + c.id}>
+                    <Avatar handle={c.profiles?.handle} />
+                    <div className="row-main">
+                      <div className="row-title">{at(c)}</div>
+                      <div className="row-meta">{compText(c)}</div>
+                    </div>
+                    {comingToday(c) && <span className="pill pill-approved">Coming today</span>}
+                  </Link>
+                ))}
               </div>
-            );
-          })}
-        </div>
-      )}
+            </>
+          )}
 
-      {toRate.length > 0 && (
-        <>
-          <h2 className="section-title">Rate these creators</h2>
-          <div className="card list-card">
-            {toRate.map((c) => (
-              <Link className="row" key={c.id} to={'/visit/' + c.id}>
-                <Avatar handle={c.profiles?.handle} />
-                <div className="row-main"><div className="row-title">@{c.profiles?.handle}</div><div className="row-meta">Post approved · tap to rate</div></div>
-                <div className="row-meta">→</div>
-              </Link>
-            ))}
-          </div>
+          <nav className="biz-menu" aria-label="More">
+            <Link to="/results">Results</Link>
+            <Link to="/creators">Find creators</Link>
+            <Link to="/table-card">Table card</Link>
+            <Link to="/staff-guide">Staff guide</Link>
+            <Link to="/how-it-works">How it works</Link>
+          </nav>
         </>
       )}
-
-      {recent.length > 0 && (
-        <>
-          <h2 className="section-title">Recent visits</h2>
-          <div className="card list-card">
-            {recent.map((c) => (
-              <Link className="row" key={c.id} to={'/visit/' + c.id}>
-                <Avatar handle={c.profiles?.handle} />
-                <div className="row-main"><div className="row-title">@{c.profiles?.handle}</div><div className="row-meta">{visitWhen(c)}</div></div>
-                <StatusPill status={c.status} />
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
-
     </div>
   );
 }

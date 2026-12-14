@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, money, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { Empty, Header, Spinner, Verified } from '../../ui';
+import { Header, Spinner, Verified } from '../../ui';
 import { TrendLine, countByWeek, downloadCsv, lastWeeks } from '../../components/business/shared';
 
 interface Redemption { creator_id: string; created_at: string }
@@ -11,19 +11,29 @@ interface Row { id: string; handle: string; verified: boolean; visits: number; p
 // What the free meals actually produced: posts and customers, per creator.
 export default function Results() {
   const { business } = useAuth();
-  const [claims, setClaims] = useState<Claim[] | null>(null);
+  const [all, setAll] = useState<Claim[] | null>(null);
   const [codes, setCodes] = useState<Redemption[]>([]);
   const [range, setRange] = useState<'30' | '90' | 'all'>('all');
 
   useEffect(() => {
     if (!business) return;
-    supabase.from('claims').select('*, profiles(*)').eq('business_id', business.id).not('redeemed_at', 'is', null)
-      .then(({ data }) => setClaims((data as Claim[]) ?? []));
+    supabase.from('claims').select('*, profiles(*)').eq('business_id', business.id).neq('status', 'cancelled')
+      .then(({ data }) => setAll((data as Claim[]) ?? []));
     supabase.from('code_redemptions').select('creator_id, created_at').eq('business_id', business.id)
       .then(({ data }) => setCodes((data as Redemption[]) ?? []));
   }, [business]);
 
   if (!business) return null;
+  const claims = all === null ? null : all.filter((c) => !!c.redeemed_at);
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const usedMonth = (claims ?? []).filter((c) => new Date(c.redeemed_at!) >= monthStart).reduce((s, c) => s + Math.min(c.bill_cents ?? 0, c.comp_cents), 0);
+  const open = (all ?? []).filter((c) => c.status === 'booked');
+  const committed = open.reduce((s, c) => s + c.comp_cents, 0);
+  const budget = business.monthly_budget_cents;
+  const pct = budget > 0 ? Math.min(100, Math.round((usedMonth / budget) * 100)) : 0;
+  const committedPct = budget > 0 ? Math.max(0, Math.min(100 - pct, Math.round((committed / budget) * 100))) : 0;
   const since = range === 'all' ? 0 : Date.now() - Number(range) * 86400_000;
   const visits = (claims ?? []).filter((c) => new Date(c.redeemed_at!).getTime() >= since);
   const used = codes.filter((r) => new Date(r.created_at).getTime() >= since);
@@ -66,50 +76,66 @@ export default function Results() {
 
   return (
     <div className="page">
-      <Header title="Results" back="/" kicker={business.name} />
-      <div className="segmented three" role="radiogroup" aria-label="Time range">
-        {([['30', '30 days'], ['90', '90 days'], ['all', 'All time']] as const).map(([k, l]) => (
-          <button type="button" key={k} role="radio" aria-checked={range === k} className={range === k ? 'on' : ''} onClick={() => setRange(k)}>{l}</button>
-        ))}
-      </div>
-
+      <Header title="Results" back="/" />
       {claims === null ? <Spinner /> : (
         <>
-          {summary && <p className="biz-summary" role="status">{summary}</p>}
-          <div className="stat-grid two">
-            <div className="stat"><strong>{money(comped)}</strong><span>Food on the house</span></div>
-            <div className="stat"><strong>{posts}</strong><span>Posts approved</span></div>
-            <div className="stat"><strong>{customers}</strong><span>Customers who showed a code</span></div>
-            <div className="stat"><strong>{customers ? money(Math.round(comped / customers)) : '—'}</strong><span>Food on the house per customer</span></div>
-          </div>
-          {noPost > 0 && <p className="note warn">{noPost} visit{noPost === 1 ? '' : 's'} ended with no post. Those creators got a strike.</p>}
-          <p className="small muted">Customers are counted only when a follower shows a creator’s code and you log it on the Redeem tab, so the real number is likely higher. Ask every table “did a creator send you?”</p>
-
-          <h2 className="section-title">Customers per week</h2>
-          <div className="card pad">
-            <TrendLine weeks={weeks} values={perWeek} label="Customers" caption="Customers who showed a creator code, per week, for the last 8 weeks" />
-            <p className="small muted">Always the last 8 weeks, whatever range is picked above.</p>
+          <p className="biz-summary" role="status">{summary ?? 'Nothing yet. Once a creator eats and posts, you’ll see what it brought in.'}</p>
+          <div className="biz-nums">
+            <div><strong>{customers}</strong><span>Customers</span></div>
+            <div><strong>{posts}</strong><span>Posts</span></div>
+            <div><strong>{money(comped)}</strong><span>Food given</span></div>
           </div>
 
-          <div className="row-between biz-section-row">
-            <h2 className="section-title">By creator</h2>
-            {list.length > 0 && <button type="button" className="btn small secondary biz-tap" onClick={exportCsv}>Download CSV</button>}
-          </div>
-          {list.length === 0 ? (
-            <Empty title="No visits in this range" body="Once creators visit and post, you’ll see who brought customers in." />
-          ) : (
-            <div className="card table results-table">
-              <div className="tr head"><span>Creator</span><span>Posts</span><span>On the house</span><span>Customers</span></div>
-              {list.map((r) => (
-                <Link className="tr" key={r.id} to={'/creator/' + r.id}>
-                  <span>@{r.handle} <Verified on={r.verified} /></span>
-                  <strong>{r.posts}/{r.visits}</strong>
-                  <strong>{money(r.comped)}</strong>
-                  <strong className="brand">{r.customers}</strong>
-                </Link>
-              ))}
-            </div>
+          {list.length > 0 && (
+            <>
+              <h2 className="section-title">By creator</h2>
+              <div className="card list-card">
+                {list.map((r) => (
+                  <Link className="row" key={r.id} to={'/creator/' + r.id}>
+                    <div className="row-main">
+                      <div className="row-title">@{r.handle} <Verified on={r.verified} /></div>
+                      <div className="row-meta">{plural(r.posts, 'post', 'posts')} · {money(r.comped)} of food</div>
+                    </div>
+                    <div className="biz-row-num"><strong>{r.customers}</strong><span>customers</span></div>
+                  </Link>
+                ))}
+              </div>
+            </>
           )}
+
+          <details className="biz-fold plain">
+            <summary>More detail</summary>
+            <div className="biz-fold-body">
+              <div className="segmented three" role="radiogroup" aria-label="Time range">
+                {([['30', '30 days'], ['90', '90 days'], ['all', 'All time']] as const).map(([k, l]) => (
+                  <button type="button" key={k} role="radio" aria-checked={range === k} className={range === k ? 'on' : ''} onClick={() => setRange(k)}>{l}</button>
+                ))}
+              </div>
+              <div className="card table">
+                <div className="tr"><span>Visits</span><strong>{visits.length}</strong></div>
+                <div className="tr"><span>Food given per customer</span><strong>{customers ? money(Math.round(comped / customers)) : '—'}</strong></div>
+                <div className="tr"><span>Visits with no post</span><strong>{noPost}</strong></div>
+              </div>
+              {noPost > 0 && <p className="small muted">A creator who doesn’t post gets a strike.</p>}
+
+              <h3 className="biz-card-title">Customers per week</h3>
+              <TrendLine weeks={weeks} values={perWeek} label="Customers" caption="Customers who showed a creator code, per week, for the last 8 weeks" />
+              <p className="small muted">Always the last 8 weeks. A customer is counted only when staff enter their code on Redeem, so the real number is likely higher.</p>
+
+              <h3 className="biz-card-title">Food budget this month</h3>
+              <div className="big-number dark">{money(Math.max(0, budget - usedMonth))} <span className="muted unit">left of {money(budget)}</span></div>
+              <div className="biz-budget-bar" role="img" aria-label={`${money(usedMonth)} given and ${money(committed)} in open codes, out of a ${money(budget)} monthly budget`}>
+                <div className="biz-used" style={{ width: pct + '%' }} />
+                <div className="biz-committed" style={{ width: committedPct + '%' }} />
+              </div>
+              <div className="biz-budget-key">
+                <span><i className="biz-key-used" aria-hidden="true" />Given <strong>{money(usedMonth)}</strong></span>
+                <span><i className="biz-key-committed" aria-hidden="true" />Open codes, not used yet <strong>{money(committed)}</strong></span>
+              </div>
+
+              {list.length > 0 && <button type="button" className="btn secondary" onClick={exportCsv}>Download as a spreadsheet</button>}
+            </div>
+          </details>
         </>
       )}
     </div>
