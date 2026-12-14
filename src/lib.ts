@@ -1,12 +1,15 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { DEMO, art, demoClient } from './demo';
 
 // The publishable key is meant to ship in browser code; row-level security in the database protects the data.
 export const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://tyskubktlcajuvbvabsy.supabase.co';
 export const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) || 'sb_publishable_AEk8fnSCW5BHG7xKkajxzQ_Cc-e6-qn';
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-});
+export const supabase: SupabaseClient = DEMO
+  ? (demoClient as unknown as SupabaseClient)
+  : createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
 
 export type Role = 'creator' | 'business';
 
@@ -60,10 +63,13 @@ export interface Business {
   verified: boolean;
 }
 
-export const safePhoto = (url: string | null | undefined) => (url && url.startsWith('https://') ? url : null);
+export const safePhoto = (url: string | null | undefined) => (url && (url.startsWith('https://') || (DEMO && url.startsWith('data:image/'))) ? url : null);
 
 // Free-to-use Unsplash photos, used when a business hasn't uploaded its own cover photo.
-export const stock = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
+const DEMO_BG = ['#8C4A2B', '#5B3A21', '#3F4A32', '#7A2E22', '#1F3A5F'];
+export const stock = (id: string) => DEMO
+  ? art(DEMO_BG[id.length % 5 === 0 ? 0 : Number(id.slice(-1)) % 5 || 0], Number(id.slice(-2, -1)) || 0)
+  : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
 export const STOCK = {
   tacos: stock('photo-1599974579688-8dbdd335c77f'),
   latte: stock('photo-1511920170033-f8396924c348'),
@@ -255,7 +261,7 @@ export const profileUrl = (p: { handle: string | null; platform: string | null }
 };
 
 export const galleryOf = (b: { photo_url: string | null; gallery: string[] | null; category: string }) => {
-  const list = [...(b.gallery ?? []), b.photo_url].filter((u): u is string => !!u && u.startsWith('https://'));
+  const list = [...(b.gallery ?? []), b.photo_url].filter((u): u is string => !!safePhoto(u));
   const unique = Array.from(new Set(list));
   if (unique.length) return unique;
   const fallback = coverPhoto(b);
@@ -281,7 +287,7 @@ export async function copyText(text: string) {
 
 // The caption opener every post must start with.
 export const disclosureLine = (b: { name: string; instagram_handle: string }) =>
-  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #comped`;
+  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #onthehouse`;
 
 // A calendar file for a booked visit, as a link the phone can open.
 export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { name: string; address: string }) => {
@@ -290,9 +296,9 @@ export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { 
   const end = new Date(start.getTime() + 90 * 60000);
   const esc = (s: string) => s.replace(/[\\,;]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Comped//EN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//On the House//EN', 'BEGIN:VEVENT',
     `UID:${c.id}@comped`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
-    `SUMMARY:${esc('Comped visit: ' + b.name)}`, `LOCATION:${esc(b.address || b.name)}`,
+    `SUMMARY:${esc('On the House visit: ' + b.name)}`, `LOCATION:${esc(b.address || b.name)}`,
     `DESCRIPTION:${esc('Show code ' + c.code + ' to your server. Post within 48 hours of the visit.')}`,
     'END:VEVENT', 'END:VCALENDAR',
   ];

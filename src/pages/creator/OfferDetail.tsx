@@ -19,11 +19,11 @@ function postChecklist(label: string, tag: string, hours: number) {
   if (tiktok) items.push('TikTok: 15 to 60 seconds, filmed upright.');
   if (reel || tiktok) items.push('Show the food and the space.');
   if (stories) items.push(`Stories: post each one with the food or the space in frame, and tag ${tag} on every Story.`);
-  if (stories) items.push('Put "Free meal #ad #comped" on screen in each Story.');
+  if (stories) items.push('Put "Free meal #ad #onthehouse" on screen in each Story.');
   if (!reel && !tiktok && !stories) items.push(`Post exactly what the offer lists: ${label}.`);
-  items.push(`Start the caption with "Free meal from ${tag} #ad #comped".`);
+  items.push(`Start the caption with "Free meal from ${tag} #ad #onthehouse".`);
   if (reel || tiktok) items.push('Say or show in the video that the meal was free.');
-  items.push(`Post within ${hours} hours of your visit, then paste the link in Comped.`);
+  items.push(`Post within ${hours} hours of your visit, then paste the link in On the House.`);
   items.push('Keep the post up for 30 days.');
   return items;
 }
@@ -120,8 +120,8 @@ export default function OfferDetail() {
         </div>
         <ShareButton
           className="cr-share"
-          title={b.name + ' on Comped'}
-          text={`${b.name} on Comped`}
+          title={b.name + ' on On the House'}
+          text={`${b.name} on On the House`}
           url={shareUrl}
           copiedLabel="Link copied"
           label={<><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12" /></svg>Share</>}
@@ -153,7 +153,7 @@ export default function OfferDetail() {
         {eligible && reward && <div className="tr"><span>Menu price</span><strong>{money(comp)}</strong></div>}
         <div className="tr"><span>You post</span><strong>{offer.deliverables}</strong></div>
         <div className="tr"><span>Post within</span><strong>{offer.post_window_hours} hours of visit</strong></div>
-        <div className="tr"><span>Tag and disclose</span><strong>Free meal from {tag} #ad #comped</strong></div>
+        <div className="tr"><span>Tag and disclose</span><strong>Free meal from {tag} #ad #onthehouse</strong></div>
         <div className="tr"><span>Your followers</span><strong>{tooSmall ? 'Under 1K' : LEVEL_NAMES[tier - 1]}</strong></div>
       </div>
       {offer.notes && <p className="note">{offer.notes}</p>}
@@ -182,9 +182,9 @@ export default function OfferDetail() {
             <dt>Alcohol and tip</dt>
             <dd>Neither is covered. Bring a card for both.</dd>
             <dt>{offer.post_window_hours} hours to post</dt>
-            <dd>The clock starts when the restaurant enters your code. Submit the link in Comped before it runs out.</dd>
+            <dd>The clock starts when the restaurant enters your code. Submit the link in On the House before it runs out.</dd>
             <dt>One fix</dt>
-            <dd>Comped checks the post for the tag and disclosure. It's approved automatically within 72 hours.</dd>
+            <dd>On the House checks the post for the tag and disclosure. It's approved automatically within 72 hours.</dd>
             <dt>Strikes</dt>
             <dd>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike is a 30-day suspension. Two and your account is removed.</dd>
             <dt>If you can’t go</dt>

@@ -41,25 +41,25 @@ export default function Guide() {
           <li><strong>Post inside 48 hours.</strong> The clock starts when the restaurant enters your code. Your visit page shows the time left.</li>
           <li><strong>Leave it up for 30 days.</strong></li>
         </ol>
-        <p className="note">Comped checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
+        <p className="note">On the House checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
       </section>
 
       <section id="disclosure" className="cr-guide-sec">
         <h2 className="section-title">The disclosure rule</h2>
         <p className="body-text">Your followers have to be able to tell the meal was free before they read anything else. Three things, every time:</p>
         <ul className="cr-checklist">
-          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #comped”.</span></li>
+          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #onthehouse”.</span></li>
           <li><Tick ok /><span>The video says or shows that the meal was free.</span></li>
           <li><Tick ok /><span>Each Story has the disclosure on screen and tags the restaurant.</span></li>
         </ul>
         <div className="cr-examples">
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example that passes</div>
-            <p>“Free meal from @saguarotaqueria #ad #comped. The birria tacos are the order here.”</p>
+            <p>“Free meal from @saguarotaqueria #ad #onthehouse. The birria tacos are the order here.”</p>
           </div>
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example Story that passes</div>
-            <p>A clip of the food with “Free meal #ad #comped” as on-screen text and @saguarotaqueria tagged.</p>
+            <p>A clip of the food with “Free meal #ad #onthehouse” as on-screen text and @saguarotaqueria tagged.</p>
           </div>
           <div className="cr-example bad">
             <div className="cr-example-head"><Tick ok={false} /> Example that gets sent back</div>
@@ -94,7 +94,7 @@ export default function Guide() {
           <li>Tip on the full bill, not on what is left after the comp.</li>
           <li>Ask before filming staff or other guests, and keep lights and tripods out of the way.</li>
           <li>Tell them about allergies before you order. You can also message ahead.</li>
-          <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to Comped from the visit page.</li>
+          <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to On the House from the visit page.</li>
         </ul>
       </section>
 
@@ -120,11 +120,11 @@ export default function Guide() {
           <li><strong>The restaurant logs it at the register.</strong> Each time counts as one customer sent.</li>
           <li><strong>The count shows on your profile.</strong> Restaurants see “Customers sent” when you claim an offer and when they choose who to invite.</li>
         </ol>
-        <p className="note">Comped only counts codes a restaurant logs. Views, likes and follower growth aren’t tracked.</p>
+        <p className="note">On the House only counts codes a restaurant logs. Views, likes and follower growth aren’t tracked.</p>
       </section>
 
       <Link className="btn dark" to="/">Browse offers</Link>
-      <Link className="link-btn center-text" to="/account">Still stuck? Contact Comped</Link>
+      <Link className="link-btn center-text" to="/account">Still stuck? Contact On the House</Link>
     </div>
   );
 }

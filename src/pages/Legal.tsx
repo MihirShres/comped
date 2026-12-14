@@ -4,7 +4,7 @@ import { Header } from '../ui';
 const UPDATED = 'December 10, 2026';
 
 const SECTIONS = {
-  terms: ['What Comped is', 'Who can use it', 'The deal each visit', 'Honest posts and disclosure', 'Content', 'Strikes and removal', 'Fees', 'Taxes', 'No guarantees', 'Changes'],
+  terms: ['What On the House is', 'Who can use it', 'The deal each visit', 'Honest posts and disclosure', 'Content', 'Strikes and removal', 'Fees', 'Taxes', 'No guarantees', 'Changes'],
   privacy: ['What we collect', 'What others can see', 'How we use it', 'Where it lives', 'Follower codes', 'Your choices'],
 };
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -23,8 +23,8 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
       </nav>
       {kind === 'terms' ? (
         <>
-          <h2 id="what-comped-is">What Comped is</h2>
-          <p>Comped connects restaurants that want social posts with creators who want a comped meal. Comped is not a party to the meal or the post. We don’t employ creators, and we don’t handle payments between you.</p>
+          <h2 id="what-comped-is">What On the House is</h2>
+          <p>On the House connects restaurants that want social posts with creators who want a free meal. On the House is not a party to the meal or the post. We don’t employ creators, and we don’t handle payments between you.</p>
           <h2 id="who-can-use-it">Who can use it</h2>
           <p>You must be 18 or older. Creators need a public Instagram or TikTok account they control. Restaurants must be signed up by an owner or someone the owner authorized.</p>
           <h2 id="the-deal-each-visit">The deal each visit</h2>
@@ -32,15 +32,15 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="honest-posts-and-disclosure">Honest posts and disclosure</h2>
           <p>Creators must clearly say the meal was free, as U.S. advertising rules require. Opinions are the creator’s own. Restaurants may not ask for a positive review.</p>
           <h2 id="content">Content</h2>
-          <p>Creators own their posts. By posting through Comped, a creator lets the restaurant repost that content on its own social pages with credit. Paid ads need the creator’s separate agreement.</p>
+          <p>Creators own their posts. By posting through On the House, a creator lets the restaurant repost that content on its own social pages with credit. Paid ads need the creator’s separate agreement.</p>
           <h2 id="strikes-and-removal">Strikes and removal</h2>
           <p>A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
           <h2 id="fees">Fees</h2>
-          <p>Restaurants don’t pay Comped. Creators pay a membership of $9.99 a month after a free first month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
+          <p>Restaurants don’t pay On the House. Creators pay a membership of $9.99 a month after a free first month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
           <h2 id="taxes">Taxes</h2>
-          <p>A comped meal in exchange for a post may be taxable income. Each side handles its own taxes.</p>
+          <p>A free meal in exchange for a post may be taxable income. Each side handles its own taxes.</p>
           <h2 id="no-guarantees">No guarantees</h2>
-          <p>We don’t promise a post will bring customers, or that an offer will be available. Food allergies, service and safety are between the creator and the restaurant. Comped is provided as is, and to the extent the law allows, we aren’t liable for losses from visits or posts arranged through it.</p>
+          <p>We don’t promise a post will bring customers, or that an offer will be available. Food allergies, service and safety are between the creator and the restaurant. On the House is provided as is, and to the extent the law allows, we aren’t liable for losses from visits or posts arranged through it.</p>
           <h2 id="changes">Changes</h2>
           <p>We may update these terms. If the change matters, we’ll tell you in the app first.</p>
         </>
@@ -60,10 +60,10 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <p>You can edit your profile any time. To delete your account and its data, use “Delete my account” on the Account page and we’ll remove it within 30 days.</p>
         </>
       )}
-      <p className="small muted">Questions? Use “Contact Comped” on the Account page.</p>
+      <p className="small muted">Questions? Use “Contact On the House” on the Account page.</p>
       <p className="small">
         {kind === 'terms'
-          ? <>Also read the <Link className="inline-link" to="/privacy">privacy page</Link>, which covers what Comped stores and who can see it.</>
+          ? <>Also read the <Link className="inline-link" to="/privacy">privacy page</Link>, which covers what On the House stores and who can see it.</>
           : <>Also read the <Link className="inline-link" to="/terms">terms of use</Link>, which cover the rules each side agrees to.</>}
       </p>
     </div>

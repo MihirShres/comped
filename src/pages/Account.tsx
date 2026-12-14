@@ -7,7 +7,7 @@ import { startTour } from '../tour';
 
 const APP_VERSION = 'v5 pilot';
 
-// What Comped stores, in plain words, for each kind of account.
+// What On the House stores, in plain words, for each kind of account.
 const STORED = {
   creator: [
     'Your name, email and password. The password is stored hashed by the sign-in provider.',
@@ -98,7 +98,7 @@ export default function Account() {
       </form>
 
       <form className="form card pad" onSubmit={contact}>
-        <h2 className="section-title tight">Contact Comped</h2>
+        <h2 className="section-title tight">Contact On the House</h2>
         <p className="small muted">Questions, bugs, or a problem that isn’t about one visit. For a specific visit, use “Report a problem” on that visit.</p>
         <label className="field"><span>Your message</span><textarea rows={3} maxLength={600} value={body} onChange={(e) => { setBody(e.target.value); setSent(false); }} required /></label>
         <ErrorNote msg={supErr} />
@@ -108,19 +108,19 @@ export default function Account() {
 
       <section className="card pad" aria-labelledby="your-data">
         <h2 className="section-title tight" id="your-data">Your data</h2>
-        <p className="small muted">What Comped stores for your {profile?.role === 'business' ? 'restaurant' : 'creator'} account:</p>
+        <p className="small muted">What On the House stores for your {profile?.role === 'business' ? 'restaurant' : 'creator'} account:</p>
         <ul className="data-list">
           {STORED[profile?.role === 'business' ? 'business' : 'creator'].map((line) => <li key={line}>{line}</li>)}
         </ul>
         <p className="small muted">
-          Your email is never shown to other users. Comped doesn’t sell your data or run ads. More in <Link className="inline-link" to="/privacy">Privacy</Link> and <Link className="inline-link" to="/help">Help</Link>. To remove it all, use “Delete my account” below.
+          Your email is never shown to other users. On the House doesn’t sell your data or run ads. More in <Link className="inline-link" to="/privacy">Privacy</Link> and <Link className="inline-link" to="/help">Help</Link>. To remove it all, use “Delete my account” below.
         </p>
       </section>
 
       <div className="list">
         <button type="button" className="row" onClick={startTour}><div className="row-main"><div className="row-title">Take the tour again</div></div><div className="row-meta">→</div></button>
         <Link className="row" to="/help"><div className="row-main"><div className="row-title">Help</div></div><div className="row-meta">→</div></Link>
-        <Link className="row" to="/rules"><div className="row-main"><div className="row-title">How Comped works and the rules</div></div><div className="row-meta">→</div></Link>
+        <Link className="row" to="/rules"><div className="row-main"><div className="row-title">How On the House works and the rules</div></div><div className="row-meta">→</div></Link>
         <Link className="row" to="/terms"><div className="row-main"><div className="row-title">Terms of use</div></div><div className="row-meta">→</div></Link>
         <Link className="row" to="/privacy"><div className="row-main"><div className="row-title">Privacy</div></div><div className="row-meta">→</div></Link>
       </div>
@@ -142,7 +142,7 @@ export default function Account() {
         <button className="link-btn danger" onClick={() => setConfirmDelete(true)}>Delete my account</button>
       )}
 
-      <p className="small muted version">Comped {APP_VERSION}</p>
+      <p className="small muted version">On the House {APP_VERSION}</p>
     </div>
   );
 }

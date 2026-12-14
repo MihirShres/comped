@@ -1,0 +1,22 @@
+/* On the House brand layer. Loaded last, on top of the base styles. */
+:root {
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --mint: #BFD8C9;
+}
+.wordmark { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 400; font-size: var(--fs-h3); letter-spacing: -0.2px; color: var(--ink); white-space: nowrap; line-height: 1; }
+.wordmark .mark-roof { stroke: var(--ink); }
+.wordmark .mark-plate { fill: var(--brand); }
+.wordmark.light { color: var(--white); font-size: var(--fs-lg); gap: 6px; }
+.wordmark.light .mark-roof { stroke: var(--white); }
+.wordmark.light .mark-plate { fill: var(--mint); }
+/* Serif for the big lines only. Everything you tap or scan stays in the sans. */
+.lp-headline, .display, .title, .header h1, .lp-proof h2, .lp-join h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+.lp-headline { font-size: clamp(34px, 9.6vw, 44px); line-height: 1.06; }
+
+/* Preview bar */
+.demo-bar { position: sticky; top: 0; z-index: 200; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; padding: 6px 12px; background: var(--ink); color: var(--white); font-size: var(--fs-sm); }
+.demo-bar span { opacity: 0.8; }
+.demo-seg { display: inline-flex; background: rgba(255, 255, 255, 0.12); border-radius: var(--r-full); padding: 2px; }
+.demo-seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-full); background: transparent; color: var(--white); font-size: var(--fs-sm); font-weight: 600; }
+.demo-seg button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
+@media (min-width: 900px) { body:has(.tabbar) .demo-bar { margin-left: -240px; } body:has(.demo-bar) .tabbar { top: 52px; } }

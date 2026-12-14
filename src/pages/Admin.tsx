@@ -152,7 +152,7 @@ export default function Admin() {
 
   return (
     <div className="page admin">
-      <Header title="Admin" kicker="Comped" />
+      <Header title="Admin" kicker="On the House" />
 
       <div className="chips" role="tablist" aria-label="Admin sections">
         {TABS.map(([t, label]) => (

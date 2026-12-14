@@ -1,4 +1,4 @@
-/* Comped base styles.
+/* On the House base styles.
    One file, read top to bottom: tokens, base, shell, type, then components.
    Other agents ship their own styles-*.css on top of this, so class names here are stable:
    refine or add, never rename or remove. */
@@ -753,7 +753,7 @@ button.row { width: 100%; background: none; border: none; border-bottom: 1px sol
     padding: var(--s-6) var(--s-4); border-top: none; border-right: 1px solid var(--line);
     background: var(--white);
   }
-  .tabbar::before { content: 'comped'; font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h3); color: var(--brand); letter-spacing: -0.4px; padding: 0 var(--s-3) var(--s-5); }
+  .tabbar::before { content: 'On the House'; font-family: var(--font-display); font-weight: 400; font-size: var(--fs-h3); color: var(--brand); letter-spacing: -0.4px; padding: 0 var(--s-3) var(--s-5); }
   .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--s-3); min-height: 48px; padding: 0 var(--s-3); border-radius: var(--r-md); font-size: var(--fs-base); }
   .tab::before { display: none; }
   .tab.active { background: var(--brand-soft); }

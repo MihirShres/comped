@@ -5,7 +5,7 @@ import { ErrorNote, Header } from '../../ui';
 
 interface Req { id: string; name: string; area: string }
 
-// Creators name the restaurants they want on Comped. Comped uses the list to decide who to invite.
+// Creators name the restaurants they want on On the House. On the House uses the list to decide who to invite.
 export default function RequestRestaurant() {
   const { profile } = useAuth();
   const [name, setName] = useState('');
@@ -37,7 +37,7 @@ export default function RequestRestaurant() {
   return (
     <div className="page">
       <Header title="Request a restaurant" back />
-      <p className="muted">Tell us where you want to eat. We invite the most-requested spots first. A restaurant only appears on Comped once its owner signs up.</p>
+      <p className="muted">Tell us where you want to eat. We invite the most-requested spots first. A restaurant only appears on On the House once its owner signs up.</p>
       <form className="form" onSubmit={add}>
         <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
         <label className="field"><span>Area (optional)</span><input value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Mill Ave" maxLength={60} /></label>

@@ -164,7 +164,7 @@ export default function NewOffer() {
               </div>
             );
           })}
-          <p className="small muted">The menu price is what staff take off the bill, and it is how your dashboard adds up what you’ve comped. Not sure what to offer? The grey numbers are what similar posts have been valued at, in dollars. They are only a suggestion.</p>
+          <p className="small muted">The menu price is what staff take off the bill, and it is how your dashboard adds up what you’ve given. Not sure what to offer? The grey numbers are what similar posts have been valued at, in dollars. They are only a suggestion.</p>
         </fieldset>
 
         <div className="field">
@@ -220,9 +220,9 @@ export default function NewOffer() {
 
         <div className="card table">
           <div className="tr"><span>Most food you could comp</span><strong>{spots} × {money(maxComp)} = {money(spots * maxComp)}</strong></div>
-          <div className="tr"><span>What Comped costs you</span><strong>Nothing</strong></div>
+          <div className="tr"><span>What On the House costs you</span><strong>Nothing</strong></div>
         </div>
-        <p className="small muted">Creators post within 48 hours. Restaurants don’t pay Comped. Creators pay a {CREATOR_PRICE} membership after a free first month. It isn’t being charged yet.</p>
+        <p className="small muted">Creators post within 48 hours. Restaurants don’t pay On the House. Creators pay a {CREATOR_PRICE} membership after a free first month. It isn’t being charged yet.</p>
         <ErrorNote msg={error} />
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Publish offer'}</button>
       </form>

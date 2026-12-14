@@ -65,8 +65,8 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
           <strong>Got it. Your details are saved.</strong>
           <p className="muted small">
             {restaurant
-              ? 'Comped will get in touch using the contact you gave. You won’t get an automatic email.'
-              : 'Comped will get in touch if it opens in your city. You won’t get an automatic email.'}
+              ? 'On the House will get in touch using the contact you gave. You won’t get an automatic email.'
+              : 'On the House will get in touch if it opens in your city. You won’t get an automatic email.'}
           </p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
       )}
       <ErrorNote msg={failed} />
       <button className="btn secondary" disabled={busy}>{busy ? 'Sending…' : 'Send my details'}</button>
-      <p className="small muted">Only Comped sees this. It is used to contact you about the pilot and nothing else.</p>
+      <p className="small muted">Only On the House sees this. It is used to contact you about the pilot and nothing else.</p>
     </form>
   );
 }
@@ -118,28 +118,28 @@ const STEPS = [
   ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for 1K to 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
   ['A creator claims it', 'They get a code that is good for 7 days and walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
   ['Enter their code at the table', 'Type the creator’s 6-digit code and the bill before tip. You take the comp off at your own register.'],
-  ['Count customers', 'Nothing to approve: Comped checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
+  ['Count customers', 'Nothing to approve: On the House checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
 ];
 
 const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
   ['Strikes', 'A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
-  ['Comped checks posts', 'Comped checks every post for the tag and the disclosure. You never have to review anything.'],
+  ['On the House checks posts', 'On the House checks every post for the tag and the disclosure. You never have to review anything.'],
   ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is hidden from creators with fewer followers than the lowest level you pick.'],
   ['Block a creator', 'A blocked creator can’t book your offers again.'],
   ['A monthly budget you set', 'You set a monthly comp budget for your restaurant.'],
 ];
 
 const FAQ = [
-  ['Does Comped take payment or handle the bill?', 'No. Comped never holds or moves money. You take the comp off the bill at your own register.'],
+  ['Does On the House take payment or handle the bill?', 'No. On the House never holds or moves money. You take the comp off the bill at your own register.'],
   ['What exactly does the comp cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
-  ['Will a post bring in customers?', 'Comped can’t promise that. What it does is count: each creator has a follower code, and every time a follower shows it you log it. You see the number per creator and decide if it was worth it.'],
-  ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. Comped only checks that the requirements are met, such as the tag and the disclosure.'],
-  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #comped”, and creators confirm it before they can submit.'],
-  ['Do I have to review posts?', 'No. Comped checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell Comped” on the post.'],
+  ['Will a post bring in customers?', 'On the House can’t promise that. What it does is count: each creator has a follower code, and every time a follower shows it you log it. You see the number per creator and decide if it was worth it.'],
+  ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. On the House only checks that the requirements are met, such as the tag and the disclosure.'],
+  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #onthehouse”, and creators confirm it before they can submit.'],
+  ['Do I have to review posts?', 'No. On the House checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell On the House” on the post.'],
   ['What if the creator never comes in?', 'Nothing for you to do. The code expires after 7 days, and the spot reopens. A creator who lets two codes expire within 90 days gets a strike.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],
-  ['Where is Comped available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
+  ['Where is On the House available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
 ];
 
 const num = (s: string) => { const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : 0; };
@@ -175,15 +175,15 @@ function Calculator() {
         </label>
       </div>
       <div className="calc-out table" role="status" aria-live="polite">
-        <div className="tr"><span>Menu value comped per month</span><strong>{money(menu)}</strong></div>
+        <div className="tr"><span>Menu value given per month</span><strong>{money(menu)}</strong></div>
         <div className="tr"><span>Estimated actual food cost</span><strong>{money(food)}</strong></div>
-        <div className="tr"><span>Paid to Comped</span><strong>$0</strong></div>
+        <div className="tr"><span>Paid to On the House</span><strong>$0</strong></div>
         <div className="tr total"><span>Customers needed to break even</span><strong>{need(food)}</strong></div>
       </div>
       <p className="small muted">
         This is an estimate from your own inputs, not a prediction. It assumes each new customer
         spends your average ticket at the same food cost. Break even means the margin from those customers covers the food you gave away.
-        It leaves out labor and other costs. Comped does not promise customers.
+        It leaves out labor and other costs. On the House does not promise customers.
       </p>
     </div>
   );
@@ -194,7 +194,7 @@ export default function ForRestaurants() {
 
   return (
     <div className="page info-page">
-      <Header title="See how many customers a free meal brings in" back="/" kicker="Comped for restaurants" />
+      <Header title="See how many customers a free meal brings in" back="/" kicker="On the House for restaurants" />
       <p className="info-lead">
         You comp a meal for a local creator. They post about it within 48 hours. When their followers come in and show the creator’s code,
         you log it, so you can count the customers each post sent.
@@ -214,7 +214,7 @@ export default function ForRestaurants() {
 
       <h2 className="section-title" id="cost">What it costs</h2>
       <ul className="info-list">
-        <li><strong>Nothing to Comped.</strong> Restaurants don’t pay. There is no fee per post and no cut of the meal.</li>
+        <li><strong>Nothing to On the House.</strong> Restaurants don’t pay. There is no fee per post and no cut of the meal.</li>
         <li><strong>Your real cost is the food.</strong> You choose the menu item each post earns, so you set the cost.</li>
         <li><strong>Creators pay for membership.</strong> It is $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.</li>
       </ul>
@@ -236,13 +236,13 @@ export default function ForRestaurants() {
       </div>
 
       {session ? (
-        <Link to="/" className="btn dark">Back to Comped</Link>
+        <Link to="/" className="btn dark">Back to On the House</Link>
       ) : (
         <Link to="/join?role=business" className="btn dark">Sign up your restaurant</Link>
       )}
 
       <h2 className="section-title" id="details">Not ready to sign up? Leave your details</h2>
-      <p className="small muted">Comped will contact you. There is no automatic email and no obligation.</p>
+      <p className="small muted">On the House will contact you. There is no automatic email and no obligation.</p>
       <LeadForm kind="restaurant" />
 
       <div className="link-row small">

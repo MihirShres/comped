@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase, errMsg, type Role } from '../lib';
-import { BackChevron, ErrorNote } from '../ui';
+import { BackChevron, ErrorNote, Wordmark } from '../ui';
 import { OAuthButtons } from '../components/OAuthButtons';
 
 const LAST_EMAIL = 'comped-last-email';
@@ -58,7 +58,7 @@ export default function AuthPage() {
     return (
       <div className="page auth">
         <div className="auth-head">
-          <div className="wordmark">comped</div>
+          <Wordmark />
           <h1 className="display">Check your email</h1>
           <p className="muted">We sent a confirmation link to {email}. Open it on this device to finish signing up.</p>
         </div>
@@ -74,7 +74,7 @@ export default function AuthPage() {
         <Link to="/help" className="link-btn">Help</Link>
       </div>
       <div className="auth-head">
-        <div className="wordmark">comped</div>
+        <Wordmark />
         <h1 className="display">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
         <p className="muted">
           {mode === 'signin'
@@ -144,7 +144,7 @@ export default function AuthPage() {
         <ErrorNote msg={error} />
         <button className="btn primary" disabled={busy}>{busy ? 'One sec…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
       </form>
-      {mode === 'signin' && <p className="note">Forgot your password? Email-based reset isn’t on yet during the pilot. Ask whoever invited you to Comped and we’ll reset it.</p>}
+      {mode === 'signin' && <p className="note">Forgot your password? Email-based reset isn’t on yet during the pilot. Ask whoever invited you to On the House and we’ll reset it.</p>}
       <div className="auth-foot">
         <button className="link-btn center-text" onClick={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }}>
           {mode === 'signup' ? 'Already have an account? ' : 'New here? '}
