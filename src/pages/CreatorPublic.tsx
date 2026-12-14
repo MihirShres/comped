@@ -46,7 +46,6 @@ export default function CreatorPublic() {
       {p.status !== 'active' && <p className="note warn">This creator is currently {p.status}.</p>}
 
       <div className="stat-grid two">
-        <div className="stat"><strong>{p.customers_sent}</strong><span>Customers sent (followers who showed their code)</span></div>
         <div className="stat"><strong>{p.posts_approved}</strong><span>Posts approved</span></div>
         <div className="stat"><strong>{firstTime}</strong><span>Approved without a fix</span></div>
         <div className="stat"><strong>{p.strikes}</strong><span>Strikes</span></div>

@@ -22,7 +22,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
   const [color, setColor] = useState(COLORS[0]);
   const [budget, setBudget] = useState('500');
   const [description, setDescription] = useState('');
-  const [perk, setPerk] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
   const [hours, setHours] = useState('');
   const [website, setWebsite] = useState('');
@@ -42,7 +41,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     setColor(business.brand_color);
     setBudget(String(Math.round(business.monthly_budget_cents / 100)));
     setDescription(business.description ?? '');
-    setPerk(business.follower_perk ?? '');
     setPhoto(business.photo_url);
     setHours(business.hours ?? '');
     setWebsite(business.website ?? '');
@@ -65,7 +63,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
       brand_color: color,
       monthly_budget_cents: Math.max(0, Math.round(parseFloat(budget || '0') * 100)),
       description: description.trim(),
-      follower_perk: perk.trim(),
       photo_url: photo,
       hours: hours.trim(),
       website: site,
@@ -113,7 +110,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
               {description.trim() && <div className="small biz-quote">{description.trim()}</div>}
               {hours.trim() && <div className="card-meta">{hours.trim()}</div>}
               {dishes.length > 0 && <div className="tags biz-tags">{dishes.slice(0, 4).map((d) => <span key={d}>{d}</span>)}</div>}
-              {perk.trim() && <div className="small"><strong>Follower perk:</strong> {perk.trim()}</div>}
             </CreatorsEyeCard>
             <p className="small muted">Live preview. It updates as you type and nothing is saved until you tap {editing ? 'Save changes' : 'Create business'}.{!safePhoto(photo) && ' Without your own cover photo, creators see a stock photo for your category, if there is one.'}</p>
           </div>
@@ -181,17 +177,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           </label>
         </section>
 
-        <section className="biz-section" aria-labelledby="set-perk">
-          <h2 id="set-perk" className="biz-section-title">Follower perk</h2>
-          <label className="field"><span>Perk for followers who show a creator's code</span>
-            <input value={perk} onChange={(e) => setPerk(e.target.value)} maxLength={80} placeholder="e.g. Free chips and salsa" aria-describedby="perk-help" />
-            <Count n={perk.length} max={80} />
-          </label>
-          <p id="perk-help" className="note">
-            This is what makes customers show the code. Without a perk, a follower has no reason to mention who sent them, and you can't count them. Keep it small and easy for staff to give, like a free side or drink. Creators see it on your offer next to their code, and it prints on your table card.
-          </p>
-        </section>
-
         <section className="biz-section" aria-labelledby="set-budget">
           <h2 id="set-budget" className="biz-section-title">Budget</h2>
           <label className="field"><span>Monthly food-credit budget ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} aria-describedby="budget-help" /></label>
@@ -207,7 +192,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
         <>
           <h2 className="section-title">For your team</h2>
           <div className="shortcut-grid">
-            <Link to="/table-card" className="card pad shortcut"><strong>QR and table cards</strong><span className="small muted">Print your check-in QR code</span></Link>
+            <Link to="/table-card" className="card pad shortcut"><strong>QR card</strong><span className="small muted">Print your check-in QR code</span></Link>
             <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
           </div>
           <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>

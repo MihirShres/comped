@@ -244,14 +244,7 @@ export default function VisitDetail() {
       {c.status === 'approved' && (
         <div className="note good">
           Approved{c.auto_approved ? ' automatically' : ''}.
-          {profile?.promo_code && <> Tell your followers to show code <strong>{profile.promo_code}</strong> at {b.name}{b.follower_perk ? ` for: ${b.follower_perk}` : ''}.</>}
         </div>
-      )}
-      {c.status === 'approved' && profile?.promo_code && (
-        <CopyButton
-          text={`Show code ${profile.promo_code} at ${b.name}${b.follower_perk ? ' for: ' + b.follower_perk : ''}.`}
-          label="Copy a line for your followers"
-        />
       )}
       {c.post_url && c.post_url.startsWith('https://') && (
         <a className="link-btn" href={c.post_url} target="_blank" rel="noreferrer">Open your post ↗</a>

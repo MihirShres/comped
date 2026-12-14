@@ -50,15 +50,9 @@ export default function ForCreators() {
 
       <h2 className="section-title" id="record">How your track record gets you invited</h2>
       <ul className="info-list">
-        <li><strong>Your follower code.</strong> You get a code to share with followers. When one of them shows it at the restaurant, the restaurant logs it and it counts as a customer you sent.</li>
-        <li><strong>Your track record.</strong> Restaurants see your rating, your approved posts, your strikes and how many customers used your code.</li>
-        <li><strong>Invites.</strong> Restaurants can invite creators to an offer. A record of posts on time and customers sent gives them a reason to pick you.</li>
+        <li><strong>Your track record.</strong> Restaurants see your rating, your approved posts and your strikes.</li>
+        <li><strong>Invites.</strong> Restaurants can invite creators to an offer. A record of posts on time and good ratings gives them a reason to pick you.</li>
       </ul>
-      <div className="card pad proof">
-        <div className="proof-row" aria-hidden="true"><span>@miaeats</span><b>14 customers sent</b></div>
-        <p className="small muted">Example of what a restaurant sees. Not a real account.</p>
-      </div>
-
       <h2 className="section-title" id="who">Who it’s for</h2>
       <ul className="info-list">
         <li>You are 18 or older.</li>

@@ -118,7 +118,7 @@ const STEPS = [
   ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for 1K to 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
   ['A creator walks in', 'They pick your offer in the app at your restaurant, on a day you allow. No reservations or holds to manage. Each offer has the number of spots you set, and a spot is only used when a creator scans in.'],
   ['They scan your QR card', 'The creator scans your On the House QR card in the app when they order. Their phone shows a live pass with the item that is on the house. You take that item off at your own register. Nothing to type.'],
-  ['Count customers', 'Nothing to approve: On the House checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
+  ['See the posts', 'Nothing to approve: On the House checks every post for your tag and the disclosure. Your results page lists each creator who came in, what they got and their post.'],
 ];
 
 const PROTECTIONS = [
@@ -133,7 +133,7 @@ const PROTECTIONS = [
 const FAQ = [
   ['Does On the House take payment or handle the bill?', 'No. On the House never holds or moves money. You take the free item off the bill at your own register.'],
   ['What exactly does the free meal cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
-  ['Will a post bring in customers?', 'On the House can’t promise that. What it does is count: each creator has a follower code, and every time a follower shows it you log it. You see the number per creator and decide if it was worth it.'],
+  ['Will a post bring in customers?', 'On the House can’t promise that, and it doesn’t track customers. You get posts about your restaurant from local creators, you see every post, and the only cost is the menu item you chose.'],
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. On the House only checks that the requirements are met, such as the tag and the disclosure.'],
   ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #onthehouse”, and creators confirm it before they can submit.'],
   ['Do I have to review posts?', 'No. On the House checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell On the House” on the post.'],
@@ -194,10 +194,10 @@ export default function ForRestaurants() {
 
   return (
     <div className="page info-page">
-      <Header title="See how many customers a free meal brings in" back="/" kicker="On the House for restaurants" />
+      <Header title="Get local creators posting about your restaurant" back="/" kicker="On the House for restaurants" />
       <p className="info-lead">
-        You give a local creator a free meal. They post about it within 48 hours. When their followers come in and show the creator’s code,
-        you log it, so you can count the customers each post sent.
+        You give a local creator a free menu item. They post about your restaurant within 48 hours and tag you.
+        It costs you the food and nothing else.
       </p>
       {!session && <Link to="/join?role=business" className="btn dark">Sign up your restaurant</Link>}
       <p className="small muted">A pilot in Tempe and Scottsdale, Arizona. Free for restaurants.</p>

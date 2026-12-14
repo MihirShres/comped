@@ -90,7 +90,7 @@ export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; 
       : [
           { to: '/', label: 'Home', icon: Icon.home, end: true, tour: 'tab-home' },
           { to: '/offers', label: 'Offers', icon: Icon.offers, tour: 'tab-offers' },
-          { to: '/redeem', label: 'Redeem', icon: Icon.redeem, tour: 'tab-redeem' },
+          { to: '/redeem', label: 'Check-ins', icon: Icon.redeem, tour: 'tab-redeem' },
           { to: '/reviews', label: 'Posts', icon: Icon.reviews, tour: 'tab-posts' },
         ];
   const tabs = admin ? [...base, { to: '/admin', label: 'Admin', icon: Icon.admin, tour: 'tab-admin' }] : base;

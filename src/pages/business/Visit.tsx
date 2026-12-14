@@ -102,7 +102,7 @@ export default function BusinessVisit() {
           </div>
           <Rating avg={p?.rating_avg ?? null} count={p?.rating_count ?? 0} />
         </div>
-        <div className="row-meta">{p?.customers_sent ?? 0} customers sent · {p?.posts_approved ?? 0} posts approved · {p?.strikes ?? 0} strikes</div>
+        <div className="row-meta">{p?.posts_approved ?? 0} posts approved · {p?.strikes ?? 0} strikes</div>
         <span className="inline-link small">See full track record →</span>
       </Link>
 

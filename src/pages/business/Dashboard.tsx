@@ -5,12 +5,9 @@ import { useAuth } from '../../auth';
 import { Bell, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, StatusPill, Verified } from '../../ui';
 import { Avatar, WeeklyBars, autoApproveAt, countByWeek, lastWeeks, timeLeft } from '../../components/business/shared';
 
-interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } }
-
 export default function Dashboard() {
   const { business } = useAuth();
   const [claims, setClaims] = useState<Claim[] | null>(null);
-  const [codes, setCodes] = useState<Redemption[]>([]);
   const [activeOffers, setActiveOffers] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,8 +25,6 @@ export default function Dashboard() {
       });
     supabase.from('offers').select('id', { count: 'exact', head: true }).eq('business_id', business.id).eq('active', true)
       .then(({ count }) => setActiveOffers(count ?? 0));
-    supabase.from('code_redemptions').select('id, creator_id, created_at, profiles(handle)').eq('business_id', business.id)
-      .then(({ data }) => setCodes((data as unknown as Redemption[]) ?? []));
   }, [business]);
   useEffect(load, [load]);
 
@@ -53,14 +48,13 @@ export default function Dashboard() {
   const todayVisits = upcoming.filter((c) => comingToday(c));
   const weeks = lastWeeks(8);
   const visitsByWeek = countByWeek(all.map((c) => c.redeemed_at), weeks);
-  const codesByWeek = countByWeek(codes.map((r) => r.created_at), weeks);
+  const postsByWeek = countByWeek(all.filter((c) => c.status === 'approved').map((c) => c.approved_at), weeks);
   const live = all.filter((c) => c.status === 'approved').length;
   const toRate = all.filter((c) => c.status === 'approved' && !c.creator_rating).slice(0, 5);
   const recent = all.filter((c) => c.status !== 'booked').sort((a, b) => +new Date(b.visit_at) - +new Date(a.visit_at)).slice(0, 6);
   const checklist = [
     { label: 'Add a cover photo', done: !!business.photo_url, to: '/settings' },
     { label: 'Add hours and dishes worth ordering', done: !!business.hours && !!business.menu_highlights, to: '/settings' },
-    { label: 'Set a perk for followers who show a code', done: !!business.follower_perk, to: '/settings' },
     { label: 'Post your first offer', done: activeOffers > 0 || all.length > 0, to: '/offers/new' },
     { label: 'Invite a creator', done: all.length > 0, to: '/creators' },
   ];
@@ -99,7 +93,7 @@ export default function Dashboard() {
             <span className="small muted">{new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</span>
           </div>
           {todayVisits.length === 0 && toReview.length === 0 && (
-            <p className="small muted">No new posts to look at. Creators claim your offer by scanning your QR code when they order, and each check-in shows on the Redeem tab.</p>
+            <p className="small muted">No new posts to look at. Creators claim your offer by scanning your QR code when they order, and each check-in shows on the Check-ins tab.</p>
           )}
           {todayVisits.length > 0 && (
             <div className="biz-today-list">
@@ -157,22 +151,22 @@ export default function Dashboard() {
       <div className="stat-grid two">
         <div className="stat white"><strong>{thisMonth.length}</strong><span>Visits this month</span></div>
         <div className="stat white"><strong>{live}</strong><span>Posts approved</span></div>
-        <div className="stat white"><strong>{codes.length}</strong><span>Customers from codes</span></div>
+        <div className="stat white"><strong>{toReview.length}</strong><span>Posts being checked</span></div>
         <div className="stat white"><strong>{money(used)}</strong><span>Food on the house this month, at menu price</span></div>
       </div>
 
       {claims !== null && (
         <section className="card pad" aria-labelledby="weeks-title">
           <h2 id="weeks-title" className="biz-card-title">Last 8 weeks</h2>
-          <WeeklyBars weeks={weeks} a={visitsByWeek} b={codesByWeek} aLabel="Visits" bLabel="Customers from codes" caption="Visits redeemed and customers from codes, per week, for the last 8 weeks" />
-          <p className="small muted">Visits are counted when the creator checks in. Customers are counted each time you log a follower code.</p>
+          <WeeklyBars weeks={weeks} a={visitsByWeek} b={postsByWeek} aLabel="Visits" bLabel="Posts approved" caption="Creator visits and posts approved, per week, for the last 8 weeks" />
+          <p className="small muted">Visits are counted when the creator scans in. Posts are counted when they are approved.</p>
         </section>
       )}
 
       <div className="shortcut-grid">
-        <Link to="/results" className="card pad shortcut"><strong>Results</strong><span className="small muted">Posts and customers per creator</span></Link>
+        <Link to="/results" className="card pad shortcut"><strong>Results</strong><span className="small muted">Visits and posts per creator</span></Link>
         <Link to="/creators" className="card pad shortcut"><strong>Find creators</strong><span className="small muted">Browse track records and invite</span></Link>
-        <Link to="/table-card" className="card pad shortcut"><strong>QR and table cards</strong><span className="small muted">Print your check-in QR code</span></Link>
+        <Link to="/table-card" className="card pad shortcut"><strong>QR card</strong><span className="small muted">Print your check-in QR code</span></Link>
         <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
       </div>
       <InstallHint />
@@ -199,7 +193,7 @@ export default function Dashboard() {
                 <Link to={'/visit/' + c.id} className="row-main">
                   <div className="row-title">@{c.profiles?.handle} <Rating avg={c.profiles?.rating_avg ?? null} count={c.profiles?.rating_count ?? 0} /></div>
                   <div className="row-meta">{visitWhen(c)} · {c.offers?.deliverables} · {compText(c)}</div>
-                  <div className="row-meta">{c.profiles?.customers_sent ?? 0} customers sent · {c.profiles?.posts_approved ?? 0} posts approved</div>
+                  <div className="row-meta">{c.profiles?.posts_approved ?? 0} posts approved</div>
                 </Link>
                 {comingToday(c) ? <span className="pill pill-approved">Coming today</span> : <StatusPill status={c.status} />}
               </div>

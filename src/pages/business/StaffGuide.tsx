@@ -6,7 +6,6 @@ import { Header } from '../../ui';
 export default function StaffGuide() {
   const { business } = useAuth();
   if (!business) return null;
-  const perk = (business.follower_perk ?? '').trim();
 
   return (
     <div className="page biz-print-page biz-guide-page">
@@ -47,17 +46,8 @@ export default function StaffGuide() {
           <li>The clock on the pass must be moving and show the right time. A still picture is a screenshot, not a pass.</li>
           <li>The pass must show our restaurant’s name. Each claim checks in once and the pass stays up for 3 hours.</li>
           <li>If their scan fails, the app tells them why: all spots are taken, they were here in the last 30 days, or their account can’t claim.</li>
-          <li>Still stuck? Get a manager. Don't give the free meal without a live pass. Every check-in is listed on the Redeem tab.</li>
+          <li>Still stuck? Get a manager. Don't give the free meal without a live pass. Every check-in is listed on the Check-ins tab.</li>
         </ul>
-      </section>
-
-      <section className="card pad">
-        <h2 className="biz-card-title">When a customer gives a follower code</h2>
-        <p className="body-text">Some guests come in because a creator posted about us. They give a short code like MIA10 (example). Go to On the House → Redeem → Follower code, type it and tap Log customer. This is how we know which creators bring people in.</p>
-        {perk
-          ? <p className="note good"><strong>Then give the perk:</strong> {perk}</p>
-          : <p className="note">No follower perk is set right now, so there is nothing extra to give. Still log the code.</p>}
-        <p className="small muted">Ask every table: “Did a creator send you?”</p>
       </section>
 
       <section className="card pad">
@@ -68,8 +58,8 @@ export default function StaffGuide() {
       <div className="biz-no-print stack">
         <button type="button" className="btn secondary" onClick={() => window.print()}>Print this guide</button>
         <div className="btn-row">
-          <Link className="btn dark" to="/redeem">Go to Redeem</Link>
-          <Link className="btn secondary" to="/table-card">QR and table cards</Link>
+          <Link className="btn dark" to="/redeem">Go to Check-ins</Link>
+          <Link className="btn secondary" to="/table-card">QR card</Link>
         </div>
       </div>
     </div>

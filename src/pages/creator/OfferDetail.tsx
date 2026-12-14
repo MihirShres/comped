@@ -147,9 +147,7 @@ export default function OfferDetail() {
       </div>
       {offer.notes && <p className="note">{offer.notes}</p>}
       <p className="small muted">The restaurant chose this for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and tip are on you. <Link className="inline-link" to="/rules">All rules</Link></p>
-      {b.follower_perk && (
-        <p className="note good"><strong>Your followers get:</strong> {b.follower_perk} when they show your code{profile?.promo_code ? ` (${profile.promo_code})` : ''}.</p>
-      )}
+
 
       <h2 className="section-title">What to post</h2>
       <ul className="cr-checklist">

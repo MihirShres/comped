@@ -66,7 +66,6 @@ export default function CreatorProfile() {
 
   if (!profile) return null;
 
-  const code = profile.promo_code;
   const earned = milestonesFor(profile).filter((m) => m.earned).length;
   const totalBadges = milestonesFor(profile).length;
 
@@ -86,7 +85,6 @@ export default function CreatorProfile() {
   ];
   const filled = parts.filter((x) => x.ok).length;
   const missing = parts.filter((x) => !x.ok).map((x) => x.label);
-  const codeLine = code ? `Show my code ${code} at restaurants I post about through On the House.` : '';
   const inviteLine = 'I use On the House to get free meals at local restaurants in return for posts. It is a pilot in Tempe and Scottsdale.';
 
   return (
@@ -95,12 +93,11 @@ export default function CreatorProfile() {
 
       <div className="card pad track">
         <div className="row-between"><strong>Your track record <Verified on={profile.verified} /></strong><Rating avg={profile.rating_avg} count={profile.rating_count} /></div>
-        <div className="stat-grid three">
-          <div className="stat"><strong>{profile.customers_sent}</strong><span>Customers sent</span></div>
+        <div className="stat-grid two">
           <div className="stat"><strong>{profile.posts_approved}</strong><span>Posts approved</span></div>
           <div className="stat"><strong>{profile.posts_approved ? Math.round((profile.posts_on_time / profile.posts_approved) * 100) + '%' : '—'}</strong><span>Approved first time</span></div>
         </div>
-        <p className="small muted">Restaurants see this when you claim an offer. “Customers sent” counts followers who showed your code.</p>
+        <p className="small muted">Restaurants see this when you claim an offer.</p>
       </div>
 
       {filled < parts.length && (
@@ -131,20 +128,8 @@ export default function CreatorProfile() {
       <div className="card pad">
         <div className="row-between"><strong>Milestones</strong><span className="small muted">{earned} of {totalBadges} earned</span></div>
         <Milestones p={profile} />
-        <p className="small muted">Worked out from your approved posts, customers sent, ratings and strikes. Earned ones show on your public profile.</p>
+        <p className="small muted">Worked out from your approved posts, ratings and strikes. Earned ones show on your public profile.</p>
       </div>
-
-      {code && (
-        <div className="card pad cr-code-card">
-          <div className="small muted">Your follower code</div>
-          <div className="cr-code" aria-label={'Code ' + code.split('').join(' ')}>{code}</div>
-          <p className="small muted">Followers show this code at a restaurant you've posted about. The restaurant logs it, so they can see the customers you sent.</p>
-          <div className="btn-row cr-btn-row">
-            <CopyButton text={code} label="Copy code" />
-            <ShareButton text={codeLine} label="Share" />
-          </div>
-        </div>
-      )}
 
       <div className="stat-grid two">
         <div className="stat"><strong>{profile.strikes}</strong><span>Strikes (2 = removed)</span></div>

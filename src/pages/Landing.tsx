@@ -57,7 +57,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
         <div className="lp-hero-text">
         <p className="lp-eyebrow">Pilot in Tempe and Scottsdale, Arizona</p>
         <h1 className="lp-headline">The meal’s on the house. The post is on you.</h1>
-        <p className="lead">Local restaurants give a free meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
+        <p className="lead">Local restaurants give a free meal. Local creators post about it. No cash, no booking, one scan at the table.</p>
         <div className="lp-cta">
           {me ? (
             <>
@@ -102,7 +102,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
       </article>
       <article className="card pad lp-aud alt">
         <span className="lp-aud-label">Restaurants</span>
-        <h3>Pay in food. Get customers.</h3>
+        <h3>Pay in food. Get posts.</h3>
         <ul className="lp-checks">
           <li>{Check}<span>No cash. No haggling.</span></li>
           <li>{Check}<span>You pick the menu item. No fees.</span></li>

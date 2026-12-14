@@ -10,14 +10,14 @@ const CREATOR: Step[] = [
   { route: '/', target: 'tab-discover', title: 'Find a free meal', body: 'Browse restaurants near you. No booking: go to one, open its offer and scan the restaurant’s On the House QR code to claim your free meal on the spot.' },
   { route: '/visits', target: 'tab-visits', title: 'Your visits', body: 'Your visits live here. After you scan in, show staff the pass on your phone. After the meal you have 48 hours to post, then paste the link on the visit.' },
   { route: '/wallet', target: 'tab-wallet', title: 'My free meals', body: 'A record of every free meal you got through On the House, by month.' },
-  { route: '/profile', target: 'tab-profile', title: 'Your profile', body: 'Your tier, rating and follower code. Put the code in your posts. Each paying customer who gives it to staff counts as a customer you sent.' },
+  { route: '/profile', target: 'tab-profile', title: 'Your profile', body: 'Your tier, rating, approved posts and strikes. Restaurants see this track record when you claim an offer.' },
   { route: '/profile', target: 'bell', title: 'Notifications', body: 'New messages, approvals and reminders show up here.' },
 ];
 
 const BUSINESS: Step[] = [
-  { route: '/', target: 'tab-home', title: 'Home', body: 'Today at a glance: new posts, your budget and how many customers creators sent.' },
+  { route: '/', target: 'tab-home', title: 'Home', body: 'Today at a glance: new posts, your budget and how much food has gone out.' },
   { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a free meal. You pick the post type, what each follower level gets, the days and how many spots.' },
-  { route: '/redeem', target: 'tab-redeem', title: 'Redeem', body: 'Creators check themselves in by scanning your QR card and show staff a green pass, so there is nothing to enter. This tab lists who checked in. Log follower codes here when a customer says a creator sent them.' },
+  { route: '/redeem', target: 'tab-redeem', title: 'Check-ins', body: 'Creators claim your offer by scanning your QR card and show staff a green pass, so there is nothing to enter. This tab lists who checked in.' },
   { route: '/reviews', target: 'tab-posts', title: 'Posts', body: 'Approve each post or ask for one fix. If you do nothing, it’s approved after 72 hours.' },
   { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, hours, photos, table card and staff guide.' },
 ];

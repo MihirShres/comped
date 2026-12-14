@@ -42,7 +42,6 @@ export default function Admin() {
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [leadsFailed, setLeadsFailed] = useState(false);
   const [offers, setOffers] = useState<OfferLite[] | null>(null);
-  const [customers, setCustomers] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [creatorQ, setCreatorQ] = useState('');
@@ -72,8 +71,6 @@ export default function Admin() {
       .then(({ data, error }) => { fail('leads', error); setLeadsFailed(!!error); if (!error) setLeads((data as Lead[]) ?? []); });
     supabase.from('offers').select('id, business_id, active, spots_total, spots_claimed').eq('active', true)
       .then(({ data, error }) => { fail('offers', error); setOffers(error ? null : (data as OfferLite[]) ?? []); });
-    supabase.from('code_redemptions').select('id', { count: 'exact', head: true })
-      .then(({ count, error }) => { fail('code redemptions', error); setCustomers(error ? null : count ?? 0); });
   }, []);
   useEffect(load, [load]);
 
@@ -129,7 +126,7 @@ export default function Admin() {
     if (creatorFilter === 'unverified' && (p.verified || !p.handle || p.status === 'removed')) return false;
     if (creatorFilter === 'strikes' && p.strikes < 1) return false;
     if (creatorFilter === 'suspended' && p.status !== 'suspended') return false;
-    return matches(creatorQ, [p.handle, p.full_name, p.city, p.promo_code, p.platform]);
+    return matches(creatorQ, [p.handle, p.full_name, p.city, p.platform]);
   });
   const shownBusinesses = businesses.filter((b) => matches(businessQ, [b.name, b.category, b.neighborhood, b.address, b.instagram_handle]));
   const shownClaims = claims.filter((c) => {
@@ -139,8 +136,8 @@ export default function Admin() {
 
   function exportCreators() {
     downloadCsv(`onthehouse-creators-${today()}.csv`,
-      ['id', 'handle', 'name', 'platform', 'followers', 'tier', 'status', 'strikes', 'verified', 'city', 'follower_code', 'customers_sent', 'posts_approved', 'posts_on_time', 'rating_avg', 'rating_count', 'joined'],
-      shownCreators.map((p) => [p.id, p.handle ?? '', p.full_name, p.platform ?? '', p.followers, p.tier, p.status, p.strikes, p.verified ? 'yes' : 'no', p.city, p.promo_code ?? '', p.customers_sent, p.posts_approved, p.posts_on_time, p.rating_avg ?? '', p.rating_count, p.created_at ?? '']));
+      ['id', 'handle', 'name', 'platform', 'followers', 'tier', 'status', 'strikes', 'verified', 'city', 'posts_approved', 'posts_on_time', 'rating_avg', 'rating_count', 'joined'],
+      shownCreators.map((p) => [p.id, p.handle ?? '', p.full_name, p.platform ?? '', p.followers, p.tier, p.status, p.strikes, p.verified ? 'yes' : 'no', p.city, p.posts_approved, p.posts_on_time, p.rating_avg ?? '', p.rating_count, p.created_at ?? '']));
   }
   function exportVisits() {
     downloadCsv(`onthehouse-visits-${today()}.csv`,
@@ -172,14 +169,14 @@ export default function Admin() {
             capped={claims.length >= VISIT_CAP}
             stats={{
               creators: all.length, businesses: businesses.length, liveOffers, visitsWeek, approved: approved.length, completion,
-              customers, openReports: openReports.length, unhandledLeads: unhandled ? unhandled.length : null, requests: requests.length, fees: money(fees),
+              openReports: openReports.length, unhandledLeads: unhandled ? unhandled.length : null, requests: requests.length, fees: money(fees),
             }}
           />
         )}
 
         {tab === 'creators' && (
           <>
-            <SearchBox id="admin-creator-q" label="Search creators by handle, name, city or code" value={creatorQ} onChange={setCreatorQ} />
+            <SearchBox id="admin-creator-q" label="Search creators by handle, name or city" value={creatorQ} onChange={setCreatorQ} />
             <div className="chips" role="group" aria-label="Filter creators">
               <button type="button" className={'chip' + (creatorFilter === 'all' ? ' on' : '')} aria-pressed={creatorFilter === 'all'} onClick={() => setCreatorFilter('all')}>All</button>
               {CREATOR_FILTERS.map(([f, label]) => (
@@ -195,8 +192,8 @@ export default function Admin() {
                 <div className="row-between">
                   <div>
                     <div className="row-title">{p.handle ? '@' + p.handle : p.full_name || 'No handle yet'} <Verified on={p.verified} /></div>
-                    <div className="row-meta">{p.platform ?? 'no platform'} · {fmtFollowers(p.followers)} followers · {p.strikes} strike{p.strikes === 1 ? '' : 's'} · code {p.promo_code ?? 'none'}</div>
-                    <div className="row-meta">{p.customers_sent} customer{p.customers_sent === 1 ? '' : 's'} sent · {p.posts_approved} post{p.posts_approved === 1 ? '' : 's'} approved · <Rating avg={p.rating_avg} count={p.rating_count} /></div>
+                    <div className="row-meta">{p.platform ?? 'no platform'} · {fmtFollowers(p.followers)} followers · {p.strikes} strike{p.strikes === 1 ? '' : 's'}</div>
+                    <div className="row-meta">{p.posts_approved} post{p.posts_approved === 1 ? '' : 's'} approved · <Rating avg={p.rating_avg} count={p.rating_count} /></div>
                     <div className="row-meta">{p.city || 'No city'} · joined {fmtDate(p.created_at)}</div>
                   </div>
                   <span className={'pill ' + (p.status === 'active' ? 'pill-approved' : 'pill-changes_requested')}>{p.status}</span>

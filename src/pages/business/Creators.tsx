@@ -4,7 +4,7 @@ import { offerOpenTo, MIN_FOLLOWERS, supabase, errMsg, fmtFollowers, timeAgo, ST
 import { useAuth } from '../../auth';
 import { Empty, ErrorNote, Header, Rating, Spinner, Verified } from '../../ui';
 
-type Sort = 'customers' | 'rating' | 'followers';
+type Sort = 'rating' | 'followers';
 type Platform = 'all' | 'instagram' | 'tiktok';
 interface Invite { offer_id: string; creator_id: string; created_at: string }
 interface ClaimLite { offer_id: string; creator_id: string; status: ClaimStatus }
@@ -20,7 +20,7 @@ export default function Creators() {
   const [tier, setTier] = useState(0);
   const [platform, setPlatform] = useState<Platform>('all');
   const [offerId, setOfferId] = useState('');
-  const [sort, setSort] = useState<Sort>('customers');
+  const [sort, setSort] = useState<Sort>('rating');
   const [q, setQ] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +52,7 @@ export default function Creators() {
       .filter((p) => !s || [p.handle, p.full_name, p.city, p.bio].join(' ').toLowerCase().includes(s))
       .filter((p) => !tier || p.tier === tier)
       .filter((p) => platform === 'all' || (p.platform ?? 'instagram') === platform);
-    const key = (p: Profile) => (sort === 'customers' ? p.customers_sent : sort === 'rating' ? Number(p.rating_avg ?? 0) : p.followers);
+    const key = (p: Profile) => (sort === 'rating' ? Number(p.rating_avg ?? 0) : p.followers);
     return [...list].sort((a, b) => key(b) - key(a) || b.posts_approved - a.posts_approved);
   }, [creators, q, sort, tier, platform]);
 
@@ -73,7 +73,7 @@ export default function Creators() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Handle, city, or what they post" />
       </label>
       <div className="chips" role="tablist" aria-label="Sort creators">
-        {([['customers', 'Most customers sent'], ['rating', 'Top rated'], ['followers', 'Most followers']] as const).map(([k, l]) => (
+        {([['rating', 'Top rated'], ['followers', 'Most followers']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={sort === k} className={'chip' + (sort === k ? ' on' : '')} onClick={() => setSort(k)}>{l}</button>
         ))}
       </div>
@@ -132,7 +132,7 @@ export default function Creators() {
                 {postedBefore.has(p.id) && <div><span className="pill pill-approved">Posted for you before</span></div>}
                 {p.bio && <div className="small">{p.bio}</div>}
                 <div className="row-between">
-                  <span className="small muted">{p.customers_sent} customers sent · {p.posts_approved} posts approved</span>
+                  <span className="small muted">{p.posts_approved} posts approved</span>
                   {offer && (
                     <button className="btn small dark biz-tap" disabled={done || !eligible} onClick={() => invite(p)}>
                       {done ? 'Invited' : eligible ? 'Invite' : 'Too few followers'}

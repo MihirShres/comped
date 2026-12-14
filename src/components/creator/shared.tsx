@@ -108,7 +108,7 @@ export function nextAction(c: Claim, now: number) {
   }
 }
 
-type MilestoneFields = Pick<Profile, 'posts_approved' | 'customers_sent' | 'rating_avg' | 'rating_count' | 'strikes' | 'verified'>;
+type MilestoneFields = Pick<Profile, 'posts_approved' | 'rating_avg' | 'rating_count' | 'strikes' | 'verified'>;
 type IconKind = 'post' | 'people' | 'check' | 'shield' | 'star';
 
 const ICON_PATH: Record<IconKind, ReactNode> = {
@@ -128,15 +128,11 @@ const more = (have: number, want: number, unit: string) => {
 
 export function milestonesFor(p: MilestoneFields): Milestone[] {
   const posts = p.posts_approved ?? 0;
-  const sent = p.customers_sent ?? 0;
   const rated = (p.rating_count ?? 0) >= 3 && p.rating_avg != null && Number(p.rating_avg) >= 4.5;
   return [
     { key: 'p1', label: 'First post', icon: 'post', earned: posts >= 1, need: 'Get 1 post approved' },
     { key: 'p5', label: '5 posts', icon: 'post', earned: posts >= 5, need: more(posts, 5, 'approved post') },
     { key: 'p10', label: '10 posts', icon: 'post', earned: posts >= 10, need: more(posts, 10, 'approved post') },
-    { key: 'c1', label: 'First customer sent', icon: 'people', earned: sent >= 1, need: '1 follower shows your code' },
-    { key: 'c10', label: '10 customers sent', icon: 'people', earned: sent >= 10, need: more(sent, 10, 'customer') },
-    { key: 'c25', label: '25 customers sent', icon: 'people', earned: sent >= 25, need: more(sent, 25, 'customer') },
     { key: 'ver', label: 'Verified', icon: 'check', earned: !!p.verified, need: 'On the House checks your account' },
     { key: 'clean', label: 'Clean record', icon: 'shield', earned: posts >= 5 && (p.strikes ?? 0) === 0, need: (p.strikes ?? 0) > 0 ? '5 posts and no strikes' : more(posts, 5, 'approved post') + ', no strikes' },
     { key: 'rated', label: 'Rated 4.5 or higher', icon: 'star', earned: rated, need: 'Average 4.5 from 3 or more restaurants' },

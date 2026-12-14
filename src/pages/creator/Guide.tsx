@@ -7,7 +7,6 @@ const SECTIONS = [
   { id: 'comp', label: 'What the free meal covers' },
   { id: 'etiquette', label: 'At the restaurant' },
   { id: 'strikes', label: 'Strikes' },
-  { id: 'codes', label: 'Follower codes' },
 ];
 
 function Tick({ ok }: { ok: boolean }) {
@@ -109,17 +108,6 @@ export default function Guide() {
         </div>
         <p className="body-text">You never need a reservation and there is nothing to cancel. An offer is only claimed when you scan the restaurant’s QR code, which also starts your 48 hours to post.</p>
         <p className="small muted">Your strikes and their reasons are listed on your <Link className="inline-link" to="/profile">profile</Link>.</p>
-      </section>
-
-      <section id="codes" className="cr-guide-sec">
-        <h2 className="section-title">How follower codes build your track record</h2>
-        <ol className="cr-numbered">
-          <li><strong>You have one code.</strong> It is on your profile and stays the same for every restaurant.</li>
-          <li><strong>Share it once a post is approved.</strong> Tell followers to show the code at that restaurant. Some restaurants add a perk for followers who do, shown on the offer page.</li>
-          <li><strong>The restaurant logs it at the register.</strong> Each time counts as one customer sent.</li>
-          <li><strong>The count shows on your profile.</strong> Restaurants see “Customers sent” when you claim an offer and when they choose who to invite.</li>
-        </ol>
-        <p className="note">On the House only counts codes a restaurant logs. Views, likes and follower growth aren’t tracked.</p>
       </section>
 
       <Link className="btn dark" to="/">Browse offers</Link>
