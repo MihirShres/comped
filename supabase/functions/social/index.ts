@@ -89,7 +89,8 @@ async function tiktokProfile(access: string): Promise<Account> {
 }
 async function tiktokToken(fields: Record<string, string>): Promise<Tokens> {
   const t = await form('https://open.tiktokapis.com/v2/oauth/token/', { client_key: TT_KEY, client_secret: TT_SECRET, ...fields });
-  if (!t.access_token) throw new Error('tiktok token missing');
+  // TikTok answers 200 even when it refuses, with the reason in the body.
+  if (!t.access_token) throw new Error(`tiktok token refused: ${t.error ?? 'unknown'} ${t.error_description ?? ''}`.trim());
   return { access: t.access_token, refresh: t.refresh_token ?? null, expiresIn: t.expires_in ?? null, scopes: t.scope ?? TT_SCOPES };
 }
 
