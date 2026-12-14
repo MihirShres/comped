@@ -18,10 +18,10 @@ const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY
 const APP_URL = (Deno.env.get('APP_URL') ?? 'https://app.onthehouseapp.com').replace(/\/$/, '');
 const FN_URL = `${SUPABASE_URL}/functions/v1/social`;
 
-const IG_ID = Deno.env.get('INSTAGRAM_APP_ID') ?? '';
-const IG_SECRET = Deno.env.get('INSTAGRAM_APP_SECRET') ?? '';
-const TT_KEY = Deno.env.get('TIKTOK_CLIENT_KEY') ?? '';
-const TT_SECRET = Deno.env.get('TIKTOK_CLIENT_SECRET') ?? '';
+const IG_ID = (Deno.env.get('INSTAGRAM_APP_ID') ?? '').trim();
+const IG_SECRET = (Deno.env.get('INSTAGRAM_APP_SECRET') ?? '').trim();
+const TT_KEY = (Deno.env.get('TIKTOK_CLIENT_KEY') ?? '').trim();
+const TT_SECRET = (Deno.env.get('TIKTOK_CLIENT_SECRET') ?? '').trim();
 const TT_SCOPES = Deno.env.get('TIKTOK_SCOPES') ?? 'user.info.basic,user.info.profile,user.info.stats';
 const IG_SCOPES = 'instagram_business_basic';
 
@@ -90,7 +90,8 @@ async function tiktokProfile(access: string): Promise<Account> {
 async function tiktokToken(fields: Record<string, string>): Promise<Tokens> {
   const t = await form('https://open.tiktokapis.com/v2/oauth/token/', { client_key: TT_KEY, client_secret: TT_SECRET, ...fields });
   // TikTok answers 200 even when it refuses, with the reason in the body.
-  if (!t.access_token) throw new Error(`tiktok token refused: ${t.error ?? 'unknown'} ${t.error_description ?? ''}`.trim());
+  // Lengths only, never the values: a cut-off or doubled paste shows up as a wrong length.
+  if (!t.access_token) throw new Error(`tiktok token refused: ${t.error ?? 'unknown'} ${t.error_description ?? ''} (key ${TT_KEY.length} chars, secret ${TT_SECRET.length} chars, same=${TT_KEY === TT_SECRET})`);
   return { access: t.access_token, refresh: t.refresh_token ?? null, expiresIn: t.expires_in ?? null, scopes: t.scope ?? TT_SCOPES };
 }
 
