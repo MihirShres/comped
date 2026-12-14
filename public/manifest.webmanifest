@@ -1,7 +1,7 @@
 {
   "name": "On the House",
   "short_name": "On the House",
-  "description": "Local restaurants give creators a free meal for a post, and the restaurant sees the customers each post brought in.",
+  "description": "Local restaurants give creators a free meal for a post, claimed with one scan at the restaurant.",
   "lang": "en",
   "start_url": ".",
   "scope": ".",
