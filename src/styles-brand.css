@@ -22,3 +22,14 @@
 .demo-seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-full); background: transparent; color: var(--white); font-size: var(--fs-sm); font-weight: 600; }
 .demo-seg button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
 @media (min-width: 900px) { body:has(.tabbar) .demo-bar { margin-left: -240px; } body:has(.demo-bar) .tabbar { top: 52px; } }
+
+/* The app's first screen: logo, name, and the buttons to get in. Nothing else. */
+.app:has(> .welcome) { max-width: var(--app-w); }
+.welcome { min-height: 100dvh; padding-bottom: calc(env(safe-area-inset-bottom) + var(--s-5)); justify-content: space-between; gap: var(--s-6); }
+.welcome-brand { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); text-align: center; }
+.welcome-brand .wordmark-mark { margin-bottom: var(--s-2); }
+.welcome-name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1.05; letter-spacing: -0.01em; color: var(--ink); }
+.welcome-motto { margin: 0; max-width: 22em; text-wrap: balance; font-size: var(--fs-base); line-height: 1.45; color: var(--muted); }
+.welcome-actions { display: flex; flex-direction: column; gap: 10px; }
+.welcome-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--s-5); margin-top: var(--s-1); }
+.welcome-links a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-sm); font-weight: 500; color: var(--muted); border-radius: var(--r-xs); }
