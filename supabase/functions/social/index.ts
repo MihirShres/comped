@@ -15,7 +15,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const APP_URL = (Deno.env.get('APP_URL') ?? 'https://mihirshres.github.io/comped').replace(/\/$/, '');
+const APP_URL = (Deno.env.get('APP_URL') ?? 'https://app.onthehouseapp.com').replace(/\/$/, '');
 const FN_URL = `${SUPABASE_URL}/functions/v1/social`;
 
 const IG_ID = Deno.env.get('INSTAGRAM_APP_ID') ?? '';
