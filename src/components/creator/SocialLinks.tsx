@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase, errMsg, fmtFollowers, SUPABASE_URL, SUPABASE_KEY } from '../../lib';
 import { DEMO } from '../../demo';
@@ -16,7 +16,7 @@ const LINK_ERRORS: Record<string, string> = {
   failed: 'The account could not be linked. Try again.',
 };
 
-// Which platforms have their keys set on the server. Until then no link button shows.
+// Which platforms have their keys set on the server. Until then the row says it is not open yet.
 let statusCache: Record<Platform, boolean> | null = null;
 async function linkStatus(): Promise<Record<Platform, boolean>> {
   if (statusCache) return statusCache;
@@ -47,10 +47,9 @@ export function useSocialAccounts(creatorId: string | undefined) {
   return { accounts, reload: () => setTick((t) => t + 1) };
 }
 
-// Card on the creator profile: link Instagram and TikTok so On the House can read the follower count itself.
-// after: shown under the card only when the card itself shows (used on the setup screen).
-export function SocialLinks({ accounts, reload, after }: { accounts: SocialAccount[]; reload: () => void; after?: ReactNode }) {
-  const { profile, refresh } = useAuth();
+// Card on the creator profile and setup screen: link TikTok and Instagram so On the House reads the handle and follower count itself.
+export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; reload: () => void }) {
+  const { refresh } = useAuth();
   const [params, setParams] = useSearchParams();
   const [on, setOn] = useState<Record<Platform, boolean>>(statusCache ?? { instagram: false, tiktok: false });
   const [busy, setBusy] = useState<string | null>(null);
@@ -101,30 +100,25 @@ export function SocialLinks({ accounts, reload, after }: { accounts: SocialAccou
     reload(); refresh();
   }
 
-  const platforms = (['instagram', 'tiktok'] as Platform[]).filter((p) => on[p] || accounts.some((a) => a.platform === p));
-  if (platforms.length === 0) {
-    // Only admins see this, so creators are never shown a button that does nothing.
-    return profile?.is_admin
-      ? <p className="note">Admin note: Instagram and TikTok linking is built but not switched on. It needs the app keys from Meta and TikTok.</p>
-      : null;
-  }
+  const platforms: Platform[] = ['tiktok', 'instagram'];
 
   return (
-    <>
     <div className="card pad social-links">
-      <strong>Linked accounts</strong>
-      <p className="small muted">Link your Instagram or TikTok and On the House reads your handle and follower count straight from the platform. On the House can’t post, message or change anything on your account.</p>
+      <strong>Link your accounts</strong>
+      <p className="small muted">Link your TikTok or Instagram and On the House reads your handle and follower count straight from the platform. On the House can’t post, message or change anything on your account.</p>
       {platforms.map((p) => {
         const a = accounts.find((x) => x.platform === p);
         return (
           <div className="row-between social-row" key={p}>
             <div>
               <div className="row-title">{NAME[p]}</div>
-              <div className="row-meta">{a ? `@${a.username} · ${fmtFollowers(a.followers)} followers · checked ${new Date(a.checked_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : 'Not linked'}</div>
+              <div className="row-meta">{a ? `@${a.username} · ${fmtFollowers(a.followers)} followers · checked ${new Date(a.checked_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : on[p] ? 'Not linked' : 'Linking is not open yet'}</div>
             </div>
             {a
               ? <button type="button" className="btn small secondary" disabled={busy !== null} onClick={() => unlink(p)}>{busy === p ? 'One sec…' : 'Unlink'}</button>
-              : <button type="button" className="btn small dark" disabled={busy !== null} onClick={() => link(p)}>{busy === p ? 'One sec…' : 'Link'}</button>}
+              : on[p]
+                ? <button type="button" className="btn small dark" disabled={busy !== null} onClick={() => link(p)}>{busy === p ? 'One sec…' : `Link ${NAME[p]}`}</button>
+                : <span className="small muted">Coming soon</span>}
           </div>
         );
       })}
@@ -135,7 +129,5 @@ export function SocialLinks({ accounts, reload, after }: { accounts: SocialAccou
       <ErrorNote msg={error} />
       {done && <p className="note good">{done}</p>}
     </div>
-    {after}
-    </>
   );
 }

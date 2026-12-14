@@ -27,6 +27,7 @@ export default function CreatorProfile() {
   const creatorId = profile?.id;
   const social = useSocialAccounts(creatorId);
   const linked = social.accounts.length > 0;
+  const [typing, setTyping] = useState(false);
 
   useEffect(() => {
     if (!creatorId) return;
@@ -54,9 +55,11 @@ export default function CreatorProfile() {
       .from('profiles')
       .update({
         full_name: name.trim(),
-        handle: handle.trim().replace(/^@/, '') || null,
-        platform,
-        followers: Math.max(0, parseInt(followers.replace(/[^0-9]/g, '') || '0', 10)),
+        ...(typing && !linked ? {
+          handle: handle.trim().replace(/^@/, '') || null,
+          platform,
+          followers: Math.max(0, parseInt(followers.replace(/[^0-9]/g, '') || '0', 10)),
+        } : {}),
         city: city.trim(),
         bio: bio.trim(),
       })
@@ -156,26 +159,34 @@ export default function CreatorProfile() {
           <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/account">Contact On the House</Link></p>
         </div>
       )}
-      <SocialLinks accounts={social.accounts} reload={social.reload} />
-      {!profile.verified && profile.handle && !linked && <p className="note">Not verified yet. On the House checks new accounts and follower counts by hand. Changing your handle or follower count resets the badge.</p>}
-
       <h2 className="section-title">Your details</h2>
       <form className="form" onSubmit={save}>
         <label className="field"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
-        <div className="field">
-          <span>Main platform</span>
-          <div className="segmented" role="radiogroup" aria-label="Main platform">
-            <button type="button" role="radio" aria-checked={platform === 'instagram'} className={platform === 'instagram' ? 'on' : ''} disabled={linked} onClick={() => setPlatform('instagram')}>Instagram</button>
-            <button type="button" role="radio" aria-checked={platform === 'tiktok'} className={platform === 'tiktok' ? 'on' : ''} disabled={linked} onClick={() => setPlatform('tiktok')}>TikTok</button>
-          </div>
-        </div>
-        <label className="field"><span>Handle</span><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourhandle" maxLength={40} required disabled={linked} /></label>
-        <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required disabled={linked} /></label>
+        <SocialLinks accounts={social.accounts} reload={social.reload} />
+        {!linked && profile.handle && !typing && (
+          <p className="note">Typed in: @{profile.handle}, {profile.followers.toLocaleString()} followers{profile.verified ? '' : ', not verified yet'}. Link your account and On the House reads these itself and marks you verified.</p>
+        )}
+        {!linked && (typing ? (
+          <>
+            <div className="field">
+              <span>Main platform</span>
+              <div className="segmented" role="radiogroup" aria-label="Main platform">
+                <button type="button" role="radio" aria-checked={platform === 'instagram'} className={platform === 'instagram' ? 'on' : ''} onClick={() => setPlatform('instagram')}>Instagram</button>
+                <button type="button" role="radio" aria-checked={platform === 'tiktok'} className={platform === 'tiktok' ? 'on' : ''} onClick={() => setPlatform('tiktok')}>TikTok</button>
+              </div>
+            </div>
+            <label className="field"><span>Handle</span><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourhandle" maxLength={40} required autoCapitalize="none" autoCorrect="off" /></label>
+            <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
+            <p className="small muted">On the House checks typed handles and follower counts by hand. Changing them resets the verified badge.</p>
+          </>
+        ) : (
+          <button type="button" className="link-btn" onClick={() => setTyping(true)}>{profile.handle ? 'Change the typed handle or followers' : 'Can’t link yet? Type it in'}</button>
+        ))}
         <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
         <label className="field"><span>About your content</span><textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={2} maxLength={200} placeholder="e.g. Cheap eats around ASU" /></label>
         {linked
-          ? <p className="small muted">Your platform, handle and follower count come from your linked account, so they can’t be typed in here. Your follower count sets your tier.</p>
-          : <p className="small muted">Your follower count sets your tier, and your tier sets what you get. Keep it accurate. On the House checks, and can adjust your tier.</p>}
+          ? <p className="small muted">Your platform, handle and follower count come from your linked account. Your follower count sets your tier.</p>
+          : <p className="small muted">Your follower count sets your tier, and your tier sets what you get.</p>}
         <ErrorNote msg={error} />
         {saved && <p className="note good">Saved.</p>}
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
