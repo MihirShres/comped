@@ -352,8 +352,9 @@ export function InstallHint() {
 export function Mark({ size = 22 }: { size?: number }) {
   return (
     <svg className="wordmark-mark" aria-hidden="true" viewBox="0 0 48 48" width={size} height={size}>
-      <path className="mark-roof" d="M5 25 24 8l19 17" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle className="mark-plate" cx="24" cy="35" r="8" />
+      <circle className="mark-plate" cx="24" cy="12.5" r="2.8" />
+      <path d="M8.5 30.5a15.5 14.5 0 0 1 31 0z" fill="currentColor" />
+      <path d="M5.5 35h37" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

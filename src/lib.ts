@@ -66,9 +66,8 @@ export interface Business {
 export const safePhoto = (url: string | null | undefined) => (url && (url.startsWith('https://') || (DEMO && url.startsWith('data:image/'))) ? url : null);
 
 // Free-to-use Unsplash photos, used when a business hasn't uploaded its own cover photo.
-const DEMO_BG = ['#8C4A2B', '#5B3A21', '#3F4A32', '#7A2E22', '#1F3A5F'];
 export const stock = (id: string) => DEMO
-  ? art(DEMO_BG[id.length % 5 === 0 ? 0 : Number(id.slice(-1)) % 5 || 0], Number(id.slice(-2, -1)) || 0)
+  ? art('', Array.from(id).reduce((n, ch) => n + ch.charCodeAt(0), 0))
   : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
 export const STOCK = {
   tacos: stock('photo-1599974579688-8dbdd335c77f'),
@@ -224,7 +223,7 @@ export const fmtWhen = (iso: string) => {
 export const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 export const STATUS_LABEL: Record<ClaimStatus, string> = {
-  booked: 'Code active',
+  booked: 'Claim active',
   redeemed: 'Post due',
   submitted: 'In review',
   approved: 'Approved',
@@ -287,7 +286,7 @@ export async function copyText(text: string) {
 
 // The caption opener every post must start with.
 export const disclosureLine = (b: { name: string; instagram_handle: string }) =>
-  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #onthehouse`;
+  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #comped`;
 
 // A calendar file for a booked visit, as a link the phone can open.
 export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { name: string; address: string }) => {
@@ -299,18 +298,18 @@ export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { 
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//On the House//EN', 'BEGIN:VEVENT',
     `UID:${c.id}@comped`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
     `SUMMARY:${esc('On the House visit: ' + b.name)}`, `LOCATION:${esc(b.address || b.name)}`,
-    `DESCRIPTION:${esc('Show code ' + c.code + ' to your server. Post within 48 hours of the visit.')}`,
+    `DESCRIPTION:${esc('Scan the On the House QR code at the restaurant when you order. Post within 48 hours of the visit.')}`,
     'END:VEVENT', 'END:VCALENDAR',
   ];
   return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
 };
 
-// claims.visit_at is the code's expiry until the code is used, then the time of the visit.
+// claims.visit_at is the claim's expiry until the creator checks in, then the time of the visit.
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 export const expiresLabel = (iso: string) => {
   const days = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400_000);
-  if (days <= 0) return 'Code expires today';
-  return `Code good until ${shortDay(iso)}`;
+  if (days <= 0) return 'Claim expires today';
+  return `Claim good until ${shortDay(iso)}`;
 };
 export const visitWhen = (c: Pick<Claim, 'status' | 'visit_at' | 'created_at'>) =>
   c.status === 'booked' ? expiresLabel(c.visit_at)

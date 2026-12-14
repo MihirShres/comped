@@ -1,71 +1,40 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { compText, supabase, money2, errMsg, timeAgo, type Claim } from '../../lib';
+import { compText, supabase, errMsg, timeAgo, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header } from '../../ui';
-import { cleanMoneyInput, parseCents } from '../../components/business/shared';
+import { Avatar } from '../../components/business/shared';
 
 interface Redemption { id: string; creator_id: string; created_at: string; profiles?: { handle: string | null } | null }
-interface Done { bill: number; covered: number; handle: string | null }
 
-const cleanCode = (v: string, max: number) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, max);
+const ago = (iso: string) => (timeAgo(iso) === 'now' ? 'just now' : timeAgo(iso) + ' ago');
 
 export default function Redeem() {
   const { business } = useAuth();
-  const [code, setCode] = useState('');
-  const [bill, setBill] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<Done | null>(null);
-  const [booked, setBooked] = useState<Claim[]>([]);
+  const [mode, setMode] = useState<'visit' | 'promo'>('visit');
+  const [checkedIn, setCheckedIn] = useState<Claim[] | null>(null);
   const [recent, setRecent] = useState<Redemption[] | null>(null);
   const [promo, setPromo] = useState('');
   const [promoBusy, setPromoBusy] = useState(false);
   const [promoErr, setPromoErr] = useState<string | null>(null);
   const [promoOk, setPromoOk] = useState<string | null>(null);
-  const [mode, setMode] = useState<'visit' | 'promo'>('visit');
-  const codeRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(() => {
     if (!business) return;
-    // All booked visits: today's are listed below, and the typed code is matched against them for the preview.
-    supabase.from('claims').select('*, profiles(*), offers(*)').eq('business_id', business.id).eq('status', 'booked').order('visit_at')
-      .then(({ data }) => setBooked((data as Claim[]) ?? []));
+    // Creators who scanned the QR code in the last day.
+    supabase.from('claims').select('*, profiles(*), offers(*)').eq('business_id', business.id)
+      .gte('redeemed_at', new Date(Date.now() - 24 * 3600_000).toISOString()).order('redeemed_at', { ascending: false })
+      .then(({ data }) => setCheckedIn((data as Claim[]) ?? []));
     supabase.from('code_redemptions').select('id, creator_id, created_at, profiles(handle)').eq('business_id', business.id)
       .order('created_at', { ascending: false }).limit(10)
       .then(({ data }) => setRecent((data as unknown as Redemption[]) ?? []));
   }, [business]);
   useEffect(load, [load]);
-
-  const billCents = parseCents(bill);
-  const match = code.length === 6 ? booked.find((c) => c.code?.toUpperCase() === code) ?? null : null;
-  const previewOff = match && billCents != null ? Math.min(billCents, match.comp_cents) : null;
-
-  async function redeem(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    const cents = parseCents(bill);
-    if (code.trim().length < 6) return setError('Enter the 6-character visit code the creator shows you.');
-    if (cents == null) return setError('Enter the bill total before tip.');
-    setBusy(true);
-    const handle = match?.profiles?.handle ?? null;
-    const { data, error } = await supabase.rpc('redeem_claim', { p_code: code.trim(), p_bill_cents: cents });
-    setBusy(false);
-    if (error) return setError(errMsg(error));
-    const row = data as Claim | null;
-    const billed = row?.bill_cents ?? cents;
-    const comp = row?.comp_cents ?? match?.comp_cents ?? 0;
-    setDone({ bill: billed, covered: Math.min(billed, comp), handle });
-    setCode('');
-    setBill('');
-    load();
-  }
-
-  function another() {
-    setDone(null);
-    setError(null);
-    setTimeout(() => codeRef.current?.focus(), 0);
-  }
+  // Keep the list fresh while the tab is open at the register.
+  useEffect(() => {
+    const t = setInterval(load, 20000);
+    return () => clearInterval(t);
+  }, [load]);
 
   async function logPromo(e: FormEvent) {
     e.preventDefault();
@@ -84,58 +53,35 @@ export default function Redeem() {
   return (
     <div className="page">
       <Header title="Redeem" />
-      <div className="segmented" role="radiogroup" aria-label="What are you entering">
-        <button type="button" role="radio" aria-checked={mode === 'visit'} className={mode === 'visit' ? 'on' : ''} onClick={() => setMode('visit')}>Creator’s meal</button>
+      <div className="segmented" role="radiogroup" aria-label="What are you doing">
+        <button type="button" role="radio" aria-checked={mode === 'visit'} className={mode === 'visit' ? 'on' : ''} onClick={() => setMode('visit')}>Creator check-ins</button>
         <button type="button" role="radio" aria-checked={mode === 'promo'} className={mode === 'promo' ? 'on' : ''} onClick={() => setMode('promo')}>Customer’s code</button>
       </div>
 
-      {mode === 'visit' && (done ? (
-        <div className="biz-result" role="status">
-          <div className="biz-result-label">Visit redeemed{done.handle ? ` for @${done.handle}` : ''}</div>
-          <div className="biz-takeoff">Take {money2(done.covered)} off</div>
-          <p>The guest pays {money2(done.bill - done.covered)}, plus tip and any alcohol.</p>
-          <button type="button" className="btn" onClick={another}>Done</button>
-        </div>
-      ) : (
-        <form className="form" onSubmit={redeem} noValidate>
-          <label className="field"><span>The creator’s 6-character code</span>
-            <input
-              ref={codeRef}
-              className="code-input biz-code"
-              value={code}
-              onChange={(e) => setCode(cleanCode(e.target.value, 6))}
-              onPaste={(e) => { e.preventDefault(); setCode(cleanCode(e.clipboardData.getData('text'), 6)); }}
-              autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="next"
-              aria-describedby="code-help" placeholder="A1B2C3"
-            />
-          </label>
-          {code.length === 6 && (
-            <p id="code-help" className={'small biz-help ' + (match ? 'biz-ok' : 'muted')} aria-live="polite">
-              {match
-                ? `@${match.profiles?.handle ?? 'creator'} gets ${compText(match)}.`
-                : 'No open code matches. Check each character. O and 0, or I and 1, are easy to mix up.'}
-            </p>
-          )}
-          <label className="field"><span>Bill before tip</span>
-            <span className="biz-money">
-              <span aria-hidden="true">$</span>
-              <input
-                inputMode="decimal" value={bill} placeholder="0.00" autoComplete="off" enterKeyHint="done"
-                onChange={(e) => setBill(cleanMoneyInput(e.target.value))}
-                onBlur={() => { const c = parseCents(bill); if (c != null) setBill((c / 100).toFixed(2)); }}
-              />
-            </span>
-          </label>
-          {previewOff != null && billCents != null && (
-            <div className="biz-preview ready" aria-live="polite">
-              <strong>Take {money2(previewOff)} off.</strong>
-              <span>Guest pays {money2(billCents - previewOff)} plus tip.</span>
+      {mode === 'visit' && (
+        <>
+          {checkedIn !== null && checkedIn.length > 0 ? (
+            <div className="card list-card">
+              {checkedIn.map((c) => (
+                <Link className="row" key={c.id} to={`/visit/${c.id}`}>
+                  <Avatar handle={c.profiles?.handle} />
+                  <div className="row-main">
+                    <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
+                    <div className="row-meta wrap">Take off: {compText(c)}</div>
+                  </div>
+                  <span className="row-meta">{c.redeemed_at ? ago(c.redeemed_at) : ''}</span>
+                </Link>
+              ))}
+            </div>
+          ) : checkedIn !== null && (
+            <div className="biz-calm">
+              <strong>Nothing to type</strong>
+              <p>A creator scans your QR code when they order. Their phone shows a green pass with the item to take off the bill. They show up here once they scan.</p>
             </div>
           )}
-          <ErrorNote msg={error} />
-          <button className="btn brand-btn" disabled={busy}>{busy ? 'Checking…' : 'Redeem'}</button>
-        </form>
-      ))}
+          <Link to="/table-card" className="btn brand-btn">Show my QR code</Link>
+        </>
+      )}
 
       {mode === 'promo' && (
         <>
@@ -155,7 +101,7 @@ export default function Redeem() {
                 {recent.map((r) => (
                   <div className="row biz-row-slim" key={r.id}>
                     <div className="row-main"><div className="row-title">@{r.profiles?.handle ?? 'creator'}</div></div>
-                    <div className="row-meta">{timeAgo(r.created_at) === 'now' ? 'Just now' : timeAgo(r.created_at) + ' ago'}</div>
+                    <div className="row-meta">{ago(r.created_at)}</div>
                   </div>
                 ))}
               </div>

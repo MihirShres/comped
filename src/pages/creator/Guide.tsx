@@ -38,7 +38,7 @@ export default function Guide() {
           <li><strong>Name the restaurant and what you ordered.</strong> Say it out loud or put it on screen, and tag their account.</li>
           <li><strong>Open the caption with the disclosure line.</strong> Copy it from your visit page so the handle is right.</li>
           <li><strong>Submit the link to the post itself.</strong> An https link to the Reel, TikTok or post, not to your profile. Make sure your account is public so the restaurant can open it.</li>
-          <li><strong>Post inside 48 hours.</strong> The clock starts when the restaurant enters your code. Your visit page shows the time left.</li>
+          <li><strong>Post inside 48 hours.</strong> The clock starts when you scan the restaurant’s QR code to check in. Your visit page shows the time left.</li>
           <li><strong>Leave it up for 30 days.</strong></li>
         </ol>
         <p className="note">On the House checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
@@ -48,18 +48,18 @@ export default function Guide() {
         <h2 className="section-title">The disclosure rule</h2>
         <p className="body-text">Your followers have to be able to tell the meal was free before they read anything else. Three things, every time:</p>
         <ul className="cr-checklist">
-          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #onthehouse”.</span></li>
+          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #comped”.</span></li>
           <li><Tick ok /><span>The video says or shows that the meal was free.</span></li>
           <li><Tick ok /><span>Each Story has the disclosure on screen and tags the restaurant.</span></li>
         </ul>
         <div className="cr-examples">
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example that passes</div>
-            <p>“Free meal from @saguarotaqueria #ad #onthehouse. The birria tacos are the order here.”</p>
+            <p>“Free meal from @saguarotaqueria #ad #comped. The birria tacos are the order here.”</p>
           </div>
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example Story that passes</div>
-            <p>A clip of the food with “Free meal #ad #onthehouse” as on-screen text and @saguarotaqueria tagged.</p>
+            <p>A clip of the food with “Free meal #ad #comped” as on-screen text and @saguarotaqueria tagged.</p>
           </div>
           <div className="cr-example bad">
             <div className="cr-example-head"><Tick ok={false} /> Example that gets sent back</div>
@@ -90,7 +90,7 @@ export default function Guide() {
         <h2 className="section-title">At the restaurant</h2>
         <ul className="rules">
           <li>Arrive at the time you booked. If you are running late, message the restaurant from your visit page.</li>
-          <li>Show your code to your server when you sit down, not when the bill comes.</li>
+          <li>Scan the restaurant’s On the House QR code and show your server the pass when you order, not when the bill comes.</li>
           <li>Tip on the full bill, not on what is left after the comp.</li>
           <li>Ask before filming staff or other guests, and keep lights and tripods out of the way.</li>
           <li>Tell them about allergies before you order. You can also message ahead.</li>
@@ -101,14 +101,14 @@ export default function Guide() {
       <section id="strikes" className="cr-guide-sec">
         <h2 className="section-title">What earns a strike</h2>
         <div className="card table">
-          <div className="tr"><span>Two expired codes</span><strong>You let two codes run out unused within 90 days</strong></div>
+          <div className="tr"><span>Two expired claims</span><strong>You let two claims run out unused within 90 days</strong></div>
           <div className="tr"><span>Missed post</span><strong>No post submitted before the deadline</strong></div>
         </div>
         <div className="card table">
           <div className="tr"><span>1 strike</span><strong>Suspended for 30 days</strong></div>
           <div className="tr"><span>2 strikes</span><strong>Account removed</strong></div>
         </div>
-        <p className="body-text">Not going to use a code? Give it up from the visit page any time before it expires. That is not a strike, and the spot goes to another creator. You never need a reservation: a code is good for 7 days on the days the restaurant allows.</p>
+        <p className="body-text">Not going to use a claim? Give it up from the visit page any time before it expires. That is not a strike, and the spot goes to another creator. You never need a reservation: a claim is good for 7 days on the days the restaurant allows.</p>
         <p className="small muted">Your strikes and their reasons are listed on your <Link className="inline-link" to="/profile">profile</Link>.</p>
       </section>
 

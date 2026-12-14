@@ -7,8 +7,8 @@ import { useNavigate } from 'react-router-dom';
 type Step = { route: string; target?: string; title: string; body: string };
 
 const CREATOR: Step[] = [
-  { route: '/', target: 'tab-discover', title: 'Find a comp', body: 'Browse restaurants near you and claim a free meal. Claiming gives you a visit code that works for 7 days. No booking, just walk in.' },
-  { route: '/visits', target: 'tab-visits', title: 'Your visits', body: 'Your codes live here. Show the code to staff when you order. After the meal you have 48 hours to post, then paste the link on the visit.' },
+  { route: '/', target: 'tab-discover', title: 'Find a comp', body: 'Browse restaurants near you and claim a free meal. A claim is good for 7 days. No booking, just walk in.' },
+  { route: '/visits', target: 'tab-visits', title: 'Your visits', body: 'Your claims live here. When you order, scan the restaurant’s On the House QR code and show staff the pass on your phone. After the meal you have 48 hours to post, then paste the link on the visit.' },
   { route: '/wallet', target: 'tab-wallet', title: 'My comps', body: 'A record of every free meal you got through On the House, by month.' },
   { route: '/profile', target: 'tab-profile', title: 'Your profile', body: 'Your tier, rating and follower code. Put the code in your posts. Each paying customer who gives it to staff counts as a customer you sent.' },
   { route: '/profile', target: 'bell', title: 'Notifications', body: 'New messages, approvals and reminders show up here.' },
@@ -17,9 +17,9 @@ const CREATOR: Step[] = [
 const BUSINESS: Step[] = [
   { route: '/', target: 'tab-home', title: 'Home', body: 'The next thing to do, and how many visits, posts and customers you’ve had.' },
   { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a free meal. You pick the post, the menu item, the days and how many creators.' },
-  { route: '/redeem', target: 'tab-redeem', title: 'Redeem', body: 'When a creator orders, type their code and the bill. When a customer says a creator sent them, enter that code here too.' },
+  { route: '/redeem', target: 'tab-redeem', title: 'Redeem', body: 'Creators check in by scanning your QR code, so there is nothing to type. This tab lists who checked in. When a customer says a creator sent them, enter that code here.' },
   { route: '/reviews', target: 'tab-posts', title: 'Posts', body: 'Approve each post or ask for one fix. If you do nothing, it’s approved after 72 hours.' },
-  { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, photos, perk, budget, table card and staff guide.' },
+  { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, photos, perk, budget, QR code and staff guide.' },
 ];
 
 const ADMIN: Step = { route: '/admin', target: 'tab-admin', title: 'Admin', body: 'Only On the House admins see this tab. Overview, reports, leads and announcements.' };

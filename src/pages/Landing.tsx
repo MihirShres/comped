@@ -7,14 +7,14 @@ import { ExampleMenu, Pricing } from '../components/Pricing';
 const STEPS = {
   creator: [
     ['Pick a spot', 'You only see offers you can claim.'],
-    ['Claim it', 'Get a code. It lasts 7 days.'],
-    ['Eat', 'Show the code. You cover the tip.'],
+    ['Claim it', 'You have 7 days to walk in.'],
+    ['Eat', 'Scan the QR code there. You cover the tip.'],
     ['Post', 'Within 48 hours. Tag the spot.'],
   ],
   business: [
     ['Post an offer', 'Pick the post and the menu item it earns.'],
     ['Creators book', 'See who is coming.'],
-    ['Enter the code', 'Take the comp off the bill.'],
+    ['They scan your QR code', 'Their phone shows what to comp.'],
     ['That’s it', 'We check every post for you.'],
   ],
 } as const;
@@ -23,14 +23,14 @@ const FAQ = [
   ['Does money change hands at the table?', 'No. Restaurants give food. Creators give posts.'],
   ['What does it cost?', 'Restaurants pay nothing. Creators pay $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.'],
   ['What if a creator never posts?', 'They get a strike. Two strikes and they’re out.'],
-  ['Do posts say the meal was free?', 'Yes. Every post includes #ad and #onthehouse.'],
+  ['Do posts say the meal was free?', 'Yes. Every post includes #ad and #comped.'],
   ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own.'],
 ];
 
 const RULES = [
   ['48 hrs', 'to post after the visit'],
   ['72 hrs', 'for On the House to check the post'],
-  ['7 days', 'to use a code'],
+  ['7 days', 'to use a claim'],
   ['2 strikes', 'and a creator is out'],
   ['#ad', 'on every post'],
 ];
@@ -39,13 +39,18 @@ const Check = (
   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 );
 
-export default function Landing() {
+// `me` is set when someone who is already signed in opens the app. They see this
+// page first, with a button to carry on instead of the sign-up buttons.
+export default function Landing({ me }: { me?: { name: string; onContinue: () => void; onSignOut: () => void } }) {
   const [who, setWho] = useState<'creator' | 'business'>('creator');
+  const first = me?.name.trim().split(/\s+/)[0];
   return (
     <div className="page landing">
       <div className="lp-top">
         <Wordmark />
-        <Link to="/join?mode=signin" className="btn small secondary">Sign in</Link>
+        {me
+          ? <button className="btn small secondary" onClick={me.onContinue}>Continue</button>
+          : <Link to="/join?mode=signin" className="btn small secondary">Sign in</Link>}
       </div>
 
       <section className="lp-hero">
@@ -54,8 +59,17 @@ export default function Landing() {
         <h1 className="lp-headline">The meal’s on the house. The post is on you.</h1>
         <p className="lead">Local restaurants comp a meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
         <div className="lp-cta">
-          <Link to="/join?role=creator" className="btn dark">I’m a creator</Link>
-          <Link to="/join?role=business" className="btn secondary">I own a restaurant</Link>
+          {me ? (
+            <>
+              <button className="btn dark" onClick={me.onContinue}>{first ? `Continue as ${first}` : 'Continue'}</button>
+              <button className="btn secondary" onClick={me.onSignOut}>Sign out</button>
+            </>
+          ) : (
+            <>
+              <Link to="/join?role=creator" className="btn dark">I’m a creator</Link>
+              <Link to="/join?role=business" className="btn secondary">I own a restaurant</Link>
+            </>
+          )}
         </div>
         <div className="lp-links">
           <Link to="/for-restaurants" className="lp-link">For restaurants: see the pitch</Link>
@@ -83,7 +97,7 @@ export default function Landing() {
           <li>{Check}<span>See only offers you can claim</span></li>
           <li>{Check}<span>Post within 48 hours</span></li>
         </ul>
-        <Link to="/join?role=creator" className="btn dark">Join as a creator</Link>
+        {!me && <Link to="/join?role=creator" className="btn dark">Join as a creator</Link>}
       </article>
       <article className="card pad lp-aud alt">
         <span className="lp-aud-label">Restaurants</span>
@@ -92,7 +106,7 @@ export default function Landing() {
           <li>{Check}<span>No cash. No haggling.</span></li>
           <li>{Check}<span>You pick the menu item. No fees.</span></li>
         </ul>
-        <Link to="/join?role=business" className="btn dark">List your restaurant</Link>
+        {!me && <Link to="/join?role=business" className="btn dark">List your restaurant</Link>}
         <Link to="/for-restaurants" className="lp-link">See the pitch</Link>
       </article>
       </div>
@@ -139,10 +153,21 @@ export default function Landing() {
       </div>
 
       <section className="lp-join">
-        <h2>Join the pilot</h2>
-        <p>Tempe and Scottsdale. 18+.</p>
-        <Link to="/join" className="btn dark">Create an account</Link>
-        <Link to="/join?mode=signin" className="link-btn center-text">Already have an account? <strong>Sign in</strong></Link>
+        {me ? (
+          <>
+            <h2>You’re signed in</h2>
+            <p>Pick up where you left off.</p>
+            <button className="btn dark" onClick={me.onContinue}>{first ? `Continue as ${first}` : 'Continue'}</button>
+            <button className="link-btn center-text" onClick={me.onSignOut}>Sign out</button>
+          </>
+        ) : (
+          <>
+            <h2>Join the pilot</h2>
+            <p>Tempe and Scottsdale. 18+.</p>
+            <Link to="/join" className="btn dark">Create an account</Link>
+            <Link to="/join?mode=signin" className="link-btn center-text">Already have an account? <strong>Sign in</strong></Link>
+          </>
+        )}
       </section>
 
       <footer className="lp-foot small muted">

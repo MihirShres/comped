@@ -71,7 +71,7 @@ export default function Results() {
   function exportCsv() {
     const rowsOut: (string | number)[][] = [['creator', 'visits', 'posts approved', 'food on the house', 'customers']];
     list.forEach((r) => rowsOut.push([r.handle, r.visits, r.posts, (r.comped / 100).toFixed(2), r.customers]));
-    downloadCsv(`comped-results-${range === 'all' ? 'all-time' : range + '-days'}-${new Date().toISOString().slice(0, 10)}.csv`, rowsOut);
+    downloadCsv(`onthehouse-results-${range === 'all' ? 'all-time' : range + '-days'}-${new Date().toISOString().slice(0, 10)}.csv`, rowsOut);
   }
 
   return (
@@ -124,13 +124,13 @@ export default function Results() {
 
               <h3 className="biz-card-title">Food budget this month</h3>
               <div className="big-number dark">{money(Math.max(0, budget - usedMonth))} <span className="muted unit">left of {money(budget)}</span></div>
-              <div className="biz-budget-bar" role="img" aria-label={`${money(usedMonth)} given and ${money(committed)} in open codes, out of a ${money(budget)} monthly budget`}>
+              <div className="biz-budget-bar" role="img" aria-label={`${money(usedMonth)} given and ${money(committed)} in open claims, out of a ${money(budget)} monthly budget`}>
                 <div className="biz-used" style={{ width: pct + '%' }} />
                 <div className="biz-committed" style={{ width: committedPct + '%' }} />
               </div>
               <div className="biz-budget-key">
                 <span><i className="biz-key-used" aria-hidden="true" />Given <strong>{money(usedMonth)}</strong></span>
-                <span><i className="biz-key-committed" aria-hidden="true" />Open codes, not used yet <strong>{money(committed)}</strong></span>
+                <span><i className="biz-key-committed" aria-hidden="true" />Open claims, not used yet <strong>{money(committed)}</strong></span>
               </div>
 
               {list.length > 0 && <button type="button" className="btn secondary" onClick={exportCsv}>Download as a spreadsheet</button>}

@@ -59,9 +59,11 @@ export default function Dashboard() {
       : toReview.length > 0
         ? { title: `${n(toReview.length, 'new post', 'new posts')} to look at`, body: 'If you do nothing, a post is approved on its own after 72 hours.', to: '/reviews', cta: 'See posts' }
         : today.length > 0
-          ? { title: `${at(today[0])}${today.length > 1 ? ` and ${today.length - 1} more` : ''} coming today`, body: 'When they order, type in their code and the bill.', to: '/redeem', cta: 'Redeem a code' }
+          ? { title: `${at(today[0])}${today.length > 1 ? ` and ${today.length - 1} more` : ''} coming today`, body: 'They scan your QR code when they order and show a green pass. Take the item it names off the bill.', to: '/table-card', cta: 'Show my QR code' }
           : upcoming.length > 0
-            ? { title: `${n(upcoming.length, 'creator', 'creators')} can walk in`, body: 'They show a code when they order. Type it in with the bill.', to: '/redeem', cta: 'Redeem a code' }
+            ? { title: `${n(upcoming.length, 'creator', 'creators')} can walk in`, body: 'They scan your QR code when they order and show a green pass. Take the item it names off the bill.', to: '/table-card', cta: 'Show my QR code' }
+            : all.length === 0
+              ? { title: 'Put out your QR code', body: 'Your offer is live. Creators scan this code when they order, so keep it where people pay.', to: '/table-card', cta: 'Show my QR code' }
             : toRate.length > 0
               ? { title: `Rate ${at(toRate[0])}`, body: 'Their post is up. A rating helps other restaurants.', to: '/visit/' + toRate[0].id, cta: 'Rate' }
               : !business.follower_perk
@@ -96,7 +98,7 @@ export default function Dashboard() {
 
           {over > 0 && (
             <p className="note warn" role="status">
-              Food given plus open codes is {money(over)} over your {money(budget)} monthly budget. Pause an offer or raise the budget in <Link className="inline-link" to="/settings">Settings</Link>.
+              Food given plus open claims is {money(over)} over your {money(budget)} monthly budget. Pause an offer or raise the budget in <Link className="inline-link" to="/settings">Settings</Link>.
             </p>
           )}
 
@@ -108,7 +110,7 @@ export default function Dashboard() {
 
           {upcoming.length > 0 && (
             <>
-              <h2 className="section-title">Creators with a code</h2>
+              <h2 className="section-title">Creators who can walk in</h2>
               <div className="card list-card">
                 {upcoming.map((c) => (
                   <Link className="row" key={c.id} to={'/visit/' + c.id}>
@@ -127,7 +129,7 @@ export default function Dashboard() {
           <nav className="biz-menu" aria-label="More">
             <Link to="/results">Results</Link>
             <Link to="/creators">Find creators</Link>
-            <Link to="/table-card">Table card</Link>
+            <Link to="/table-card">QR code and table card</Link>
             <Link to="/staff-guide">Staff guide</Link>
             <Link to="/how-it-works">How it works</Link>
           </nav>

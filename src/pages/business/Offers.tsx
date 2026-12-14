@@ -82,10 +82,10 @@ export default function Offers() {
                           return <div key={t}><dt>{LEVEL_NAMES[t - 1]} followers</dt><dd>{r ? `${r.item} · ${money(r.cents)}` : money(o.comp_cents)}</dd></div>;
                         })}
                         <div><dt>Walk-in days</dt><dd>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter((_, i) => o.visit_days.includes(i)).join(', ') || 'None'}</dd></div>
-                        <div><dt>Open codes</dt><dd>{n.booked}</dd></div>
+                        <div><dt>Open claims</dt><dd>{n.booked}</dd></div>
                         <div><dt>Visited</dt><dd>{n.visited}</dd></div>
                         <div><dt>Posts approved</dt><dd>{n.approved}</dd></div>
-                        {n.cancelled > 0 && <div><dt>Codes given up</dt><dd>{n.cancelled}</dd></div>}
+                        {n.cancelled > 0 && <div><dt>Claims given up</dt><dd>{n.cancelled}</dd></div>}
                       </dl>
                       {o.notes && <div className="small muted">“{o.notes}”</div>}
                       <div className="btn-row wrap">

@@ -229,7 +229,7 @@ export default function NewOffer() {
                 ))}
               </div>
             </div>
-            <p className="small muted">No bookings. Each creator gets a code that lasts 7 days and walks in on one of these days.</p>
+            <p className="small muted">No bookings. A claim lasts 7 days, and the creator walks in on one of these days.</p>
             <details className="biz-fold plain" open={!!(notes || visitNote) || undefined}>
               <summary>Add a note for creators (optional)</summary>
               <div className="biz-fold-body">

@@ -9,18 +9,22 @@ const D = 24 * H;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 const ahead = (ms: number) => new Date(Date.now() + ms).toISOString();
 
-// Drawn table-top placeholders: preview pages can't load outside photos.
-export const art = (bg: string, v: number) => {
-  const plate = (x: number, y: number, r: number, food: string) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="#FBF8F1"/><circle cx="${x}" cy="${y}" r="${r * 0.74}" fill="none" stroke="#E6DFD0" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r * 0.5}" fill="${food}"/>`;
-  const foods = ['#C98B4A', '#E2B55B', '#8FA36B', '#B4563C', '#E8D3A2', '#7A4B2E'];
-  const f = (i: number) => foods[(v + i) % foods.length];
-  const layouts = [
-    plate(330, 330, 190, f(0)) + plate(690, 210, 110, f(1)) + `<rect x="600" y="400" width="210" height="130" rx="10" fill="#FFFFFF" opacity=".16"/>`,
-    plate(560, 300, 210, f(0)) + plate(210, 180, 95, f(2)) + `<circle cx="210" cy="470" r="62" fill="#FBF8F1"/><circle cx="210" cy="470" r="46" fill="${f(3)}"/>`,
-    plate(250, 250, 150, f(0)) + plate(620, 370, 170, f(1)) + `<rect x="720" y="70" width="120" height="170" rx="10" fill="#FFFFFF" opacity=".16"/>`,
+// Drawn placeholders in the brand colors: preview pages can't load outside photos.
+// One plate on a plain ground. The first argument is kept for callers but the palette is fixed.
+export const art = (_bg: string, v: number) => {
+  const grounds = [
+    { bg: '#1E4D3B', plate: '#FFFFFF', ring: '#DCE8E1', food: '#BFD8C9', dot: '#BFD8C9' },
+    { bg: '#E7EFEA', plate: '#FFFFFF', ring: '#D3E2D9', food: '#1E4D3B', dot: '#BFD8C9' },
+    { bg: '#F6F5F2', plate: '#FFFFFF', ring: '#E6E3DC', food: '#BFD8C9', dot: '#1E4D3B' },
+    { bg: '#BFD8C9', plate: '#FFFFFF', ring: '#DCE8E1', food: '#1E4D3B', dot: '#FFFFFF' },
+    { bg: '#173B2D', plate: '#F6F5F2', ring: '#DAD6CD', food: '#F4E3A1', dot: '#BFD8C9' },
   ];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600"><rect width="900" height="600" fill="${bg}"/><rect width="900" height="600" fill="#000" opacity=".08"/>${layouts[v % 3]}</svg>`;
+  const g = grounds[Math.abs(v) % grounds.length];
+  const spots = [[450, 300, 170, 720, 150], [380, 320, 180, 700, 460], [520, 290, 165, 190, 170]][Math.abs(v) % 3];
+  const [x, y, r, dx, dy] = spots;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600"><rect width="900" height="600" fill="${g.bg}"/>` +
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${g.plate}"/><circle cx="${x}" cy="${y}" r="${r * 0.72}" fill="none" stroke="${g.ring}" stroke-width="3"/>` +
+    `<circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="${g.food}"/><circle cx="${dx}" cy="${dy}" r="34" fill="${g.dot}"/></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 };
 
@@ -234,6 +238,7 @@ function filled(table: string, v: Row): Row {
   }
   return {};
 }
+const tokenOf = (id: string) => Array.from(id).map((ch) => ch.charCodeAt(0).toString(16)).join('').padStart(32, '0').slice(-32);
 const find = (table: string, id: unknown) => (db[table] ?? []).find((r) => r.id === id);
 const code6 = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
@@ -258,6 +263,19 @@ function rpc(fn: string, a: Row = {}): Row {
       if (!c) throw new Error('No active code matches. In this preview, try D9F4KM.');
       Object.assign(c, { status: 'redeemed', bill_cents: a.p_bill_cents, redeemed_at: new Date().toISOString(), visit_at: new Date().toISOString(), deadline_at: ahead(48 * H) });
       return { ...c, profiles: find('profiles', c.creator_id) };
+    }
+    // Check-in by QR: the token stands for a restaurant. In the preview it is just the restaurant's id, padded.
+    case 'my_checkin_token': return tokenOf(String(myBiz())) as unknown as Row;
+    case 'demo_scan_token': {
+      const c = db.claims.filter((x) => x.creator_id === uid() && x.status === 'booked').sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))[0];
+      if (!c) throw new Error('Claim an offer first, then check in.');
+      return tokenOf(String(c.business_id)) as unknown as Row;
+    }
+    case 'check_in': {
+      const c = db.claims.find((x) => x.creator_id === uid() && x.status === 'booked' && tokenOf(String(x.business_id)) === a.p_token);
+      if (!c) throw new Error('You have no open claim at this restaurant.');
+      Object.assign(c, { status: 'redeemed', bill_cents: c.comp_cents, redeemed_at: new Date().toISOString(), visit_at: new Date().toISOString(), deadline_at: ahead(48 * H) });
+      return c;
     }
     case 'log_follower_code': {
       const p = db.profiles.find((x) => x.promo_code === String(a.p_code).toUpperCase());

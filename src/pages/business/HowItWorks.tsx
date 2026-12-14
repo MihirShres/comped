@@ -2,7 +2,7 @@ import { Header } from '../../ui';
 
 const STEPS = [
   ['Make an offer', 'Pick a post and the menu item a creator gets for it.'],
-  ['A creator walks in', 'They show a code. You type it in with the bill and take the item off.'],
+  ['A creator walks in', 'They scan your QR code and show a green pass. You take the item it names off the bill.'],
   ['They post', 'Within 48 hours. It shows up under Posts.'],
   ['See who came', 'When a customer shows a creator’s code, you count it. Results adds it up.'],
 ];
