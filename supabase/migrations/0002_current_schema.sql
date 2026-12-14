@@ -1,5 +1,6 @@
 -- Comped: full current schema, generated from the live Supabase project on 2026-12-11.
 -- Updated by hand on 2026-12-12 to include 0003 (rate card) and 0005 (restaurant sets the comp, no fees).
+-- Not folded in yet: 0008 (switch_account_type). For a fresh project, run 0008 after this file.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
 -- The 8 sample restaurants (is_demo = true) are data, so they are in supabase/seed_sample_restaurants.sql instead.

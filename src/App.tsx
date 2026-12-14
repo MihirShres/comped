@@ -37,6 +37,8 @@ import Onboarding from './pages/creator/Onboarding';
 import RequestRestaurant from './pages/creator/Request';
 import FinishSignup from './pages/FinishSignup';
 import { Tour } from './tour';
+import SwitchType from './pages/SwitchType';
+import { pendingRole, clearPendingRole } from './components/OAuthButtons';
 
 const ENTERED = 'comped-entered';
 // True when the page was opened at the app's home address (what the home screen icon opens).
@@ -56,6 +58,17 @@ export default function App() {
     sessionStorage.setItem(ENTERED, '1');
     setEntered(true);
   };
+  const [wanted, setWanted] = useState(pendingRole);
+  const userId = session?.user.id;
+  useEffect(() => {
+    // Re-read the choice whenever someone signs in.
+    setWanted(pendingRole());
+  }, [userId]);
+  const sameSide = !!wanted && !!profile && profile.agreed_at !== null && wanted === profile.role;
+  useEffect(() => {
+    // The account already matches what they picked, so forget the choice.
+    if (sameSide) { clearPendingRole(); setWanted(null); }
+  }, [sameSide]);
   const signedOut = !loading && !session;
   useEffect(() => {
     // Seen signed out in this launch, so whatever comes next is a fresh sign-in.
@@ -114,6 +127,23 @@ export default function App() {
           <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/help" element={<Help />} />
           <Route path="*" element={<FinishSignup />} />
+        </Routes>
+      </div>
+    );
+  }
+
+  // They picked one side on the sign-up screen, but Google signed them into an account of the other side.
+  const want = wanted;
+  if (want && want !== profile.role) {
+    const done = () => { clearPendingRole(); setWanted(null); };
+    return (
+      <div className="app">
+        <Routes>
+          <Route path="/rules" element={<Rules />} />
+          <Route path="/terms" element={<Legal kind="terms" />} />
+          <Route path="/privacy" element={<Legal kind="privacy" />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="*" element={<SwitchType want={want} onDone={done} />} />
         </Routes>
       </div>
     );
