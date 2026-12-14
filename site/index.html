@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>On the House website preview</title>
-<meta name="claude:search" content="Marketing page for On the House, a pilot web app in Tempe and Scottsdale, Arizona where restaurants give local creators a free meal in exchange for social posts and then count the customers each post brings in. It explains a visit in four steps, what each side gives and gets, how restaurants set offers, how customers are counted, pricing and common questions. The page is light and restrained, in the app's forest green with Inter and Inter Tight, and shows sample app screens in phone frames.">
-<meta name="description" content="On the House lets Tempe and Scottsdale restaurants trade a meal for a creator's post, then counts the customers each post brings in. Free for restaurants. $9.99 a month for creators after a free first month.">
+<meta name="claude:search" content="Marketing page for On the House, a pilot web app in Tempe and Scottsdale, Arizona where restaurants give local creators a free menu item in exchange for social posts. It explains a visit in four steps, what each side gives and gets, how restaurants set offers, how a creator claims by scanning a QR code at the restaurant, pricing and common questions.">
+<meta name="description" content="On the House lets Tempe and Scottsdale restaurants trade a meal for a creator's post, claimed with one scan at the restaurant. Free for restaurants. $9.99 a month for creators after a free first month.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,6 +144,24 @@ h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.005em; font-weight: 6
 .ph-claim + .ph-tabbar { margin-top: 0; }
 .offer .ph-body, .results .ph-body { padding-bottom: 0; }
 
+/* Pass screen */
+.screen.pass { background: #1B7A4B; color: #FFF; }
+.screen.pass .statusbar { color: #FFF; }
+.screen.pass .statusbar svg { filter: invert(1); }
+.ph-body.pp { text-align: center; gap: 6px; justify-content: center; }
+.pp-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+.pp-live { display: inline-flex; align-items: center; gap: 6px; }
+.pp-live i { width: 8px; height: 8px; border-radius: 50%; background: #FFF; }
+.pp-biz { font-family: var(--font-head); font-size: 23px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15; margin-top: 8px; }
+.pp-handle { font-size: 15px; font-weight: 600; opacity: 0.92; }
+.pp-box { background: #FFF; color: var(--ink); border-radius: 14px; padding: 14px 12px 12px; margin: 10px 0 6px; display: flex; flex-direction: column; gap: 2px; }
+.pp-label { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #1B7A4B; }
+.pp-item { font-family: var(--font-head); font-size: 24px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15; }
+.pp-small { font-size: 12.5px; line-height: 1.4; opacity: 0.94; }
+.pp-clock { font-family: var(--font-head); font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; margin-top: 6px; }
+.pp-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); overflow: hidden; margin: 8px 0 6px; }
+.pp-bar i { display: block; width: 35%; height: 100%; border-radius: 3px; background: #FFF; margin-left: 40%; }
+
 /* Results screen */
 .ph-seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--field); border-radius: 12px; padding: 3px; gap: 2px; }
 .ph-seg span { height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--ink-3); }
@@ -154,7 +172,7 @@ h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.005em; font-weight: 6
 .ph-stats strong { font-size: 19px; font-weight: 600; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
 .ph-stats span { font-size: 13px; line-height: 1.25; color: var(--muted); }
 .ph-rt { padding: 0 10px; }
-.ph-rt .ph-tr { display: grid; grid-template-columns: minmax(0, 1fr) 38px 52px 68px; column-gap: 6px; align-items: center; padding: 10px 0; }
+.ph-rt .ph-tr { display: grid; grid-template-columns: minmax(0, 1fr) 44px 76px; column-gap: 6px; align-items: center; padding: 10px 0; }
 .ph-rt .ph-tr > :not(:first-child) { text-align: right; }
 .ph-rt .ph-tr.head span { color: var(--muted); font-weight: 600; }
 .ph-rt .ph-tr > span:first-child { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -390,7 +408,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>The meal’s on the house. The post is on you.</h1>
-      <p class="lead">A restaurant gives a local creator a free meal. The creator posts about it within 48 hours. Then the restaurant sees how many customers that post sent.</p>
+      <p class="lead">A restaurant gives a local creator a free meal. The creator scans a QR code at the restaurant to claim it, then posts within 48 hours. No cash, no booking, nothing for staff to type.</p>
       <div class="hero-cta">
         <a class="btn brand" data-app="/join?role=business">List your restaurant</a>
         <a class="btn plain" data-app="/join?role=creator">Join as a creator</a>
@@ -435,7 +453,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
               </div>
               <div class="ph-claim">
                 <p><strong>Burrito and a drink</strong> · 3 spots left</p>
-                <div class="ph-btn">Claim and get my code</div>
+                <div class="ph-btn">I’m here. Scan to get it now</div>
               </div>
             </div>
             <div class="ph-tabbar" aria-hidden="true">
@@ -447,30 +465,25 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
           </div>
         </figure>
 
-        <figure class="phone" aria-label="Restaurant view of the Redeem screen">
-          <div class="screen">
+        <figure class="phone" aria-label="The pass a creator shows staff after scanning">
+          <div class="screen pass">
             <div class="statusbar"><span>9:41</span>
               <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M1 9h2v2H1zM5 7h2v4H5zM9 4.500h2V11H9zM13 2h2v9h-2z" fill="#16130F"/><rect x="21.500" y="1.500" width="15" height="9" rx="2.600" fill="none" stroke="#16130F" stroke-opacity=".45"/><rect x="23" y="3" width="11" height="6" rx="1.400" fill="#16130F"/><path d="M38 4.500v3" stroke="#16130F" stroke-opacity=".45" stroke-width="1.400" stroke-linecap="round"/></svg>
             </div>
-            <div class="ph-body">
-              <div class="ph-head">
-                <div><div class="ph-kicker">At the table</div><div class="ph-h1">Redeem</div></div>
-                <span class="ph-pillbtn">Staff guide</span>
+            <div class="ph-body pp">
+              <div class="pp-top"><span>On the House creator</span><span class="pp-live"><i></i>Live</span></div>
+              <div class="pp-biz">Old Town Birria Co.</div>
+              <div class="pp-handle">@mia.eats</div>
+              <div class="pp-box">
+                <div class="pp-label">Take this item off the bill</div>
+                <div class="pp-item">Burrito and a drink</div>
+                <div class="ph-muted">Menu price $16.50</div>
               </div>
-              <div class="ph-section">A creator's visit</div>
-              <div class="ph-label">Visit code</div>
-              <div class="ph-input code">K7M2QX</div>
-              <div class="ph-muted">Matches @mia.eats. Code good until Sat, Dec 19. On the house: Burrito and a drink (up to $16.50).</div>
-              <div class="ph-label">Bill total before tip</div>
-              <div class="ph-input money"><span>$</span>24.60</div>
-              <div class="ph-preview"><strong>Take $16.50 off.</strong><span>Guest pays $8.10 plus tip.</span></div>
-              <div class="ph-btn">Redeem visit</div>
-            </div>
-            <div class="ph-tabbar" aria-hidden="true">
-              <span class="ph-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</span>
-              <span class="ph-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.600 13.400 13.400 20.600a2 2 0 0 1-2.800 0L3 13V3h10l7.600 7.600a2 2 0 0 1 0 2.800z"/><circle cx="7.500" cy="7.500" r="1.200"/></svg>Offers</span>
-              <span class="ph-tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><path d="M14 14h3v3M21 14v7h-7"/></svg>Redeem</span>
-              <span class="ph-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Posts</span>
+              <div class="pp-small">In return: 1 Instagram Reel, posted within 48 hours</div>
+              <div class="pp-clock">6:42:17 PM</div>
+              <div class="pp-small">Sat, Dec 19 · Checked in 6:41 PM</div>
+              <div class="pp-bar"><i></i></div>
+              <div class="pp-small">Staff: take this item off the bill. Nothing to enter.</div>
             </div>
           </div>
         </figure>
@@ -489,9 +502,9 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
     </div>
     <ol class="flow">
       <li><span class="who">Restaurant</span><h3>Lists an offer</h3><p>The post it wants, and the menu item that post earns.</p></li>
-      <li><span class="who">Creator</span><h3>Claims it and eats</h3><p>They walk in within 7 days and show a code. Staff take the item off the bill.</p></li>
+      <li><span class="who">Creator</span><h3>Walks in and scans</h3><p>One scan of the restaurant’s QR code claims the offer. Staff see a live pass and take the item off the bill.</p></li>
       <li><span class="who">Creator</span><h3>Posts within 48 hours</h3><p>Tagged, and marked as a free meal with #ad.</p></li>
-      <li><span class="who">Restaurant</span><h3>Counts the customers</h3><p>Followers show the creator's code. Staff log it.</p></li>
+      <li><span class="who">Restaurant</span><h3>Sees the post</h3><p>On the House checks it for the tag and #ad. Nothing to approve.</p></li>
     </ol>
   </div>
 </section>
@@ -507,8 +520,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
         <h3>If you own a restaurant</h3>
         <dl>
           <div><dt>You give</dt><dd>An item from your menu. You pick it for each offer.</dd></div>
-          <div><dt>You get</dt><dd>A tagged post from a local creator, and a count of the customers it sent.</dd></div>
-          <div><dt>You do</dt><dd>List an offer once. When a creator comes in, staff type their code and the bill.</dd></div>
+          <div><dt>You get</dt><dd>A tagged post from a local creator, checked by On the House.</dd></div>
+          <div><dt>You do</dt><dd>List an offer once and put out your QR card. When a creator scans it, staff look at their pass and take the item off the bill.</dd></div>
           <div><dt>You choose</dt><dd>The post you want (Instagram Story, Instagram Reel or TikTok) and the menu item for each follower level.</dd></div>
           <div><dt>It costs</dt><dd>The food. No fee per post and no cut of the meal.</dd></div>
         </dl>
@@ -519,7 +532,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
         <dl>
           <div><dt>You get</dt><dd>A free menu item at each visit, with no monthly limit on free meals.</dd></div>
           <div><dt>You give</dt><dd>The post the offer asks for, within 48 hours, tagged and marked as a free meal.</dd></div>
-          <div><dt>You do</dt><dd>Claim an offer, walk in within 7 days and show your code. No reservation.</dd></div>
+          <div><dt>You do</dt><dd>Walk in, open the offer and scan the restaurant’s QR code. No reservation and nothing to claim ahead.</dd></div>
           <div><dt>It costs</dt><dd>$9.99 a month after a free first month. At the table, the tip and anything else you order.</dd></div>
           <div><dt>Know this</dt><dd>You need at least 1,000 followers. Miss a post and you're suspended for 30 days. Miss twice and you're out.</dd></div>
         </dl>
@@ -532,9 +545,9 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
 <section class="band on-brand" id="counting">
   <div class="wrap band-grid">
     <div class="band-copy">
-      <h2>See which posts brought people in</h2>
-      <p class="lead">Every creator gets a short code to share with their post. When a follower shows it at your counter, staff log it. Your results page adds it up, creator by creator.</p>
-      <p class="band-fine">On the House can't promise customers. It counts them, so you can decide what was worth it.</p>
+      <h2>See every visit and every post</h2>
+      <p class="lead">Each offer has the number of spots you set, and a spot is only used when a creator scans in at your restaurant. Your results page lists who came, what they got and whether they posted.</p>
+      <p class="band-fine">Only signed-in creators with 1,000 or more followers can claim, once every 30 days per restaurant. Anyone else who scans the code gets nothing.</p>
     </div>
     <div class="band-art">
       <figure class="phone" aria-label="Restaurant view of the Results screen">
@@ -546,20 +559,20 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
             <span class="ph-back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 6-6 6 6 6"/></svg>Back</span>
             <div><div class="ph-kicker">Old Town Birria Co.</div><div class="ph-h1">Results</div></div>
             <div class="ph-seg" aria-hidden="true"><span>30 days</span><span>90 days</span><span class="on">All time</span></div>
-            <div class="ph-summary">4 creators posted so far. Creator codes brought in 31 customers for $91 of food.</div>
+            <div class="ph-summary">5 creator visits so far. 4 creators posted, for $91 of food at menu price.</div>
             <div class="ph-stats">
               <div><strong>$91</strong><span>Food on the house</span></div>
               <div><strong>5</strong><span>Posts approved</span></div>
-              <div><strong>31</strong><span>Customers who showed a code</span></div>
-              <div><strong>$3</strong><span>Food on the house per customer</span></div>
+              <div><strong>5</strong><span>Creator visits</span></div>
+              <div><strong>$18</strong><span>Food on the house per post</span></div>
             </div>
             <div class="ph-row"><div class="ph-section" style="margin-top:0">By creator</div><span class="ph-pillbtn">Download CSV</span></div>
             <div class="ph-card ph-rt">
-              <div class="ph-tr head"><span>Creator</span><span>Posts</span><span>On the house</span><span>Customers</span></div>
-              <div class="ph-tr"><span>@mia.eats</span><strong>2/2</strong><strong>$36</strong><strong class="g">14</strong></div>
-              <div class="ph-tr"><span>@joshbites</span><strong>1/1</strong><strong>$25</strong><strong class="g">9</strong></div>
-              <div class="ph-tr"><span>@devon.az</span><strong>1/1</strong><strong>$22</strong><strong class="g">6</strong></div>
-              <div class="ph-tr"><span>@azlunch</span><strong>1/1</strong><strong>$8</strong><strong class="g">2</strong></div>
+              <div class="ph-tr head"><span>Creator</span><span>Posts</span><span>On the house</span></div>
+              <div class="ph-tr"><span>@mia.eats</span><strong>2/2</strong><strong>$36</strong></div>
+              <div class="ph-tr"><span>@joshbites</span><strong>1/1</strong><strong>$25</strong></div>
+              <div class="ph-tr"><span>@devon.az</span><strong>1/1</strong><strong>$22</strong></div>
+              <div class="ph-tr"><span>@azlunch</span><strong>1/1</strong><strong>$8</strong></div>
             </div>
           </div>
         </div>
@@ -669,8 +682,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 400 !important; letter-s
     ['What does it cost?', 'Restaurants pay nothing. Their only cost is the food they give away. Creators pay $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.'],
     ['Who decides what a creator gets?', 'The restaurant. For each offer it picks the post it wants and the menu item for each follower level. Creators see offers set for their level or lower.'],
     ['Does On the House handle the bill?', 'No. Staff take the free item off at the restaurant’s own register. The creator pays the restaurant for the tip and anything else they order.'],
-    ['What if a creator eats and never posts?', 'They get a strike and are suspended for 30 days. A second strike removes them. Letting two visit codes expire within 90 days is also a strike.'],
-    ['Will a post bring in customers?', 'On the House can’t promise that. It counts them. When a follower shows a creator’s code, staff log it, and the results page shows how many customers each creator sent.'],
+    ['What if a creator eats and never posts?', 'They get a strike and are suspended for 30 days. A second strike removes them.'],
+    ['Will a post bring in customers?', 'On the House can’t promise that, and it doesn’t track customers. You get tagged posts from local creators, and the only cost is the menu item you chose.'],
     ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own. On the House checks each post for the tag and the #ad disclosure, and approves it within 72 hours. The restaurant reviews nothing.'],
     ['Who can join?', 'Restaurants in Tempe and Scottsdale, Arizona. Creators who are 18 or older with a public account and at least 1,000 followers.'],
   ];
