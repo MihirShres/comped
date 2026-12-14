@@ -31,8 +31,8 @@ export default function Rules() {
         <li>Post within 48 hours of your visit, tag the restaurant, and keep videos up for 30 days.</li>
         <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #comped", say or show it in the video, and put it on screen in each Story.</li>
         <li>Reviews are your honest opinion. On the House can ask for one fix if a requirement is missing, never for a nicer review.</li>
-        <li>No reservation needed. Claiming an offer gives you a code that is good for 7 days; walk in on a day the restaurant allows. If you won’t use it, give the code up.</li>
-        <li>A missed post is a strike. Letting two codes expire unused within 90 days is also a strike. One strike suspends you for 30 days; a second removes you.</li>
+        <li>No reservation needed. A claim is good for 7 days; walk in on a day the restaurant allows and scan its On the House QR code in the app when you order. If you won’t use the claim, give it up.</li>
+        <li>A missed post is a strike. Letting two claims expire unused within 90 days is also a strike. One strike suspends you for 30 days; a second removes you.</li>
         <li>Until your first post is approved you can hold one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on comps.</li>
         <li>A free meal in exchange for a post may count as taxable income. Check with a tax professional.</li>
       </ul>
@@ -40,11 +40,11 @@ export default function Rules() {
       <h2 className="section-title" id="restaurants">For restaurants</h2>
       <ul className="rules">
         <li>For each offer, pick what the creator posts (a Story, a Reel, a TikTok, or a TikTok and a Story) and, for each follower count you want, the menu item they get and its menu price. Creators with fewer followers than your lowest level never see the offer. Bigger creators can claim it and get the item for the highest level you listed.</li>
-        <li>At the table, enter the creator's code and the bill before tip. The comp comes off at your own register.</li>
+        <li>Keep your On the House QR card where creators order. A creator scans it in the app and shows staff a live pass with the item to comp. Take that item off at your own register.</li>
         <li>You don't review posts. On the House checks each one, and it's approved automatically within 72 hours. Tell On the House if something looks wrong.</li>
         <li>Restaurants don’t pay On the House. Your only cost is the food.</li>
         <li>You may repost the content on your own social pages with credit. Using it in paid ads needs the creator's agreement.</li>
-        <li>You may not ask for a positive review, and you must honor an active code on the days your offer allows.</li>
+        <li>You may not ask for a positive review, and you must honor an active claim on the days your offer allows.</li>
       </ul>
 
       <nav className="link-row small" aria-label="More information">

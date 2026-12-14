@@ -7,14 +7,14 @@ import { ExampleMenu, Pricing } from '../components/Pricing';
 const STEPS = {
   creator: [
     ['Pick a spot', 'You only see offers you can claim.'],
-    ['Claim it', 'Get a code. It lasts 7 days.'],
-    ['Eat', 'Show the code. You cover the tip.'],
+    ['Claim it', 'You have 7 days to walk in.'],
+    ['Eat', 'Scan the QR code there. You cover the tip.'],
     ['Post', 'Within 48 hours. Tag the spot.'],
   ],
   business: [
     ['Post an offer', 'Pick the post and the menu item it earns.'],
     ['Creators book', 'See who is coming.'],
-    ['Enter the code', 'Take the comp off the bill.'],
+    ['They scan your QR code', 'Their phone shows what to comp.'],
     ['That’s it', 'We check every post for you.'],
   ],
 } as const;
@@ -30,7 +30,7 @@ const FAQ = [
 const RULES = [
   ['48 hrs', 'to post after the visit'],
   ['72 hrs', 'for On the House to check the post'],
-  ['7 days', 'to use a code'],
+  ['7 days', 'to use a claim'],
   ['2 strikes', 'and a creator is out'],
   ['#ad', 'on every post'],
 ];

@@ -40,7 +40,7 @@ export default function Overview({ stats, attention, jump, capped }: { stats: Ov
         <div className="stat"><strong>{stats.creators}</strong><span>Creators</span></div>
         <div className="stat"><strong>{stats.businesses}</strong><span>Real businesses</span></div>
         <div className="stat"><strong>{show(stats.liveOffers)}</strong><span>Live offers</span></div>
-        <div className="stat"><strong>{stats.visitsWeek}</strong><span>Visits in the last 7 days (code entered)</span></div>
+        <div className="stat"><strong>{stats.visitsWeek}</strong><span>Visits in the last 7 days (checked in)</span></div>
         <div className="stat"><strong>{stats.approved}</strong><span>Approved posts</span></div>
         <div className="stat"><strong>{stats.completion}</strong><span>Completion rate (approved out of approved plus no post)</span></div>
         <div className="stat"><strong>{show(stats.customers)}</strong><span>Customers from codes</span></div>

@@ -38,6 +38,8 @@ import RequestRestaurant from './pages/creator/Request';
 import FinishSignup from './pages/FinishSignup';
 import { Tour } from './tour';
 import SwitchType from './pages/SwitchType';
+import Scan from './pages/creator/Scan';
+import CheckInGate from './pages/CheckInGate';
 import { pendingRole, clearPendingRole } from './components/OAuthButtons';
 
 const ENTERED = 'comped-entered';
@@ -94,6 +96,7 @@ export default function App() {
           <Route path="/for-restaurants" element={<ForRestaurants />} />
           <Route path="/for-creators" element={<ForCreators />} />
           <Route path="/join" element={<AuthPage />} />
+          <Route path="/checkin/:token" element={<CheckInGate />} />
           <Route path="*" element={<Landing />} />
         </Routes>
       </div>
@@ -180,6 +183,7 @@ export default function App() {
           <Route path="/offers/:id/edit" element={<NewOffer />} />
           <Route path="/results" element={<Results />} />
           <Route path="/table-card" element={<TableCard />} />
+          <Route path="/checkin/:token" element={<CheckInGate signedIn />} />
           <Route path="/staff-guide" element={<StaffGuide />} />
           <Route path="/creators" element={<Creators />} />
           <Route path="/account" element={<Account />} />
@@ -224,6 +228,8 @@ export default function App() {
         <Route path="/offer/:id" element={<OfferDetail />} />
         <Route path="/visits" element={<Visits />} />
         <Route path="/visits/:id" element={<VisitDetail />} />
+        <Route path="/scan" element={<Scan />} />
+        <Route path="/checkin/:token" element={<Scan />} />
         <Route path="/wallet" element={<Wallet />} />
         <Route path="/profile" element={<CreatorProfile />} />
         <Route path="/inbox" element={<Inbox />} />

@@ -116,14 +116,14 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 
 const STEPS = [
   ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for 1K to 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
-  ['A creator claims it', 'They get a code that is good for 7 days and walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
-  ['Enter their code at the table', 'Type the creator’s 6-digit code and the bill before tip. You take the comp off at your own register.'],
+  ['A creator claims it', 'They have 7 days to walk in on a day you allow. No reservation to manage. You see their follower count, rating, past posts and strikes first.'],
+  ['They scan your QR card', 'The creator scans your On the House QR card in the app when they order. Their phone shows a live pass with the item to comp. You take that item off at your own register. Nothing to type.'],
   ['Count customers', 'Nothing to approve: On the House checks every post. When a follower shows the creator’s code, you log it, and your results page counts the customers each creator sent.'],
 ];
 
 const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
-  ['Strikes', 'A missed post is a strike, and so is letting two codes expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
+  ['Strikes', 'A missed post is a strike, and so is letting two claims expire unused within 90 days. One strike suspends the creator for 30 days. A second removes them.'],
   ['On the House checks posts', 'On the House checks every post for the tag and the disclosure. You never have to review anything.'],
   ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is hidden from creators with fewer followers than the lowest level you pick.'],
   ['Block a creator', 'A blocked creator can’t book your offers again.'],
@@ -137,7 +137,7 @@ const FAQ = [
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. On the House only checks that the requirements are met, such as the tag and the disclosure.'],
   ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #comped”, and creators confirm it before they can submit.'],
   ['Do I have to review posts?', 'No. On the House checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell On the House” on the post.'],
-  ['What if the creator never comes in?', 'Nothing for you to do. The code expires after 7 days, and the spot reopens. A creator who lets two codes expire within 90 days gets a strike.'],
+  ['What if the creator never comes in?', 'Nothing for you to do. The claim expires after 7 days, and the spot reopens. A creator who lets two claims expire within 90 days gets a strike.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],
   ['Where is On the House available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
 ];

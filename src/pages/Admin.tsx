@@ -252,7 +252,7 @@ export default function Admin() {
 
         {tab === 'visits' && (
           <>
-            <SearchBox id="admin-visit-q" label="Search visits by creator, business or code" value={visitQ} onChange={setVisitQ} />
+            <SearchBox id="admin-visit-q" label="Search visits by creator or business" value={visitQ} onChange={setVisitQ} />
             <div className="admin-tools">
               <label className="inline-field">Status
                 <select value={visitFilter} onChange={(e) => setVisitFilter(e.target.value as VisitFilter)}>

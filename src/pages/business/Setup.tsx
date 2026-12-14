@@ -196,7 +196,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <h2 id="set-budget" className="biz-section-title">Budget</h2>
           <label className="field"><span>Monthly food-credit budget ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} aria-describedby="budget-help" /></label>
           <p id="budget-help" className="small muted biz-help">
-            The most food you plan to comp in a month{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. It is a guide for your dashboard, which warns you when used credit plus active codes go over it. It is food at your menu prices, not a payment to On the House. On the House fees are tracked, not charged, during the pilot.
+            The most food you plan to comp in a month{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. It is a guide for your dashboard, which warns you when used credit plus active claims go over it. It is food at your menu prices, not a payment to On the House. On the House fees are tracked, not charged, during the pilot.
           </p>
         </section>
 
@@ -207,7 +207,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
         <>
           <h2 className="section-title">For your team</h2>
           <div className="shortcut-grid">
-            <Link to="/table-card" className="card pad shortcut"><strong>Table card</strong><span className="small muted">Print a sign that asks for codes</span></Link>
+            <Link to="/table-card" className="card pad shortcut"><strong>QR and table cards</strong><span className="small muted">Print your check-in QR code</span></Link>
             <Link to="/staff-guide" className="card pad shortcut"><strong>Staff guide</strong><span className="small muted">What servers do at the table</span></Link>
           </div>
           <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>

@@ -158,3 +158,11 @@
 .biz-offer-levels div { display: flex; gap: 8px; justify-content: space-between; }
 .biz-offer-levels dt { color: var(--muted); flex: none; }
 .biz-offer-levels dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Check-in QR card */
+.biz-qr { width: 100%; max-width: 230px; height: auto; margin: 0 auto 8px; display: block; }
+.biz-qr-card .biz-tc-body { align-items: center; }
+@media print {
+  .biz-qr-card { break-after: page; }
+  .biz-qr { max-width: 2.6in; }
+}

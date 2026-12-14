@@ -1,5 +1,6 @@
 -- Comped: full current schema, generated from the live Supabase project on 2026-12-11.
 -- Updated by hand on 2026-12-12 to include 0003 (rate card) and 0005 (restaurant sets the comp, no fees).
+-- Updated by hand on 2026-12-13 to include 0009 (scan to check in: business_checkin, check_in, my_checkin_token, new wording).
 -- Not folded in yet: 0008 (switch_account_type). For a fresh project, run 0008 after this file.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
@@ -13,6 +14,12 @@ create extension if not exists pg_cron;
 create table public.blocks (
   business_id uuid not null,
   creator_id uuid not null,
+  created_at timestamp with time zone not null default now()
+);
+
+create table public.business_checkin (
+  business_id uuid not null,
+  token text not null,
   created_at timestamp with time zone not null default now()
 );
 
@@ -206,6 +213,8 @@ create table public.strikes (
 -- ===== Constraints =====
 
 alter table public.blocks add constraint blocks_pkey PRIMARY KEY (business_id, creator_id);
+alter table public.business_checkin add constraint business_checkin_pkey PRIMARY KEY (business_id);
+alter table public.business_checkin add constraint business_checkin_token_key UNIQUE (token);
 alter table public.businesses add constraint businesses_pkey PRIMARY KEY (id);
 alter table public.claims add constraint claims_pkey PRIMARY KEY (id);
 alter table public.code_redemptions add constraint code_redemptions_pkey PRIMARY KEY (id);
@@ -262,6 +271,7 @@ alter table public.restaurant_requests add constraint restaurant_requests_area_c
 alter table public.restaurant_requests add constraint restaurant_requests_name_check CHECK (((char_length(name) >= 2) AND (char_length(name) <= 80)));
 alter table public.blocks add constraint blocks_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
 alter table public.blocks add constraint blocks_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table public.business_checkin add constraint business_checkin_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
 alter table public.businesses add constraint businesses_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES profiles(id) ON DELETE CASCADE;
 alter table public.claims add constraint claims_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
 alter table public.claims add constraint claims_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE;
@@ -452,12 +462,12 @@ declare v_claim public.claims; v_owner uuid; v_handle text; v_note text := left(
 begin
   select * into v_claim from public.claims where id = p_claim_id for update;
   if not found or v_claim.creator_id <> auth.uid() then raise exception 'Claim not found'; end if;
-  if v_claim.status <> 'booked' or v_claim.visit_at < now() then raise exception 'This code is no longer active'; end if;
+  if v_claim.status <> 'booked' or v_claim.visit_at < now() then raise exception 'This claim is no longer active'; end if;
   if v_claim.coming_at is not null and v_claim.coming_at > now() - interval '3 hours' then raise exception 'You already told them you''re coming'; end if;
   update public.claims set coming_at = now(), coming_note = v_note where id = p_claim_id;
   select b.owner_id into v_owner from public.businesses b where b.id = v_claim.business_id;
   select '@' || coalesce(nullif(p.handle, ''), p.full_name) into v_handle from public.profiles p where p.id = v_claim.creator_id;
-  perform public.notify(v_owner, v_handle || ' is coming in today', coalesce(nullif(v_note, ''), 'They''ll show their Comped code at the table.'), '/visit/' || p_claim_id);
+  perform public.notify(v_owner, v_handle || ' is coming in today', coalesce(nullif(v_note, ''), 'They''ll scan your Comped QR code and show you their pass.'), '/visit/' || p_claim_id);
 end $function$
 ;
 
@@ -525,9 +535,44 @@ declare v_claim public.claims;
 begin
   select * into v_claim from public.claims where id = p_claim_id for update;
   if not found or v_claim.creator_id <> auth.uid() then raise exception 'Claim not found'; end if;
-  if v_claim.status <> 'booked' then raise exception 'Only an unused code can be given up'; end if;
+  if v_claim.status <> 'booked' then raise exception 'Only an unused claim can be given up'; end if;
   update public.claims set status = 'cancelled' where id = p_claim_id;
   perform public.release_spot(v_claim.offer_id);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.check_in(p_token text)
+ returns public.claims
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_uid uuid := auth.uid(); v_biz uuid; v_name text; v_claim public.claims; v_hours int;
+begin
+  if v_uid is null then raise exception 'Sign in to Comped first'; end if;
+  select t.business_id, b.name into v_biz, v_name
+    from public.business_checkin t join public.businesses b on b.id = t.business_id
+   where t.token = trim(coalesce(p_token, ''));
+  if v_biz is null then raise exception 'That is not a Comped check-in code'; end if;
+
+  select c.* into v_claim from public.claims c
+   where c.creator_id = v_uid and c.business_id = v_biz and c.status = 'booked' and c.visit_at >= now()
+   order by c.created_at limit 1 for update;
+  if not found then
+    -- Scanned twice: show the same visit again instead of an error.
+    select c.* into v_claim from public.claims c
+     where c.creator_id = v_uid and c.business_id = v_biz and c.status = 'redeemed' and c.redeemed_at > now() - interval '3 hours'
+     order by c.redeemed_at desc limit 1;
+    if found then return v_claim; end if;
+    raise exception 'Claim an offer at % first, then scan again', v_name;
+  end if;
+
+  select o.post_window_hours into v_hours from public.offers o where o.id = v_claim.offer_id;
+  -- bill_cents is set to the item's menu price so comped totals keep adding up.
+  update public.claims set status = 'redeemed', bill_cents = comp_cents, redeemed_at = now(), visit_at = now(), reminded = false,
+         deadline_at = now() + make_interval(hours => coalesce(v_hours, 48))
+   where id = v_claim.id returning * into v_claim;
+  return v_claim;
 end $function$
 ;
 
@@ -849,6 +894,24 @@ AS $function$
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.my_checkin_token()
+ returns text
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_biz uuid; v_token text;
+begin
+  select b.id into v_biz from public.businesses b where b.owner_id = auth.uid() limit 1;
+  if v_biz is null then raise exception 'Only a business has a check-in code'; end if;
+  insert into public.business_checkin (business_id, token)
+  values (v_biz, replace(gen_random_uuid()::text, '-', ''))
+  on conflict (business_id) do nothing;
+  select t.token into v_token from public.business_checkin t where t.business_id = v_biz;
+  return v_token;
+end $function$
+;
+
 CREATE OR REPLACE FUNCTION public.notify(p_user uuid, p_title text, p_body text, p_link text)
  RETURNS void
  LANGUAGE plpgsql
@@ -874,12 +937,14 @@ begin
   v_c := '/visits/' || new.id;
   v_b := '/visit/' || new.id;
   if tg_op = 'INSERT' then
-    perform public.notify(v_owner, 'New claim', v_handle || ' claimed your offer. Their code is good for 7 days.', v_b);
+    perform public.notify(v_owner, 'New claim', v_handle || ' claimed your offer. They have 7 days to come in.', v_b);
   elsif new.status is distinct from old.status then
     if new.status = 'cancelled' then
-      perform public.notify(v_owner, 'Code given up', v_handle || ' gave up their code. The spot is open again.', v_b);
+      perform public.notify(v_owner, 'Claim given up', v_handle || ' gave up their claim. The spot is open again.', v_b);
     elsif new.status = 'redeemed' then
-      perform public.notify(new.creator_id, 'Visit redeemed at ' || v_biz, 'Post within 48 hours and submit your link.', v_c);
+      perform public.notify(new.creator_id, 'Checked in at ' || v_biz, 'Post within 48 hours and submit your link.', v_c);
+      perform public.notify(v_owner, v_handle || ' checked in',
+        case when coalesce(new.comp_item, '') <> '' then 'Comp: ' || new.comp_item || '. ' else '' end || 'They have 48 hours to post.', v_b);
     elsif new.status = 'submitted' then
       perform public.notify(v_owner, 'A post is ready to review', v_handle || ' submitted their post. It auto-approves in 72 hours.', '/reviews');
     elsif new.status = 'approved' then
@@ -890,8 +955,8 @@ begin
     elsif new.status = 'no_post' then
       perform public.notify(v_owner, 'No post, no fee', v_handle || ' did not post in time.', v_b);
     elsif new.status = 'expired' then
-      perform public.notify(new.creator_id, 'Code expired', 'Your code for ' || v_biz || ' wasn''t used in 7 days. The spot went back to other creators.', v_c);
-      perform public.notify(v_owner, 'Code expired unused', v_handle || ' didn''t come in. The spot is open again.', v_b);
+      perform public.notify(new.creator_id, 'Claim expired', 'Your claim at ' || v_biz || ' wasn''t used in 7 days. The spot went back to other creators.', v_c);
+      perform public.notify(v_owner, 'Claim expired unused', v_handle || ' didn''t come in. The spot is open again.', v_b);
     end if;
   end if;
   if tg_op = 'UPDATE' and (new.status is distinct from old.status
@@ -1090,11 +1155,11 @@ begin
     perform public.notify(r.creator_id, 'Post due soon', 'Your post is due in under 12 hours. A missed post is a strike.', '/visits/' || r.id);
   end loop;
 
-  -- code expires tomorrow
+  -- claim expires tomorrow
   for r in select id, creator_id from public.claims
             where status = 'booked' and not reminded and visit_at > now() and visit_at < now() + interval '24 hours' loop
     update public.claims set reminded = true where id = r.id;
-    perform public.notify(r.creator_id, 'Your code expires tomorrow', 'Use it or give it up so another creator can have the spot.', '/visits/' || r.id);
+    perform public.notify(r.creator_id, 'Your claim expires tomorrow', 'Use it or give it up so another creator can have the spot.', '/visits/' || r.id);
   end loop;
 
   for r in select id, creator_id from public.claims
@@ -1103,15 +1168,15 @@ begin
     perform public.add_strike(r.creator_id, r.id, 'No post by the deadline');
   end loop;
 
-  -- unused codes expire; every second one within 90 days is a strike
+  -- unused claims expire; every second one within 90 days is a strike
   for r in select id, offer_id, creator_id from public.claims where status = 'booked' and visit_at < now() loop
     update public.claims set status = 'expired' where id = r.id;
     perform public.release_spot(r.offer_id);
     select count(*) into v_n from public.claims c where c.creator_id = r.creator_id and c.status = 'expired' and c.visit_at > now() - interval '90 days';
     if v_n >= 2 and v_n % 2 = 0 then
-      perform public.add_strike(r.creator_id, r.id, 'Let two codes expire unused');
+      perform public.add_strike(r.creator_id, r.id, 'Let two claims expire unused');
     else
-      perform public.notify(r.creator_id, 'Heads up', 'Letting a second code expire within 90 days is a strike. Give up codes you won''t use.', '/visits/' || r.id);
+      perform public.notify(r.creator_id, 'Heads up', 'Letting a second claim expire within 90 days is a strike. Give up claims you won''t use.', '/visits/' || r.id);
     end if;
   end loop;
 
@@ -1187,6 +1252,8 @@ revoke all on function business_posts(uuid) from public, anon, authenticated;
 grant execute on function business_posts(uuid) to authenticated;
 revoke all on function cancel_claim(uuid) from public, anon, authenticated;
 grant execute on function cancel_claim(uuid) to authenticated;
+revoke all on function check_in(text) from public, anon, authenticated;
+grant execute on function check_in(text) to authenticated;
 revoke all on function claim_offer(uuid) from public, anon, authenticated;
 grant execute on function claim_offer(uuid) to authenticated;
 revoke all on function contact_support(text) from public, anon, authenticated;
@@ -1199,6 +1266,8 @@ revoke all on function is_admin() from public, anon, authenticated;
 grant execute on function is_admin() to authenticated;
 revoke all on function log_follower_code(text) from public, anon, authenticated;
 grant execute on function log_follower_code(text) to authenticated;
+revoke all on function my_checkin_token() from public, anon, authenticated;
+grant execute on function my_checkin_token() to authenticated;
 revoke all on function mark_no_show(uuid) from public, anon, authenticated;
 grant execute on function mark_no_show(uuid) to authenticated;
 revoke all on function mark_notifications_read() from public, anon, authenticated;
@@ -1238,6 +1307,8 @@ CREATE TRIGGER strikes_after_insert AFTER INSERT ON public.strikes FOR EACH ROW 
 -- ===== Row-level security =====
 
 alter table public.blocks enable row level security;
+-- business_checkin has no policies on purpose: only check_in and my_checkin_token read it.
+alter table public.business_checkin enable row level security;
 alter table public.businesses enable row level security;
 alter table public.claims enable row level security;
 alter table public.code_redemptions enable row level security;
