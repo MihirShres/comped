@@ -46,7 +46,7 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['Why do I have to say the meal was free?', 'U.S. advertising rules require a clear disclosure when you get something in exchange for a post. On the House requires it on every post.'],
       ['How does approval work?', 'On the House checks the post for the tag and disclosure. It is approved automatically within 72 hours. Restaurants don’t review posts.'],
       ['Can the restaurant reuse my post?', 'It can repost your content on its own social pages with credit. Using it in paid ads needs your agreement.'],
-      ['Does On the House check my post automatically?', 'No. On the House does not connect to Instagram or TikTok. You paste the link and the restaurant reviews it.'],
+      ['Does On the House check my post automatically?', 'No. You paste the link and the restaurant reviews it. Linking your Instagram or TikTok confirms your handle and follower count, not each post.'],
     ],
   },
   {

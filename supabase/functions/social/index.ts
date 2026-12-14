@@ -7,7 +7,8 @@
 //
 // Keys live in Supabase edge function secrets, never in the repo:
 //   INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET, TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET
-// Optional: APP_URL (where to send the creator afterwards), TIKTOK_SCOPES,
+// Optional: APP_URL (where to send the creator afterwards), TIKTOK_SCOPES, MIN_FOLLOWERS_TO_CHECK,
+//   MIN_POSTS, TIKTOK_MIN_VIEW_RATE, INSTAGRAM_MIN_ENGAGEMENT (the bought-followers check, see looksReal),
 //   TIKTOK_VERIFY_NAME + TIKTOK_VERIFY_CONTENT (the file TikTok asks for to prove we own this address).
 //
 // Deployed with verify_jwt off because the callback has no sign-in. start and refresh check the sign-in themselves.
@@ -22,7 +23,7 @@ const IG_ID = (Deno.env.get('INSTAGRAM_APP_ID') ?? '').trim();
 const IG_SECRET = (Deno.env.get('INSTAGRAM_APP_SECRET') ?? '').trim();
 const TT_KEY = (Deno.env.get('TIKTOK_CLIENT_KEY') ?? '').trim();
 const TT_SECRET = (Deno.env.get('TIKTOK_CLIENT_SECRET') ?? '').trim();
-const TT_SCOPES = Deno.env.get('TIKTOK_SCOPES') ?? 'user.info.basic,user.info.profile,user.info.stats';
+const TT_SCOPES = Deno.env.get('TIKTOK_SCOPES') ?? 'user.info.basic,user.info.profile,user.info.stats,video.list';
 const IG_SCOPES = 'instagram_business_basic';
 
 type Platform = 'instagram' | 'tiktok';
@@ -40,6 +41,36 @@ const json = (body: unknown, status = 200) =>
 const back = (query: string) => Response.redirect(`${APP_URL}/profile?${query}`, 302);
 
 interface Account { uid: string; username: string; followers: number; accountType: string }
+
+// ---------- Bought-followers check ----------
+// An account that bought followers has a big follower count and almost no activity on its posts.
+// At link time we read the last 20 public posts and compare the middle (median) post with the follower count.
+//   TikTok: views on the median post must be at least 2% of followers.
+//   Instagram: likes plus comments on the median post must be at least 0.3% of followers.
+// The account also needs at least 3 public posts. Accounts under 1,000 followers are not checked (they can't claim anyway).
+const num = (name: string, fallback: number) => { const n = Number(Deno.env.get(name)); return Number.isFinite(n) && n > 0 ? n : fallback; };
+const CHECK_FROM = num('MIN_FOLLOWERS_TO_CHECK', 1000);
+const MIN_POSTS = num('MIN_POSTS', 3);
+const MIN_RATE: Record<Platform, number> = { tiktok: num('TIKTOK_MIN_VIEW_RATE', 0.02), instagram: num('INSTAGRAM_MIN_ENGAGEMENT', 0.003) };
+interface Post { at: number; activity: number }
+
+export function looksReal(platform: Platform, followers: number, posts: Post[], now = Date.now()): { ok: boolean; reason: '' | 'few_posts' | 'low_activity'; median: number; rate: number; counted: number } {
+  if (followers < CHECK_FROM) return { ok: true, reason: '', median: 0, rate: 0, counted: posts.length };
+  // A post from the last day has not had time to be seen, so leave it out when there are enough older ones.
+  const settled = posts.filter((p) => now - p.at > 24 * 3600_000);
+  const use = settled.length >= MIN_POSTS ? settled : posts;
+  if (use.length < MIN_POSTS) return { ok: false, reason: 'few_posts', median: 0, rate: 0, counted: use.length };
+  const sorted = use.map((p) => p.activity).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const rate = median / followers;
+  return { ok: rate >= MIN_RATE[platform], reason: rate >= MIN_RATE[platform] ? '' : 'low_activity', median, rate, counted: use.length };
+}
+function assertReal(platform: Platform, account: Account, posts: Post[]) {
+  const r = looksReal(platform, account.followers, posts);
+  console.log('activity check', platform, account.username, `followers=${account.followers} posts=${r.counted} median=${r.median} rate=${(r.rate * 100).toFixed(2)}% ok=${r.ok}`);
+  if (!r.ok) throw new Error(r.reason);
+}
 interface Tokens { access: string; refresh: string | null; expiresIn: number | null; scopes: string }
 
 async function signedInUser(req: Request): Promise<string | null> {
@@ -80,7 +111,20 @@ async function instagramExchange(code: string): Promise<{ tokens: Tokens; accoun
   return { tokens: { access, refresh: null, expiresIn: long.expires_in ?? 3600, scopes: IG_SCOPES }, account: await instagramProfile(access) };
 }
 
+async function instagramPosts(access: string): Promise<Post[]> {
+  const res = await get(`https://graph.instagram.com/me/media?fields=timestamp,like_count,comments_count&limit=20&access_token=${encodeURIComponent(access)}`);
+  return ((res.data ?? []) as Record<string, unknown>[]).map((m) => ({ at: new Date(String(m.timestamp)).getTime(), activity: Number(m.like_count ?? 0) + Number(m.comments_count ?? 0) }));
+}
+
 // ---------- TikTok (Login Kit for Web + Display API) ----------
+async function tiktokPosts(access: string): Promise<Post[]> {
+  const res = await fetch('https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,view_count,like_count,comment_count,share_count', {
+    method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ max_count: 20 }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`tiktok video list ${res.status} ${body?.error?.code ?? ''} ${body?.error?.message ?? ''}`);
+  return ((body.data?.videos ?? []) as Record<string, unknown>[]).map((v) => ({ at: Number(v.create_time ?? 0) * 1000, activity: Number(v.view_count ?? 0) }));
+}
 async function tiktokProfile(access: string): Promise<Account> {
   const res = await get('https://open.tiktokapis.com/v2/user/info/?fields=open_id,username,display_name,follower_count,is_verified', { Authorization: `Bearer ${access}` });
   const u = res.data?.user;
@@ -140,15 +184,18 @@ async function callback(platform: Platform, url: URL) {
   try {
     if (platform === 'instagram') {
       const { tokens, account } = await instagramExchange(code);
+      if (account.followers >= CHECK_FROM) assertReal(platform, account, await instagramPosts(tokens.access));
       await save(ticket.user_id, platform, tokens, account);
     } else {
       const tokens = await tiktokToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri(platform) });
-      await save(ticket.user_id, platform, tokens, await tiktokProfile(tokens.access));
+      const account = await tiktokProfile(tokens.access);
+      if (account.followers >= CHECK_FROM) assertReal(platform, account, await tiktokPosts(tokens.access));
+      await save(ticket.user_id, platform, tokens, account);
     }
   } catch (e) {
     const msg = (e as Error).message;
     console.error('link failed', platform, msg);
-    return back('link_error=' + (msg.includes('already_linked') ? 'already_linked' : 'failed'));
+    return back('link_error=' + (['already_linked', 'low_activity', 'few_posts'].find((k) => msg.includes(k)) ?? 'failed'));
   }
   return back('linked=' + platform);
 }

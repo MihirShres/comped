@@ -20,7 +20,7 @@ const FAQ = [
   ['Do I have to book a time?', 'No. Walk in on a day the restaurant allows, open its offer in the app and scan its On the House QR code when you order. That one scan claims the offer and checks you in.'],
   ['What happens if I miss the 48-hour deadline?', 'A missed post is a strike. One strike suspends you for 30 days. A second removes you.'],
   ['How many free meals can I get?', 'Until your first post is approved you can have one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on free meals.'],
-  ['Does On the House post for me or connect to my account?', 'No. You post on Instagram or TikTok yourself and paste the link into On the House.'],
+  ['Does On the House post for me or connect to my account?', 'It never posts for you. You post on Instagram or TikTok yourself and paste the link into On the House. Linking your account only lets On the House read your handle, follower count and the views and likes on your recent posts.'],
   ['Is a free meal taxable?', 'A free meal in exchange for a post may count as taxable income. Check with a tax professional.'],
 ];
 
