@@ -184,12 +184,12 @@ async function callback(platform: Platform, url: URL) {
   try {
     if (platform === 'instagram') {
       const { tokens, account } = await instagramExchange(code);
-      if (account.followers >= CHECK_FROM) assertReal(platform, account, await instagramPosts(tokens.access));
+      assertReal(platform, account, await instagramPosts(tokens.access));
       await save(ticket.user_id, platform, tokens, account);
     } else {
       const tokens = await tiktokToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri(platform) });
       const account = await tiktokProfile(tokens.access);
-      if (account.followers >= CHECK_FROM) assertReal(platform, account, await tiktokPosts(tokens.access));
+      assertReal(platform, account, await tiktokPosts(tokens.access));
       await save(ticket.user_id, platform, tokens, account);
     }
   } catch (e) {
