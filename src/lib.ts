@@ -66,9 +66,8 @@ export interface Business {
 export const safePhoto = (url: string | null | undefined) => (url && (url.startsWith('https://') || (DEMO && url.startsWith('data:image/'))) ? url : null);
 
 // Free-to-use Unsplash photos, used when a business hasn't uploaded its own cover photo.
-const DEMO_BG = ['#8C4A2B', '#5B3A21', '#3F4A32', '#7A2E22', '#1F3A5F'];
 export const stock = (id: string) => DEMO
-  ? art(DEMO_BG[id.length % 5 === 0 ? 0 : Number(id.slice(-1)) % 5 || 0], Number(id.slice(-2, -1)) || 0)
+  ? art('', Array.from(id).reduce((n, ch) => n + ch.charCodeAt(0), 0))
   : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
 export const STOCK = {
   tacos: stock('photo-1599974579688-8dbdd335c77f'),

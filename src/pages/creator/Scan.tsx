@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import jsQR from 'jsqr';
 import { supabase, errMsg, type Claim } from '../../lib';
+import { DEMO } from '../../demo';
 import { ErrorNote, Header, Spinner } from '../../ui';
 
 // The restaurant's QR code holds a link that ends in /checkin/<token>.
@@ -50,7 +51,7 @@ export default function Scan() {
 
   // Camera on, and look for a QR code a few times a second.
   useEffect(() => {
-    if (linkToken || error) return;
+    if (linkToken || error || DEMO) return;
     let stopped = false;
     let stream: MediaStream | null = null;
     let timer: number | undefined;
@@ -125,6 +126,11 @@ export default function Scan() {
         </div>
       ) : checking ? (
         <div className="cr-scan-wait" role="status"><Spinner /><span>Checking you in…</span></div>
+      ) : DEMO ? (
+        <div className="stack">
+          <p className="note">This preview can’t use a camera. In the real app the camera opens here and reads the restaurant’s QR code.</p>
+          <button type="button" className="btn brand-btn" onClick={async () => { const { data, error } = await supabase.rpc('demo_scan_token'); if (error) setError(errMsg(error)); else checkIn(data as unknown as string); }}>Pretend to scan the QR code</button>
+        </div>
       ) : (
         <>
           {cam === 'blocked' || cam === 'none' ? (
