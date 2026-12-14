@@ -135,7 +135,7 @@ const FAQ = [
   ['What exactly does the comp cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
   ['Will a post bring in customers?', 'On the House can’t promise that. What it does is count: each creator has a follower code, and every time a follower shows it you log it. You see the number per creator and decide if it was worth it.'],
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. On the House only checks that the requirements are met, such as the tag and the disclosure.'],
-  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #comped”, and creators confirm it before they can submit.'],
+  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #onthehouse”, and creators confirm it before they can submit.'],
   ['Do I have to review posts?', 'No. On the House checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell On the House” on the post.'],
   ['What if the creator never comes in?', 'Nothing for you to do. The claim expires after 7 days, and the spot reopens. A creator who lets two claims expire within 90 days gets a strike.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],

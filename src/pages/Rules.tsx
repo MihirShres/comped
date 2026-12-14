@@ -29,7 +29,7 @@ export default function Rules() {
         <li>Membership is $9.99 a month after a free first month. It isn’t being charged yet.</li>
         <li>The comp is the item the restaurant listed for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and the tip are yours to pay.</li>
         <li>Post within 48 hours of your visit, tag the restaurant, and keep videos up for 30 days.</li>
-        <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #comped", say or show it in the video, and put it on screen in each Story.</li>
+        <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #onthehouse", say or show it in the video, and put it on screen in each Story.</li>
         <li>Reviews are your honest opinion. On the House can ask for one fix if a requirement is missing, never for a nicer review.</li>
         <li>No reservation needed. A claim is good for 7 days; walk in on a day the restaurant allows and scan its On the House QR code in the app when you order. If you won’t use the claim, give it up.</li>
         <li>A missed post is a strike. Letting two claims expire unused within 90 days is also a strike. One strike suspends you for 30 days; a second removes you.</li>

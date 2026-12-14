@@ -231,7 +231,7 @@ export default function VisitDetail() {
           <div className="field">
             <span>Before you submit</span>
             <label className="check"><input type="checkbox" checked={d3} onChange={(e) => setD3(e.target.checked)} required /><span><strong>Required:</strong> I tagged {tag} in every Story and post</span></label>
-            <label className="check"><input type="checkbox" checked={d1} onChange={(e) => setD1(e.target.checked)} /><span>My caption starts with "Free meal from {tag} #ad #comped"</span></label>
+            <label className="check"><input type="checkbox" checked={d1} onChange={(e) => setD1(e.target.checked)} /><span>My caption starts with "Free meal from {tag} #ad #onthehouse"</span></label>
             <label className="check"><input type="checkbox" checked={d2} onChange={(e) => setD2(e.target.checked)} /><span>Each Story or video says or shows that the meal was free</span></label>
           </div>
           <ErrorNote msg={error} />

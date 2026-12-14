@@ -23,7 +23,7 @@ const FAQ = [
   ['Does money change hands at the table?', 'No. Restaurants give food. Creators give posts.'],
   ['What does it cost?', 'Restaurants pay nothing. Creators pay $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.'],
   ['What if a creator never posts?', 'They get a strike. Two strikes and they’re out.'],
-  ['Do posts say the meal was free?', 'Yes. Every post includes #ad and #comped.'],
+  ['Do posts say the meal was free?', 'Yes. Every post includes #ad and #onthehouse.'],
   ['Can a restaurant ask for a good review?', 'No. The opinion is the creator’s own.'],
 ];
 
