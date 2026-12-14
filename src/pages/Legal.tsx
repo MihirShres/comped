@@ -34,7 +34,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="content">Content</h2>
           <p>Creators own their posts. By posting through On the House, a creator lets the restaurant repost that content on its own social pages with credit. Paid ads need the creator’s separate agreement.</p>
           <h2 id="strikes-and-removal">Strikes and removal</h2>
-          <p>A missed post is a strike, and so is letting two claims expire unused within 90 days. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
+          <p>A missed post is a strike. One strike suspends a creator for 30 days and a second removes them. We can pause or remove any account that breaks these terms or misstates its follower count.</p>
           <h2 id="fees">Fees</h2>
           <p>Restaurants don’t pay On the House. Creators pay a membership of $9.99 a month after a free first month. Billing hasn’t started, so nobody is charged today. We’ll give notice before it starts.</p>
           <h2 id="taxes">Taxes</h2>

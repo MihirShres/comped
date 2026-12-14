@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import jsQR from 'jsqr';
 import { supabase, errMsg, type Claim } from '../../lib';
 import { DEMO } from '../../demo';
@@ -13,10 +13,13 @@ const tokenFrom = (text: string) => {
 
 type CamState = 'starting' | 'on' | 'blocked' | 'none';
 
-// Scans the restaurant's check-in QR code with the phone camera, inside the app.
+// Scans the restaurant's QR code with the phone camera, inside the app.
+// Opened from an offer (/scan?offer=<id>), one scan claims that offer and checks the creator in.
 // Also handles a /checkin/<token> link opened from the phone's own camera.
 export default function Scan() {
   const { token: linkToken } = useParams();
+  const [params] = useSearchParams();
+  const offerId = params.get('offer');
   const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const busyRef = useRef(false);
@@ -31,15 +34,21 @@ export default function Scan() {
     busyRef.current = true;
     setChecking(true);
     setError(null);
-    const { data, error } = await supabase.rpc('check_in', { p_token: token });
+    const { data, error } = offerId
+      ? await supabase.rpc('claim_and_check_in', { p_offer_id: offerId, p_token: token })
+      : await supabase.rpc('check_in', { p_token: token });
     if (error || !data) {
       busyRef.current = false;
       setChecking(false);
-      setError(error ? errMsg(error) : 'Something went wrong. Try again.');
+      const msg = error ? errMsg(error) : 'Something went wrong. Try again.';
+      // No offer picked yet: the code was scanned outside an offer page.
+      setError(!offerId && /^Claim an offer at /.test(msg)
+        ? 'Pick what you want first. Open this restaurant’s offer in On the House, tap “I’m here. Scan to get it now”, and scan the code from there.'
+        : msg);
       return;
     }
     navigate(`/visits/${(data as Claim).id}`, { replace: true });
-  }, [navigate]);
+  }, [navigate, offerId]);
 
   // Opened from a link: check in straight away.
   useEffect(() => {
@@ -111,25 +120,25 @@ export default function Scan() {
   const again = () => {
     setError(null);
     setHint(null);
-    if (linkToken) navigate('/scan', { replace: true });
+    if (linkToken) navigate('/', { replace: true });
     else setRound((n) => n + 1);
   };
 
   return (
     <div className="page">
-      <Header title="Check in" back="/visits" kicker="Scan the restaurant's On the House QR code" />
+      <Header title={offerId ? 'Scan to get it' : 'Check in'} back={offerId ? `/offer/${offerId}` : '/visits'} kicker="Scan the restaurant's On the House QR code" />
       {error ? (
         <div className="stack">
           <ErrorNote msg={error} />
-          <button type="button" className="btn dark" onClick={again}>Scan again</button>
-          <Link className="link-btn" to="/">Browse offers</Link>
+          <button type="button" className="btn dark" onClick={again}>{linkToken ? 'Browse offers' : 'Scan again'}</button>
+          {!linkToken && <Link className="link-btn" to="/">Browse offers</Link>}
         </div>
       ) : checking ? (
-        <div className="cr-scan-wait" role="status"><Spinner /><span>Checking you in…</span></div>
+        <div className="cr-scan-wait" role="status"><Spinner /><span>{offerId ? 'Getting your free meal…' : 'Checking you in…'}</span></div>
       ) : DEMO ? (
         <div className="stack">
           <p className="note">This preview can’t use a camera. In the real app the camera opens here and reads the restaurant’s QR code.</p>
-          <button type="button" className="btn brand-btn" onClick={async () => { const { data, error } = await supabase.rpc('demo_scan_token'); if (error) setError(errMsg(error)); else checkIn(data as unknown as string); }}>Pretend to scan the QR code</button>
+          <button type="button" className="btn brand-btn" onClick={async () => { if (offerId) return checkIn('demo'); const { data, error } = await supabase.rpc('demo_scan_token'); if (error) setError(errMsg(error)); else checkIn(data as unknown as string); }}>Pretend to scan the QR code</button>
         </div>
       ) : (
         <>
@@ -151,7 +160,7 @@ export default function Scan() {
           {hint && <p className="note warn" role="status">{hint}</p>}
           <ol className="rules tight">
             <li>Find the On the House card at the counter or on your table.</li>
-            <li>Point the camera at its QR code when you order.</li>
+            <li>Point the camera at its QR code when you order.{offerId ? ' That claims the offer.' : ''}</li>
             <li>Your phone turns into a pass. Show it to your server.</li>
           </ol>
           <p className="small muted">Scanning starts your 48 hours to post, so only scan once you are at the restaurant.</p>

@@ -100,14 +100,14 @@ export default function CreatorProfile() {
           <div className="stat"><strong>{profile.posts_approved}</strong><span>Posts approved</span></div>
           <div className="stat"><strong>{profile.posts_approved ? Math.round((profile.posts_on_time / profile.posts_approved) * 100) + '%' : '—'}</strong><span>Approved first time</span></div>
         </div>
-        <p className="small muted">Restaurants see this when you book. “Customers sent” counts followers who showed your code.</p>
+        <p className="small muted">Restaurants see this when you claim an offer. “Customers sent” counts followers who showed your code.</p>
       </div>
 
       {filled < parts.length && (
         <div className="card pad">
           <div className="row-between"><strong>Profile {filled} of {parts.length} complete</strong><span className="small muted">{Math.round((filled / parts.length) * 100)}%</span></div>
           <div className="bar cr-bar" role="progressbar" aria-label="Profile completeness" aria-valuemin={0} aria-valuemax={parts.length} aria-valuenow={filled}><div style={{ width: `${(filled / parts.length) * 100}%` }} /></div>
-          <p className="small muted">Still to add: {missing.join(', ')}. Restaurants see these when you book.</p>
+          <p className="small muted">Still to add: {missing.join(', ')}. Restaurants see these when you claim an offer.</p>
         </div>
       )}
 
@@ -151,7 +151,7 @@ export default function CreatorProfile() {
         <div className="stat"><strong>{profile.status === 'active' ? 'Active' : profile.status === 'suspended' ? 'Suspended' : 'Removed'}</strong><span>Account status</span></div>
       </div>
       {profile.status === 'suspended' && (
-        <p className="note warn">Suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''} after a missed post or two expired claims.</p>
+        <p className="note warn">Suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''} after a missed post.</p>
       )}
       {profile.status === 'removed' && <p className="note warn">Removed after two strikes.</p>}
       {strikes.length > 0 && (

@@ -23,7 +23,7 @@ export default function Guide() {
   return (
     <div className="page cr-guide">
       <Header title="Creator guide" back kicker="About a 3 minute read" />
-      <p className="lead">How to book, eat, post and get approved without a fix.</p>
+      <p className="lead">How to claim, eat, post and get approved without a fix.</p>
 
       <nav className="cr-toc" aria-label="On this page">
         {SECTIONS.map((s) => <a key={s.id} href={'#' + s.id} onClick={(e) => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ block: 'start' }); }}>{s.label}</a>)}
@@ -89,11 +89,11 @@ export default function Guide() {
       <section id="etiquette" className="cr-guide-sec">
         <h2 className="section-title">At the restaurant</h2>
         <ul className="rules">
-          <li>Arrive at the time you booked. If you are running late, message the restaurant from your visit page.</li>
-          <li>Scan the restaurant’s On the House QR code and show your server the pass when you order, not when the bill comes.</li>
+          <li>Go on a day the offer allows. You claim the offer at the restaurant, so there is nothing to book.</li>
+          <li>Open the offer, scan the restaurant’s On the House QR code and show your server the pass when you order, not when the bill comes.</li>
           <li>Tip on the full bill, not on what is left after the free item comes off.</li>
           <li>Ask before filming staff or other guests, and keep lights and tripods out of the way.</li>
-          <li>Tell them about allergies before you order. You can also message ahead.</li>
+          <li>Tell them about allergies before you order.</li>
           <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to On the House from the visit page.</li>
         </ul>
       </section>
@@ -101,14 +101,13 @@ export default function Guide() {
       <section id="strikes" className="cr-guide-sec">
         <h2 className="section-title">What earns a strike</h2>
         <div className="card table">
-          <div className="tr"><span>Two expired claims</span><strong>You let two claims run out unused within 90 days</strong></div>
           <div className="tr"><span>Missed post</span><strong>No post submitted before the deadline</strong></div>
         </div>
         <div className="card table">
           <div className="tr"><span>1 strike</span><strong>Suspended for 30 days</strong></div>
           <div className="tr"><span>2 strikes</span><strong>Account removed</strong></div>
         </div>
-        <p className="body-text">Not going to use a claim? Give it up from the visit page any time before it expires. That is not a strike, and the spot goes to another creator. You never need a reservation: a claim is good for 7 days on the days the restaurant allows.</p>
+        <p className="body-text">You never need a reservation and there is nothing to cancel. An offer is only claimed when you scan the restaurant’s QR code, which also starts your 48 hours to post.</p>
         <p className="small muted">Your strikes and their reasons are listed on your <Link className="inline-link" to="/profile">profile</Link>.</p>
       </section>
 

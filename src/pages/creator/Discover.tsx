@@ -297,7 +297,7 @@ export default function Discover() {
               </div>
             </>
           )}
-          {anyDemo && <p className="small muted">Listings marked Sample are made-up places that show how On the House works. They can’t be booked. Real restaurants appear first as they join.</p>}
+          {anyDemo && <p className="small muted">Listings marked Sample are made-up places that show how On the House works. They can’t be claimed. Real restaurants appear first as they join.</p>}
         </>
       )}
 

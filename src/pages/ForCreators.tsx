@@ -17,9 +17,9 @@ const FAQ = [
   ['Why can’t I see some offers?', 'Restaurants choose how many followers each offer needs. You see the ones set for your follower count or lower, and the rest are left out.'],
   ['What does the free meal cover?', 'The menu item the restaurant listed for your follower count, up to its menu price. You pay for anything else, plus alcohol and the tip.'],
   ['How is my tier set?', 'By your follower count: tier 1 is 1K to 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. On the House can adjust it after checking your account.'],
-  ['Do I have to book a time?', 'No. A claim is good for 7 days. Walk in on a day the restaurant allows and scan its On the House QR code in the app when you order. If you won’t use the claim, give it up and nothing happens. Letting two claims expire within 90 days is a strike.'],
+  ['Do I have to book a time?', 'No. Walk in on a day the restaurant allows, open its offer in the app and scan its On the House QR code when you order. That one scan claims the offer and checks you in.'],
   ['What happens if I miss the 48-hour deadline?', 'A missed post is a strike. One strike suspends you for 30 days. A second removes you.'],
-  ['How many visits can I book?', 'Until your first post is approved you can hold one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on free meals.'],
+  ['How many free meals can I get?', 'Until your first post is approved you can have one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on free meals.'],
   ['Does On the House post for me or connect to my account?', 'No. You post on Instagram or TikTok yourself and paste the link into On the House.'],
   ['Is a free meal taxable?', 'A free meal in exchange for a post may count as taxable income. Check with a tax professional.'],
 ];

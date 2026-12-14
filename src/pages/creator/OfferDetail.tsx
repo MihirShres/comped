@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { supabase, money, errMsg, offerComp, offerOpenTo, offerReward, galleryOf, mapsUrl, LEVEL_NAMES, MIN_FOLLOWERS, type Offer, type Claim } from '../../lib';
+import { supabase, money, offerComp, offerOpenTo, offerReward, galleryOf, mapsUrl, LEVEL_NAMES, MIN_FOLLOWERS, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo, Photo, Rating, Spinner, Verified } from '../../ui';
 import { Heart, useSaved } from './Discover';
@@ -34,7 +34,6 @@ export default function OfferDetail() {
   const { profile } = useAuth();
   const [offer, setOffer] = useState<Offer | null>(null);
   const [existing, setExisting] = useState<Claim | null>(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [posts, setPosts] = useState<PastPost[]>([]);
   const [invited, setInvited] = useState(false);
@@ -67,16 +66,6 @@ export default function OfferDetail() {
       .maybeSingle()
       .then(({ data }) => setExisting((data as Claim) ?? null));
   }, [id, profile]);
-
-  async function claim() {
-    if (!offer) return;
-    setBusy(true);
-    setError(null);
-    const { data, error } = await supabase.rpc('claim_offer', { p_offer_id: offer.id });
-    setBusy(false);
-    if (error) return setError(errMsg(error));
-    nav(`/visits/${(data as Claim).id}`, { replace: true });
-  }
 
   if (!offer) return <div className="page"><Header title="" back="/" />{error ? <ErrorNote msg={error} /> : <Spinner />}</div>;
   const b = offer.businesses!;
@@ -186,9 +175,9 @@ export default function OfferDetail() {
             <dt>One fix</dt>
             <dd>On the House checks the post for the tag and disclosure. It's approved automatically within 72 hours.</dd>
             <dt>Strikes</dt>
-            <dd>A missed post is a strike, and so is letting two claims expire unused within 90 days. One strike is a 30-day suspension. Two and your account is removed.</dd>
-            <dt>If you can’t go</dt>
-            <dd>Your claim is good for 7 days. If you won’t use it, give it up from the visit page so the spot can go to someone else. Letting two claims expire within 90 days is a strike.</dd>
+            <dd>A missed post is a strike. One strike is a 30-day suspension. Two and your account is removed.</dd>
+            <dt>No booking</dt>
+            <dd>You claim this at the restaurant by scanning its QR code. Nothing is held for you ahead of time, so check the spots left before you go.</dd>
           </dl>
         </details>
       </div>
@@ -218,11 +207,11 @@ export default function OfferDetail() {
           <h2 className="section-title">When you can go</h2>
           <div className="card table">
             <div className="tr"><span>Walk in</span><strong>{openDays ? openDays : 'Any day they’re open'}</strong></div>
-            <div className="tr"><span>Your claim lasts</span><strong>7 days from when you claim</strong></div>
+            <div className="tr"><span>How to claim</span><strong>Scan the QR code at the restaurant</strong></div>
             {offer.visit_note && <div className="tr"><span>From the restaurant</span><strong>{offer.visit_note}</strong></div>}
             {b.hours && <div className="tr"><span>Hours</span><strong>{b.hours}</strong></div>}
           </div>
-          <p className="small muted">No reservation needed. Claim the offer, walk in on a day above, and scan the restaurant’s On the House QR code when you order. If you won’t use it, give the claim up so another creator can have the spot. Letting two claims expire within 90 days is a strike.</p>
+          <p className="small muted">No reservation needed. Walk in on a day above. When you order, tap the button below and scan the restaurant’s On the House QR code. That claims the offer and turns your phone into a pass to show your server. It also starts your {offer.post_window_hours} hours to post, so only scan once you are there.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
           {!eligible && <p className="note warn">This offer needs more followers than you have.</p>}
           {tooSmall && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
@@ -230,8 +219,8 @@ export default function OfferDetail() {
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
-            <button className="btn dark" disabled={busy || left <= 0 || b.is_demo || !eligible || blocked || tooSmall} onClick={claim}>
-              {busy ? 'Claiming…' : 'Claim this offer'}
+            <button className="btn dark" disabled={left <= 0 || b.is_demo || !eligible || blocked || tooSmall} onClick={() => nav(`/scan?offer=${offer.id}`)}>
+              I’m here. Scan to get it now
             </button>
           </div>
         </>

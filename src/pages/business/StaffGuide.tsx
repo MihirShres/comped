@@ -15,7 +15,7 @@ export default function StaffGuide() {
 
       <section className="card pad">
         <h2 className="biz-card-title">What a On the House visit is</h2>
-        <p className="body-text">A local creator claimed a free meal here through On the House. In return they post about us within 48 hours. They can walk in on any day our offer allows, with no reservation. They check themselves in by scanning our On the House QR card. Some will send a heads-up first, which shows on the dashboard.</p>
+        <p className="body-text">A local creator gets a free menu item here through On the House. In return they post about us within 48 hours. They walk in on any day our offer allows, with no reservation, pick our offer in the app and scan our On the House QR card. That scan is what claims the free item.</p>
       </section>
 
       <section className="card pad">
@@ -46,7 +46,7 @@ export default function StaffGuide() {
         <ul className="rules tight">
           <li>The clock on the pass must be moving and show the right time. A still picture is a screenshot, not a pass.</li>
           <li>The pass must show our restaurant’s name. Each claim checks in once and the pass stays up for 3 hours.</li>
-          <li>If their scan fails, the app tells them why: no claim here, or the claim is more than 7 days old.</li>
+          <li>If their scan fails, the app tells them why: all spots are taken, they were here in the last 30 days, or their account can’t claim.</li>
           <li>Still stuck? Get a manager. Don't give the free meal without a live pass. Every check-in is listed on the Redeem tab.</li>
         </ul>
       </section>
@@ -61,8 +61,8 @@ export default function StaffGuide() {
       </section>
 
       <section className="card pad">
-        <h2 className="biz-card-title">If a creator never comes in</h2>
-        <p className="body-text">Nothing to do. A claim lasts 7 days. If the creator doesn’t use it, it expires by itself and the spot goes back to other creators. A creator who lets two claims expire within 90 days gets a strike automatically.</p>
+        <h2 className="biz-card-title">Who can use the QR code</h2>
+        <p className="body-text">Only a creator signed in to On the House, once every 30 days, and only while our offer has spots left. Anyone else who scans it just sees a page that says it is for creators. No pass, no free item.</p>
       </section>
 
       <div className="biz-no-print stack">

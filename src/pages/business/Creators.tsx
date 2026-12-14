@@ -146,7 +146,7 @@ export default function Creators() {
       )}
       <h2 className="section-title">Past invites</h2>
       {invites.length === 0 ? (
-        <p className="small muted">No invites sent yet. When you invite a creator, you can see here whether they booked.</p>
+        <p className="small muted">No invites sent yet. When you invite a creator, you can see here whether they came in.</p>
       ) : (
         <div className="card list-card">
           {invites.slice(0, 30).map((i) => {

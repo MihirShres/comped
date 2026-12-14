@@ -23,8 +23,8 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['What does the free meal cover?', 'The item the restaurant listed, up to its menu price. You pay for anything else you order, plus alcohol and the tip.'],
       ['Why don’t I see every offer?', 'You only see offers you can claim. If a restaurant opened an offer to 10K and up and you have 1K followers, it is left out of your list. Offers set for fewer followers than you have still show, with the item for the highest level you reach.'],
       ['How is my tier decided?', 'By follower count: tier 1 is 1K to 5K, tier 2 is 5K to 10K, tier 3 is 10K and up. You need at least 1,000 followers to claim offers. On the House can adjust your tier after checking your account.'],
-      ['How do I get my free meal at the restaurant?', 'Claim the offer. Your claim is good for 7 days and you don’t need a reservation: walk in on a day the restaurant allows. When you order, open your visit in On the House, tap Scan to check in and scan the restaurant’s On the House QR code. Your phone then shows a pass with the item you get. Show it to your server and they take that item off the bill.'],
-      ['Do I need to book a time?', 'No. Your claim is good for 7 days. If you won’t use it, give it up from the visit page so the spot reopens. Letting two claims expire unused within 90 days is a strike.'],
+      ['How do I get my free meal at the restaurant?', 'Go to the restaurant on a day its offer allows. No reservation and nothing to claim ahead. When you order, open the offer in On the House, tap Scan to get it now and scan the restaurant’s On the House QR code. That claims the offer and your phone shows a pass with the item you get. Show it to your server and they take that item off the bill.'],
+      ['Do I need to book a time?', 'No. You claim an offer at the restaurant by scanning its QR code, so there is nothing to book or cancel. If every spot on an offer is taken, the app tells you before you order.'],
       ['What is my follower code?', 'A code you share with your followers. When a follower shows it at the restaurant, the restaurant logs it, and it counts as a customer you sent. Restaurants see that number on your track record.'],
     ],
   },
@@ -53,11 +53,11 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
   {
     title: 'Strikes and disputes',
     items: [
-      ['What causes a strike?', 'A visit where the post is missed, or letting two claims expire unused within 90 days.'],
+      ['What causes a strike?', 'A visit where the post is missed.'],
       ['What happens after a strike?', 'One strike suspends a creator for 30 days. A second strike removes them.'],
       ['I got a strike and I think it’s wrong. What can I do?', 'Use “Report a problem” on that visit and explain what happened. On the House reviews reports by hand.'],
       ['I was asked for a change I don’t agree with.', 'A fix can only be for a missing requirement, never for a nicer review. If the request is about your opinion, report it on that visit.'],
-      ['The creator never came in. What do I do?', 'Nothing. Their claim expires after 7 days and the spot reopens. A creator who lets two claims expire within 90 days gets a strike.'],
+      ['Can a creator hold a spot and not show up?', 'No. A spot is only used when a creator scans your QR code at your restaurant, so there are no no-shows.'],
     ],
   },
   {

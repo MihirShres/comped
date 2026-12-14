@@ -31,8 +31,8 @@ export default function Rules() {
         <li>Post within 48 hours of your visit, tag the restaurant, and keep videos up for 30 days.</li>
         <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #onthehouse", say or show it in the video, and put it on screen in each Story.</li>
         <li>Reviews are your honest opinion. On the House can ask for one fix if a requirement is missing, never for a nicer review.</li>
-        <li>No reservation needed. A claim is good for 7 days; walk in on a day the restaurant allows and scan its On the House QR code in the app when you order. If you won’t use the claim, give it up.</li>
-        <li>A missed post is a strike. Letting two claims expire unused within 90 days is also a strike. One strike suspends you for 30 days; a second removes you.</li>
+        <li>No reservation and no claiming ahead. Walk in on a day the restaurant allows, open its offer and scan its On the House QR code in the app when you order. That scan claims the offer, so only scan once you are there.</li>
+        <li>A missed post is a strike. One strike suspends you for 30 days; a second removes you.</li>
         <li>Until your first post is approved you can hold one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on free meals.</li>
         <li>A free meal in exchange for a post may count as taxable income. Check with a tax professional.</li>
       </ul>
@@ -44,7 +44,7 @@ export default function Rules() {
         <li>You don't review posts. On the House checks each one, and it's approved automatically within 72 hours. Tell On the House if something looks wrong.</li>
         <li>Restaurants don’t pay On the House. Your only cost is the food.</li>
         <li>You may repost the content on your own social pages with credit. Using it in paid ads needs the creator's agreement.</li>
-        <li>You may not ask for a positive review, and you must honor an active claim on the days your offer allows.</li>
+        <li>You may not ask for a positive review, and you must honor a creator’s live pass on the days your offer allows.</li>
       </ul>
 
       <nav className="link-row small" aria-label="More information">

@@ -38,7 +38,7 @@ export default function Onboarding({ onSkip }: { onSkip: () => void }) {
     <div className="page auth">
       <Wordmark />
       <h1 className="display">Set up your creator profile</h1>
-      <p className="muted">Restaurants see this when you book. It takes a minute.</p>
+      <p className="muted">Restaurants see this when you claim an offer. It takes a minute.</p>
       <form className="form" onSubmit={save}>
         <div className="field">
           <span>Where do you post most?</span>

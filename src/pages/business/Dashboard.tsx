@@ -99,7 +99,7 @@ export default function Dashboard() {
             <span className="small muted">{new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</span>
           </div>
           {todayVisits.length === 0 && toReview.length === 0 && (
-            <p className="small muted">No creator has said they’re coming today, and no new posts. Creators with an active claim can still walk in.</p>
+            <p className="small muted">No new posts to look at. Creators claim your offer by scanning your QR code when they order, and each check-in shows on the Redeem tab.</p>
           )}
           {todayVisits.length > 0 && (
             <div className="biz-today-list">
@@ -138,13 +138,13 @@ export default function Dashboard() {
       <div className="card pad">
         <div className="row-between"><span className="muted small">Food credit remaining this month</span></div>
         <div className="big-number dark">{money(Math.max(0, budget - used))} <span className="muted unit">of {money(budget)}</span></div>
-        <div className="biz-budget-bar" role="img" aria-label={`${money(used)} used and ${money(committed)} in active claims, out of a ${money(budget)} monthly budget`}>
+        <div className="biz-budget-bar" role="img" aria-label={`${money(used)} used out of a ${money(budget)} monthly budget`}>
           <div className="biz-used" style={{ width: pct + '%' }} />
           <div className="biz-committed" style={{ width: committedPct + '%' }} />
         </div>
         <div className="biz-budget-key">
           <span><i className="biz-key-used" aria-hidden="true" />Used <strong>{money(used)}</strong></span>
-          <span><i className="biz-key-committed" aria-hidden="true" />Active claims, not yet used <strong>{money(committed)}</strong></span>
+          {committed > 0 && <span><i className="biz-key-committed" aria-hidden="true" />Active claims, not yet used <strong>{money(committed)}</strong></span>}
         </div>
         {committed > 0 && <p className="small muted">This is the most {upcoming.length === 1 ? 'the 1 active claim' : `the ${upcoming.length} active claims`} could use. A claim only uses credit when the creator checks in.</p>}
         {over > 0 && (
@@ -177,17 +177,19 @@ export default function Dashboard() {
       </div>
       <InstallHint />
 
-      <h2 className="section-title">Active claims</h2>
-      {upcoming.length > 0 && <p className="small muted">These creators claimed an offer and can walk in any open day until their claim expires. Unused claims expire on their own and the spot reopens.</p>}
+      {(upcoming.length > 0 || !activeOffers) && <h2 className="section-title">{upcoming.length > 0 ? 'Active claims' : 'Get started'}</h2>}
+      {upcoming.length > 0 && <p className="small muted">These creators claimed an offer and earlier and can still scan in on any open day.</p>}
       <ErrorNote msg={error} />
       {claims === null ? (
         <Spinner />
       ) : upcoming.length === 0 ? (
-        <Empty
-          title={activeOffers ? 'No active claims yet' : 'Post your first offer'}
-          body={activeOffers ? 'When creators claim your offer, they appear here until they come in.' : 'Make an offer and nearby creators can claim it right away.'}
-          action={!activeOffers ? <Link className="btn dark inline" to="/offers/new">Create an offer</Link> : undefined}
-        />
+        !activeOffers && (
+          <Empty
+            title="Post your first offer"
+            body="Make an offer and nearby creators can walk in and claim it."
+            action={<Link className="btn dark inline" to="/offers/new">Create an offer</Link>}
+          />
+        )
       ) : (
         <div className="card list-card">
           {upcoming.map((c) => {

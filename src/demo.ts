@@ -254,6 +254,16 @@ function rpc(fn: string, a: Row = {}): Row {
       db.claims.push(c); o.spots_claimed += 1;
       return c;
     }
+    case 'claim_and_check_in': {
+      const o = find('offers', a.p_offer_id)!;
+      const tier = me?.tier ?? 1;
+      let r = o.rewards['1'] ?? Object.values(o.rewards)[0];
+      for (let t = tier; t >= 1; t--) if (o.rewards[String(t)]) { r = o.rewards[String(t)]; break; }
+      const now = new Date().toISOString();
+      const c = claim('v' + Date.now(), Number(String(o.id).slice(1)), uid()!, 'redeemed', code6(), r.item, r.cents, { tier, visit_at: now, created_at: now, offer_id: o.id, business_id: o.business_id, bill_cents: r.cents, redeemed_at: now, deadline_at: ahead(48 * H) });
+      db.claims.push(c); o.spots_claimed += 1;
+      return c;
+    }
     case 'cancel_claim': { const c = find('claims', a.p_claim_id); if (c) c.status = 'cancelled'; return {}; }
     case 'announce_visit': { const c = find('claims', a.p_claim_id); if (c) { c.coming_at = new Date().toISOString(); c.coming_note = a.p_note ?? ''; } return {}; }
     case 'submit_post': { const c = find('claims', a.p_claim_id); if (c) { c.status = 'submitted'; c.post_url = a.p_url; c.submitted_at = new Date().toISOString(); } return {}; }

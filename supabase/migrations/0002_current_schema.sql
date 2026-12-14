@@ -1,6 +1,7 @@
 -- On the House: full current schema, generated from the live Supabase project on 2026-12-11.
 -- Updated by hand on 2026-12-12 to include 0003 (rate card) and 0005 (restaurant sets the comp, no fees).
 -- Updated by hand on 2026-12-13 to include 0009 (scan to check in: business_checkin, check_in, my_checkin_token, new wording).
+-- Updated by hand on 2026-12-13 to include 0011 (claim on the spot: claim_and_check_in, claim_offer no longer callable by creators).
 -- Not folded in yet: 0008 (switch_account_type). For a fresh project, run 0008 after this file.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
@@ -576,6 +577,41 @@ begin
 end $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.claim_and_check_in(p_offer_id uuid, p_token text)
+ returns public.claims
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_uid uuid := auth.uid(); v_biz uuid; v_offer_biz uuid; v_hours int; v_claim public.claims;
+begin
+  if v_uid is null then raise exception 'Sign in to On the House first'; end if;
+  select t.business_id into v_biz from public.business_checkin t where t.token = trim(coalesce(p_token, ''));
+  if v_biz is null then raise exception 'That is not an On the House check-in code'; end if;
+  select o.business_id, o.post_window_hours into v_offer_biz, v_hours from public.offers o where o.id = p_offer_id;
+  if v_offer_biz is null then raise exception 'This offer is no longer available'; end if;
+  if v_offer_biz <> v_biz then raise exception 'That QR code is for a different restaurant'; end if;
+
+  -- Already holding a claim here: check that one in. Otherwise claim now.
+  select c.* into v_claim from public.claims c
+   where c.creator_id = v_uid and c.business_id = v_biz and c.status = 'booked' and c.visit_at >= now()
+   order by c.created_at limit 1 for update;
+  if not found then
+    -- Scanned twice: show the same visit again instead of an error.
+    select c.* into v_claim from public.claims c
+     where c.creator_id = v_uid and c.business_id = v_biz and c.status = 'redeemed' and c.redeemed_at > now() - interval '3 hours'
+     order by c.redeemed_at desc limit 1;
+    if found then return v_claim; end if;
+    v_claim := public.claim_offer(p_offer_id);
+  end if;
+
+  update public.claims set status = 'redeemed', bill_cents = comp_cents, redeemed_at = now(), visit_at = now(), reminded = false,
+         deadline_at = now() + make_interval(hours => coalesce(v_hours, 48))
+   where id = v_claim.id returning * into v_claim;
+  return v_claim;
+end $function$
+;
+
 CREATE OR REPLACE FUNCTION public.claim_offer(p_offer_id uuid)
  RETURNS claims
  LANGUAGE plpgsql
@@ -937,7 +973,7 @@ begin
   v_c := '/visits/' || new.id;
   v_b := '/visit/' || new.id;
   if tg_op = 'INSERT' then
-    perform public.notify(v_owner, 'New claim', v_handle || ' claimed your offer. They have 7 days to come in.', v_b);
+    null;
   elsif new.status is distinct from old.status then
     if new.status = 'cancelled' then
       perform public.notify(v_owner, 'Claim given up', v_handle || ' gave up their claim. The spot is open again.', v_b);
@@ -1254,8 +1290,10 @@ revoke all on function cancel_claim(uuid) from public, anon, authenticated;
 grant execute on function cancel_claim(uuid) to authenticated;
 revoke all on function check_in(text) from public, anon, authenticated;
 grant execute on function check_in(text) to authenticated;
+revoke all on function claim_and_check_in(uuid,text) from public, anon, authenticated;
+grant execute on function claim_and_check_in(uuid,text) to authenticated;
+-- claim_offer is only called by claim_and_check_in: creators claim at the restaurant by scanning.
 revoke all on function claim_offer(uuid) from public, anon, authenticated;
-grant execute on function claim_offer(uuid) to authenticated;
 revoke all on function contact_support(text) from public, anon, authenticated;
 grant execute on function contact_support(text) to authenticated;
 revoke all on function creator_posts(uuid) from public, anon, authenticated;

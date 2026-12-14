@@ -196,7 +196,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <h2 id="set-budget" className="biz-section-title">Budget</h2>
           <label className="field"><span>Monthly food-credit budget ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} aria-describedby="budget-help" /></label>
           <p id="budget-help" className="small muted biz-help">
-            The most food you plan to give away in a month{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. It is a guide for your dashboard, which warns you when used credit plus active claims go over it. It is food at your menu prices, not a payment to On the House. On the House fees are tracked, not charged, during the pilot.
+            The most food you plan to give away in a month{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. It is a guide for your dashboard, which shows how much of it you have used. It is food at your menu prices, not a payment to On the House. On the House fees are tracked, not charged, during the pilot.
           </p>
         </section>
 

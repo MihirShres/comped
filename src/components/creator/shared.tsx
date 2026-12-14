@@ -96,7 +96,7 @@ export function nextAction(c: Claim, now: number) {
   const deadline = postDeadline(c);
   const left = deadline ? fmtLeft(deadline.getTime() - now, true) : null;
   switch (c.status) {
-    case 'booked': return 'Walk in and scan to check in';
+    case 'booked': return 'Scan at the restaurant to check in';
     case 'redeemed': return !deadline ? 'Submit your post' : left ? `Post due in ${left}` : 'Post is overdue';
     case 'changes_requested': return !deadline ? 'Make the fix and resubmit' : left ? `Fix due in ${left}` : 'Fix is overdue';
     case 'submitted': return 'Waiting on the restaurant';

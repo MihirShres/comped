@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { compText, supabase, errMsg, timeAgo, type Claim, comingToday } from '../../lib';
+import { compText, supabase, errMsg, timeAgo, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header } from '../../ui';
 import { Avatar } from '../../components/business/shared';
@@ -9,7 +9,6 @@ interface Redemption { id: string; creator_id: string; created_at: string; profi
 
 export default function Redeem() {
   const { business } = useAuth();
-  const [booked, setBooked] = useState<Claim[]>([]);
   const [checkedIn, setCheckedIn] = useState<Claim[] | null>(null);
   const [recent, setRecent] = useState<Redemption[] | null>(null);
   const [promo, setPromo] = useState('');
@@ -19,8 +18,6 @@ export default function Redeem() {
 
   const load = useCallback(() => {
     if (!business) return;
-    supabase.from('claims').select('*, profiles(*), offers(*)').eq('business_id', business.id).eq('status', 'booked').order('visit_at')
-      .then(({ data }) => setBooked((data as Claim[]) ?? []));
     // Creators who scanned the QR card in the last day.
     supabase.from('claims').select('*, profiles(*), offers(*)').eq('business_id', business.id)
       .gte('redeemed_at', new Date(Date.now() - 24 * 3600_000).toISOString()).order('redeemed_at', { ascending: false })
@@ -35,9 +32,6 @@ export default function Redeem() {
     const t = setInterval(load, 20000);
     return () => clearInterval(t);
   }, [load]);
-
-  const today = booked.filter((c) => comingToday(c));
-  const others = booked.filter((c) => !comingToday(c));
 
   async function logPromo(e: FormEvent) {
     e.preventDefault();
@@ -58,7 +52,7 @@ export default function Redeem() {
       <Header title="Redeem" kicker="At the table" right={<Link to="/staff-guide" className="btn small secondary">Staff guide</Link>} />
 
       <h2 className="section-title tight">Creator check-ins</h2>
-      <p className="muted small">Nothing to enter. A creator scans your QR card when they order, and their phone shows a green pass with the item that is on the house. Take that item off the bill. Each check-in is listed here.</p>
+      <p className="muted small">Nothing to enter. A creator picks your offer and scans your QR card when they order, and their phone shows a green pass with the item that is on the house. Take that item off the bill. Each check-in is listed here.</p>
       {checkedIn === null ? null : checkedIn.length === 0 ? (
         <p className="small muted">No check-ins in the last 24 hours.</p>
       ) : (
@@ -75,25 +69,6 @@ export default function Redeem() {
         </div>
       )}
       <Link to="/table-card" className="btn secondary">Show or print your QR code</Link>
-
-      <h2 className="section-title">Who might come in</h2>
-      {today.length === 0 ? (
-        <p className="small muted">{others.length === 0 ? 'No creators have an active claim right now.' : `Nobody has said they’re coming today. ${others.length} creator${others.length === 1 ? ' has' : 's have'} an active claim and can walk in any open day.`}</p>
-      ) : (
-        <>
-          <div className="card list-card">
-            {today.map((c) => (
-              <div className="row" key={c.id}>
-                <Avatar handle={c.profiles?.handle} />
-                <div className="row-main">
-                  <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                  <div className="row-meta">Coming today{c.coming_note ? ` · ${c.coming_note}` : ''} · on the house: {compText(c)}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
 
       <h2 className="section-title">A follower's code</h2>
       <p className="muted small">When a customer says a creator sent them and gives a code (like MIA10), log it here. This is how you see which creators bring in customers.</p>
