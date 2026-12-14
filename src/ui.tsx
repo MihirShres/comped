@@ -351,13 +351,11 @@ export function InstallHint() {
 // The On the House logo: a roof over a plate, next to the name.
 export function Mark({ size = 22 }: { size?: number }) {
   return (
-    <svg className="wordmark-mark" aria-hidden="true" viewBox="0 0 48 48" width={size} height={size}>
-      <circle className="mark-plate" cx="24" cy="12.5" r="2.8" />
-      <path d="M8.5 30.5a15.5 14.5 0 0 1 31 0z" fill="currentColor" />
-      <path d="M5.5 35h37" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <svg className="wordmark-mark" aria-hidden="true" viewBox="0 0 100 100" width={size} height={size}>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="4"/><circle cx="50" cy="50" r="38.5" fill="none" stroke="currentColor" strokeWidth="2.5"/><g transform="translate(50 50) scale(0.78) rotate(-35)"><path d="M-6.1 -26C-6.1 -16 -1.6 -15 -1.3 -8L-2.6 34A2.6 2.6 0 0 0 2.6 34L1.3 -8C1.6 -15 6.1 -16 6.1 -26Z" fill="currentColor"/><path d="M-5 -39V-25M0 -39V-25M5 -39V-25" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/></g><g transform="translate(50 50) scale(0.78) rotate(35)"><path d="M-1.3 -40C6 -35 6.6 -14 4.6 -5L-1.3 -5Z" fill="currentColor"/><path d="M-1.3 -3L1.4 -3L2.6 34A2.6 2.6 0 0 1 -2.6 34Z" fill="currentColor"/></g>
     </svg>
   );
 }
 export function Wordmark({ light }: { light?: boolean }) {
-  return <span className={'wordmark' + (light ? ' light' : '')}><Mark size={light ? 18 : 22} />On the House</span>;
+  return <span className={'wordmark' + (light ? ' light' : '')}><Mark size={light ? 22 : 28} />On the House</span>;
 }
