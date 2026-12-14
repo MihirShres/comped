@@ -39,13 +39,18 @@ const Check = (
   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 );
 
-export default function Landing() {
+// `me` is set when someone who is already signed in opens the app. They see this
+// page first, with a button to carry on instead of the sign-up buttons.
+export default function Landing({ me }: { me?: { name: string; onContinue: () => void; onSignOut: () => void } }) {
   const [who, setWho] = useState<'creator' | 'business'>('creator');
+  const first = me?.name.trim().split(/\s+/)[0];
   return (
     <div className="page landing">
       <div className="lp-top">
         <div className="wordmark">comped</div>
-        <Link to="/join?mode=signin" className="btn small secondary">Sign in</Link>
+        {me
+          ? <button className="btn small secondary" onClick={me.onContinue}>Continue</button>
+          : <Link to="/join?mode=signin" className="btn small secondary">Sign in</Link>}
       </div>
 
       <section className="lp-hero">
@@ -54,8 +59,17 @@ export default function Landing() {
         <h1 className="lp-headline">Feed your feed</h1>
         <p className="lead">Local restaurants comp a meal. Local creators post about it. Then the restaurant sees how many customers each post brought in.</p>
         <div className="lp-cta">
-          <Link to="/join?role=creator" className="btn dark">I’m a creator</Link>
-          <Link to="/join?role=business" className="btn secondary">I own a restaurant</Link>
+          {me ? (
+            <>
+              <button className="btn dark" onClick={me.onContinue}>{first ? `Continue as ${first}` : 'Continue'}</button>
+              <button className="btn secondary" onClick={me.onSignOut}>Sign out</button>
+            </>
+          ) : (
+            <>
+              <Link to="/join?role=creator" className="btn dark">I’m a creator</Link>
+              <Link to="/join?role=business" className="btn secondary">I own a restaurant</Link>
+            </>
+          )}
         </div>
         <div className="lp-links">
           <Link to="/for-restaurants" className="lp-link">For restaurants: see the pitch</Link>
@@ -83,7 +97,7 @@ export default function Landing() {
           <li>{Check}<span>See only offers you can claim</span></li>
           <li>{Check}<span>Post within 48 hours</span></li>
         </ul>
-        <Link to="/join?role=creator" className="btn dark">Join as a creator</Link>
+        {!me && <Link to="/join?role=creator" className="btn dark">Join as a creator</Link>}
       </article>
       <article className="card pad lp-aud alt">
         <span className="lp-aud-label">Restaurants</span>
@@ -92,7 +106,7 @@ export default function Landing() {
           <li>{Check}<span>No cash. No haggling.</span></li>
           <li>{Check}<span>You pick the menu item. No fees.</span></li>
         </ul>
-        <Link to="/join?role=business" className="btn dark">List your restaurant</Link>
+        {!me && <Link to="/join?role=business" className="btn dark">List your restaurant</Link>}
         <Link to="/for-restaurants" className="lp-link">See the pitch</Link>
       </article>
       </div>
@@ -139,10 +153,21 @@ export default function Landing() {
       </div>
 
       <section className="lp-join">
-        <h2>Join the pilot</h2>
-        <p>Tempe and Scottsdale. 18+.</p>
-        <Link to="/join" className="btn dark">Create an account</Link>
-        <Link to="/join?mode=signin" className="link-btn center-text">Already have an account? <strong>Sign in</strong></Link>
+        {me ? (
+          <>
+            <h2>You’re signed in</h2>
+            <p>Pick up where you left off.</p>
+            <button className="btn dark" onClick={me.onContinue}>{first ? `Continue as ${first}` : 'Continue'}</button>
+            <button className="link-btn center-text" onClick={me.onSignOut}>Sign out</button>
+          </>
+        ) : (
+          <>
+            <h2>Join the pilot</h2>
+            <p>Tempe and Scottsdale. 18+.</p>
+            <Link to="/join" className="btn dark">Create an account</Link>
+            <Link to="/join?mode=signin" className="link-btn center-text">Already have an account? <strong>Sign in</strong></Link>
+          </>
+        )}
       </section>
 
       <footer className="lp-foot small muted">
