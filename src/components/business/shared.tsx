@@ -251,23 +251,28 @@ export function TrendLine({ weeks, values, label, caption }: { weeks: Week[]; va
 
 type EyeBusiness = Pick<Business, 'name' | 'brand_color' | 'photo_url' | 'category' | 'neighborhood'> & Partial<Pick<Business, 'verified' | 'rating_avg' | 'rating_count'>>;
 
-// The card a creator sees when browsing, built from the same pieces as the creator feed.
+// The listing a creator sees when browsing, drawn the way it looks in their feed.
 export function CreatorsEyeCard({ business, chip, children }: { business: EyeBusiness; chip?: string; children?: ReactNode }) {
   const color = safeColor(business.brand_color);
+  const place = [business.category, business.neighborhood].filter(Boolean).join(' · ');
   return (
     <div className="biz-eye" aria-label="Preview of how creators see this">
-      <div className="feature-img" style={{ background: color + '33' }}>
+      <div className="feature-img" style={{ background: `linear-gradient(160deg, ${color}, ${color}CC)` }}>
         <Cover business={business} />
+        <div className="biz-eye-shade" aria-hidden="true" />
         {chip && <span className="chip-white">{chip}</span>}
-        <div className="feature-logo"><Logo business={{ name: business.name || 'Your business', brand_color: color }} size={44} /></div>
+        <div className="biz-eye-name">
+          <Logo business={{ name: business.name || 'Your restaurant', brand_color: color }} size={40} />
+          <div>
+            <strong>{business.name || 'Your restaurant'} <Verified on={business.verified} /></strong>
+            {place && <span>{place}</span>}
+          </div>
+        </div>
       </div>
-      <div className="card-title">{business.name || 'Your business'} <Verified on={business.verified} /></div>
-      <div className="card-meta">
-        <Rating avg={business.rating_avg ?? null} count={business.rating_count ?? 0} />
-        {[business.category, business.neighborhood].filter(Boolean).length > 0 && ' · '}
-        {[business.category, business.neighborhood].filter(Boolean).join(' · ')}
+      <div className="biz-eye-body">
+        {(business.rating_count ?? 0) > 0 && <div className="card-meta"><Rating avg={business.rating_avg ?? null} count={business.rating_count ?? 0} /></div>}
+        {children}
       </div>
-      {children}
     </div>
   );
 }

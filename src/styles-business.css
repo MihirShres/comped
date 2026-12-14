@@ -227,3 +227,17 @@
 .biz-how b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #FFF; font-size: 14px; display: flex; align-items: center; justify-content: center; }
 .biz-how div { display: flex; flex-direction: column; gap: 2px; }
 .biz-how span { font-size: 14px; color: var(--muted); }
+
+/* Listing preview: looks like the real card in a creator's feed */
+.biz-eye { padding: 0; gap: 0; border-radius: 20px; overflow: hidden; background: #FFF; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(22, 19, 15, 0.10); }
+.biz-eye .feature-img { height: 210px; border-radius: 0; margin: 0; }
+.biz-eye-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0) 58%); }
+.biz-eye-name { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 10px; color: #FFF; }
+.biz-eye-name .logo { flex: none; box-shadow: 0 0 0 2px #FFF; }
+.biz-eye-name div:last-child { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.biz-eye-name strong { font-family: var(--font-display, 'Inter Tight', Inter, sans-serif); font-weight: 400; font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+.biz-eye-name span { font-size: 13px; opacity: 0.9; }
+.biz-eye-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; font-weight: 400; }
+.biz-eye-body .biz-quote { font-size: 15px; }
+.biz-eye-perk { background: var(--brand-soft); color: var(--brand-ink); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.biz-eye-wrap { display: flex; flex-direction: column; gap: 6px; }

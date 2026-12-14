@@ -6,7 +6,8 @@ import { ErrorNote, Header, InstallHint } from '../../ui';
 import { startTour } from '../../tour';
 import { CreatorsEyeCard } from '../../components/business/shared';
 
-const COLORS = ['#B4532A', '#1E4D3B', '#3F4A32', '#1C1A17', '#1F3A5F', '#8A2846', '#5B3A21', '#C2410C'];
+// New restaurants get the brand green. The color picker was removed: it only tinted the initials badge.
+const DEFAULT_COLOR = '#1E4D3B';
 const CATEGORIES = ['Restaurant', 'Café', 'Bar', 'Bakery', 'Dessert', 'Food truck', 'Salon', 'Gym', 'Boutique', 'Other'];
 
 const Count = ({ n, max }: { n: number; max: number }) => <span className="biz-counter">{n}/{max}</span>;
@@ -19,7 +20,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
   const [neighborhood, setNeighborhood] = useState('');
   const [address, setAddress] = useState('');
   const [ig, setIg] = useState('');
-  const [color, setColor] = useState(COLORS[0]);
+  const [color, setColor] = useState(DEFAULT_COLOR);
   const [budget, setBudget] = useState('500');
   const [description, setDescription] = useState('');
   const [perk, setPerk] = useState('');
@@ -58,7 +59,8 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     e.preventDefault();
     setError(null);
     if (step === 0 && name.trim().length < 2) return setError('Type your restaurant’s name.');
-    if (step < 2) return setStep(step + 1);
+    if (step === 2 && !IG_OK.test(ig.trim())) return setError('Type your Instagram handle, like @yourspot. Letters, numbers, dots and underscores only.');
+    if (step < 3) return setStep(step + 1);
     save(e);
   }
 
@@ -116,14 +118,24 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
   const dishes = menu.split('\n').map((d) => d.trim()).filter(Boolean);
   const tag = ig.trim() ? '@' + ig.trim().replace(/^@/, '') : name.trim() || 'your restaurant';
 
+  const eye = (chip?: string) => (
+    <CreatorsEyeCard chip={chip} business={{ name, brand_color: color, photo_url: photo, category, neighborhood, verified: business?.verified, rating_avg: business?.rating_avg ?? null, rating_count: business?.rating_count ?? 0 }}>
+      {description.trim() && <div className="biz-quote">{description.trim()}</div>}
+      {hours.trim() && <div className="card-meta">{hours.trim()}</div>}
+      {dishes.length > 0 && <div className="tags biz-tags">{dishes.slice(0, 4).map((d) => <span key={d}>{d}</span>)}</div>}
+      {perk.trim() && <div className="biz-eye-perk">Show a creator’s code and get: <strong>{perk.trim()}</strong></div>}
+      <div className="card-meta">Tag {tag.startsWith('@') ? tag : '@yourspot'} in every post</div>
+    </CreatorsEyeCard>
+  );
+
   if (!editing) {
     return (
       <div className="page biz-wiz">
         <div className="biz-wiz-top">
           {step > 0 ? <button type="button" className="link-btn back" onClick={() => { setError(null); setStep(step - 1); }}>Back</button> : <span />}
-          <span className="biz-wiz-count">Step {step + 1} of 3</span>
+          <span className="biz-wiz-count">Step {step + 1} of 4</span>
         </div>
-        <div className="biz-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
+        <div className="biz-dots" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
         <form className="form biz-wiz-form" onSubmit={next} noValidate>
           {step === 0 && (
             <>
@@ -151,8 +163,15 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
               <p className="small muted">Creators tag it in every post, so check the spelling.</p>
             </>
           )}
+          {step === 3 && (
+            <>
+              <h1 className="biz-wiz-q">This is how creators will see you</h1>
+              {eye('Free meal for a post')}
+              <p className="small muted">You can add your own photo, hours and dishes any time in Settings.</p>
+            </>
+          )}
           <ErrorNote msg={error} />
-          <button className="btn brand-btn" disabled={busy}>{busy ? 'Saving…' : step < 2 ? 'Next' : 'Finish'}</button>
+          <button className="btn brand-btn" disabled={busy}>{busy ? 'Saving…' : step < 3 ? 'Next' : 'Looks good'}</button>
         </form>
         {step === 0 && <p className="small muted center-text">Three quick questions. Photos, hours and the rest can wait until later in Settings.</p>}
         {step === 0 && <Link className="btn secondary" to="/how-it-works">Watch how it works (1 minute)</Link>}
@@ -165,7 +184,11 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     <div className="page">
       <Header title="Settings" back="/" />
       <form className="form" onSubmit={save} noValidate>
-        <details className="biz-fold" open>
+        <div className="biz-eye-wrap">
+          <div className="biz-label">How creators see you</div>
+          {eye()}
+        </div>
+        <details className="biz-fold">
           <summary>Name and Instagram</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
@@ -233,14 +256,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
               <Count n={menu.length} max={400} />
             </label>
             <label className="field"><span>Website</span><input inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={200} placeholder="yourspot.com" autoCapitalize="none" /></label>
-            <div className="field">
-              <span>Logo color</span>
-              <div className="swatches">
-                {COLORS.map((c) => (
-                  <button type="button" key={c} aria-label={'Color ' + c} aria-pressed={color === c} className={'swatch' + (color === c ? ' on' : '')} style={{ background: c }} onClick={() => setColor(c)} />
-                ))}
-              </div>
-            </div>
           </div>
         </details>
 
@@ -252,18 +267,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           </div>
         </details>
 
-        <details className="biz-fold">
-          <summary>See your listing the way creators do</summary>
-          <div className="biz-fold-body">
-            <CreatorsEyeCard business={{ name, brand_color: color, photo_url: photo, category, neighborhood, verified: business?.verified, rating_avg: business?.rating_avg ?? null, rating_count: business?.rating_count ?? 0 }}>
-              {description.trim() && <div className="small biz-quote">{description.trim()}</div>}
-              {hours.trim() && <div className="card-meta">{hours.trim()}</div>}
-              {dishes.length > 0 && <div className="tags biz-tags">{dishes.slice(0, 4).map((d) => <span key={d}>{d}</span>)}</div>}
-              {perk.trim() && <div className="small"><strong>Follower perk:</strong> {perk.trim()}</div>}
-            </CreatorsEyeCard>
-            <p className="small muted">Updates as you type. Nothing is saved until you tap Save.</p>
-          </div>
-        </details>
 
         <ErrorNote msg={error} />
         <button className="btn brand-btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
