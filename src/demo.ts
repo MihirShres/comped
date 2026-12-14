@@ -88,6 +88,8 @@ function seed(): Record<string, Row[]> {
     offer(7, 'stories', '1 Instagram Story', 8, 2, [0, 5, 6], 'Weekend mornings. The prickly pear tart sells out by 11.', [['Butter croissant and a coffee', 800], ['Prickly pear tart and a coffee', 1200], ['Two pastries and two coffees', 2000]]),
     offer(8, 'video', '1 TikTok (30s+)', 10, 3, [0, 1, 2, 3, 4, 5, 6], 'Great for gym-content creators.', [['Any smoothie', 900], ['Acai bowl', 1400], ['Acai bowl and a smoothie', 2300]]),
   ];
+  // Not listed anywhere. Only used to show the New offer form filled in (preview link #new-offer).
+  offers.push({ ...offer(1, 'video', '1 TikTok (30s+)', 5, 0, [2, 3, 4, 5, 6], 'Film the tacos coming off the grill.', [['2 tacos', 800], ['3 tacos and a drink', 1400], ['Taco plate for two', 2800]]), id: 'example-taco', hidden: true, active: false });
   const claims = [
     // The sample creator's own visits
     claim('v1', 2, CREATOR_ID, 'booked', 'K7M2QX', 'Any ramen and pork gyoza', 2300),
@@ -152,6 +154,7 @@ class Query implements PromiseLike<Row> {
   private one = false;
   private head = false;
   private embeds: string[] = [];
+  private byId = false;
   private write: null | { kind: 'insert' | 'update' | 'delete'; values?: Row | Row[] } = null;
   constructor(private table: string) {}
   select(cols = '*', opts?: { head?: boolean }) {
@@ -163,7 +166,7 @@ class Query implements PromiseLike<Row> {
   upsert(values: Row | Row[]) { return this.insert(values); }
   update(values: Row) { this.write = { kind: 'update', values }; return this; }
   delete() { this.write = { kind: 'delete' }; return this; }
-  eq(c: string, v: unknown) { this.filters.push((r) => r[c] === v); return this; }
+  eq(c: string, v: unknown) { if (c === 'id') this.byId = true; this.filters.push((r) => r[c] === v); return this; }
   neq(c: string, v: unknown) { this.filters.push((r) => r[c] !== v); return this; }
   in(c: string, vs: unknown[]) { this.filters.push((r) => vs.includes(r[c])); return this; }
   is(c: string, v: unknown) { this.filters.push((r) => (r[c] ?? null) === v); return this; }
@@ -191,7 +194,7 @@ class Query implements PromiseLike<Row> {
   private run(): Row {
     const rows = (db[this.table] ??= []);
     const scoped = this.table === 'notifications' ? rows.filter((r) => r.user_id === uid()) : rows;
-    const match = scoped.filter((r) => this.filters.every((f) => f(r)));
+    const match = scoped.filter((r) => (this.byId || !r.hidden) && this.filters.every((f) => f(r)));
     if (this.write?.kind === 'insert') {
       const list = (Array.isArray(this.write.values) ? this.write.values : [this.write.values!]).map((v) => ({ id: 'new' + Math.random().toString(36).slice(2, 8), created_at: new Date().toISOString(), ...v }));
       rows.push(...list);

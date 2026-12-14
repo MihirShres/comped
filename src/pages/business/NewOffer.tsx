@@ -70,7 +70,7 @@ export default function NewOffer() {
       setDays(o.visit_days);
       setNotes(o.notes ?? '');
       setVisitNote(o.visit_note ?? '');
-      setCopied(true);
+      setCopied(!from.startsWith('example'));
     });
   }, [from, business]);
 

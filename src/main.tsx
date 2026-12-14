@@ -16,6 +16,13 @@ function DemoBar() {
   const nav = useNavigate();
   const [role, setRole] = React.useState<DemoRole>(demoRole());
   React.useEffect(() => onDemoRole(setRole), []);
+  // A preview link ending in #new-offer opens the restaurant's New offer form, filled in with an example.
+  React.useEffect(() => {
+    if (window.location.hash !== '#new-offer') return;
+    try { localStorage.setItem('comped-tour-seen-demo-owner', '1'); } catch { /* ignore */ }
+    setDemoRole('business');
+    nav('/offers/new?from=example-taco');
+  }, [nav]);
   const pick = (r: DemoRole) => { nav('/'); setDemoRole(r); window.scrollTo(0, 0); };
   const opts: [DemoRole, string][] = [['visitor', 'Visitor'], ['creator', 'Creator'], ['business', 'Restaurant']];
   return (
