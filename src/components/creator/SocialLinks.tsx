@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase, errMsg, fmtFollowers, SUPABASE_URL, SUPABASE_KEY } from '../../lib';
 import { DEMO } from '../../demo';
@@ -48,7 +48,8 @@ export function useSocialAccounts(creatorId: string | undefined) {
 }
 
 // Card on the creator profile: link Instagram and TikTok so On the House can read the follower count itself.
-export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; reload: () => void }) {
+// after: shown under the card only when the card itself shows (used on the setup screen).
+export function SocialLinks({ accounts, reload, after }: { accounts: SocialAccount[]; reload: () => void; after?: ReactNode }) {
   const { profile, refresh } = useAuth();
   const [params, setParams] = useSearchParams();
   const [on, setOn] = useState<Record<Platform, boolean>>(statusCache ?? { instagram: false, tiktok: false });
@@ -109,6 +110,7 @@ export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; r
   }
 
   return (
+    <>
     <div className="card pad social-links">
       <strong>Linked accounts</strong>
       <p className="small muted">Link your Instagram or TikTok and On the House reads your handle and follower count straight from the platform. On the House can’t post, message or change anything on your account.</p>
@@ -133,5 +135,7 @@ export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; r
       <ErrorNote msg={error} />
       {done && <p className="note good">{done}</p>}
     </div>
+    {after}
+    </>
   );
 }

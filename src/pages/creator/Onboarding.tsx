@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { supabase, errMsg, TIER_LABEL, MIN_FOLLOWERS } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Wordmark } from '../../ui';
+import { SocialLinks, useSocialAccounts } from '../../components/creator/SocialLinks';
 
 // First-run setup for creators: nothing can be claimed without a handle and follower count.
 export default function Onboarding({ onSkip }: { onSkip: () => void }) {
@@ -13,6 +14,7 @@ export default function Onboarding({ onSkip }: { onSkip: () => void }) {
   const [bio, setBio] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const social = useSocialAccounts(profile?.id);
 
   const count = Math.max(0, parseInt(followers.replace(/[^0-9]/g, '') || '0', 10));
   const tier = count >= 10000 ? 3 : count >= 5000 ? 2 : 1;
@@ -39,6 +41,7 @@ export default function Onboarding({ onSkip }: { onSkip: () => void }) {
       <Wordmark />
       <h1 className="display">Set up your creator profile</h1>
       <p className="muted">Restaurants see this when you claim an offer. It takes a minute.</p>
+      <SocialLinks accounts={social.accounts} reload={social.reload} after={<div className="or-line"><span>or type it in</span></div>} />
       <form className="form" onSubmit={save}>
         <div className="field">
           <span>Where do you post most?</span>
