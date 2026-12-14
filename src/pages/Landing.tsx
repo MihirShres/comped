@@ -84,6 +84,7 @@ export default function Landing({ me }: { me?: { name: string; onContinue: () =>
       </section>
 
       <section className="lp-proof" aria-labelledby="lp-proof-title">
+        <p className="lp-proof-kicker">Feed your feed</p>
         <h2 id="lp-proof-title">Free food. Real posts.</h2>
         <p>Creators eat, restaurants get seen.</p>
       </section>
