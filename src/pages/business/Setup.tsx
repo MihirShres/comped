@@ -57,6 +57,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     e.preventDefault();
     setError(null);
     if (step === 0 && name.trim().length < 2) return setError('Type your restaurant’s name.');
+    if (step === 1 && address.trim().length < 5) return setError('Type the street address, so creators can find you.');
     if (step === 2 && !IG_OK.test(ig.trim())) return setError('Type your Instagram handle, like @yourspot. Letters, numbers, dots and underscores only.');
     if (step < 3) return setStep(step + 1);
     save(e);
@@ -67,6 +68,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     if (!profile) return;
     if (name.trim().length < 2) return setError('Type your restaurant’s name.');
     if (!IG_OK.test(ig.trim())) return setError('Type your Instagram handle, like @yourspot. Letters, numbers, dots and underscores only.');
+    if (address.trim().length < 5) return setError('Type the street address, so creators can find you.');
     const site = website.trim() ? (/^https:\/\//i.test(website.trim()) ? website.trim() : 'https://' + website.trim().replace(/^http:\/\//i, '')) : '';
     setBusy(true);
     setError(null);
@@ -144,10 +146,13 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           {step === 1 && (
             <>
               <h1 className="biz-wiz-q">Where is it?</h1>
-              <label className="field"><span className="sr-only">Area or neighborhood</span>
-                <input className="biz-big-input" value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} maxLength={60} placeholder="e.g. Mill Ave, Tempe" autoFocus />
+              <label className="field"><span>Street address</span>
+                <input className="biz-big-input" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} placeholder="e.g. 420 S Mill Ave, Tempe, AZ" autoComplete="street-address" autoFocus />
               </label>
-              <p className="small muted">Just the area is fine. Creators use it to find places near them.</p>
+              <label className="field"><span>Area or neighborhood</span>
+                <input className="biz-big-input" value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} maxLength={60} placeholder="e.g. Mill Ave, Tempe" />
+              </label>
+              <p className="small muted">Creators walk in, so the address is how they find your door. The area is the short line on your listing.</p>
             </>
           )}
           {step === 2 && (
@@ -169,7 +174,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <ErrorNote msg={error} />
           <button className="btn brand-btn" disabled={busy}>{busy ? 'Saving…' : step < 3 ? 'Next' : 'Looks good'}</button>
         </form>
-        {step === 0 && <p className="small muted center-text">Three quick questions. Photos, hours and the rest can wait until later in Settings.</p>}
+        {step === 0 && <p className="small muted center-text">Three quick steps. Photos, hours and the rest can wait until later in Settings.</p>}
         {step === 0 && <Link className="btn secondary" to="/how-it-works">Watch how it works (1 minute)</Link>}
         <button className="link-btn center-text" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </div>
@@ -185,9 +190,10 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           {eye()}
         </div>
         <details className="biz-fold">
-          <summary>Name and Instagram</summary>
+          <summary>Name, address and Instagram</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
+            <label className="field"><span>Street address</span><input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} placeholder="e.g. 420 S Mill Ave, Tempe, AZ" autoComplete="street-address" /></label>
             <label className="field"><span>Area or neighborhood</span><input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Mill Ave, Tempe" maxLength={60} /></label>
             <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
             <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #onthehouse”.</p>
@@ -230,7 +236,6 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <label className="field"><span>Type of place</span>
               <select value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
             </label>
-            <label className="field"><span>Address</span><input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} autoComplete="street-address" /></label>
             <label className="field"><span>Hours</span><input value={hours} onChange={(e) => setHours(e.target.value)} maxLength={200} placeholder="e.g. Tue–Sun 11am–10pm" /></label>
             <label className="field"><span>Short description</span>
               <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={2} placeholder="What you're known for, in a sentence." />
