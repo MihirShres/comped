@@ -11,6 +11,13 @@ import AddressInput from '../../components/business/AddressInput';
 const DEFAULT_COLOR = '#1E4D3B';
 const CATEGORIES = ['Restaurant', 'Café', 'Bar', 'Bakery', 'Dessert', 'Food truck', 'Salon', 'Gym', 'Boutique', 'Other'];
 
+// The short place line on a listing ("Tempe"). Taken from the picked address, or from the city typed after the first comma.
+const areaOf = (address: string, picked: string) => {
+  const parts = address.split(',').map((x) => x.trim()).filter(Boolean);
+  const typed = parts.length > 1 ? parts[1].replace(/\s+[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/, '') : '';
+  return (picked.trim() || typed).slice(0, 60);
+};
+
 const Count = ({ n, max }: { n: number; max: number }) => <span className="biz-counter">{n}/{max}</span>;
 
 export default function BusinessSetup({ editing = false }: { editing?: boolean }) {
@@ -76,7 +83,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     const row = {
       name: name.trim(),
       category,
-      neighborhood: neighborhood.trim(),
+      neighborhood: areaOf(address, neighborhood),
       address: address.trim(),
       instagram_handle: ig.trim().replace(/^@/, ''),
       brand_color: color,
@@ -119,7 +126,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
   const tag = ig.trim() ? '@' + ig.trim().replace(/^@/, '') : name.trim() || 'your restaurant';
 
   const eye = (chip?: string) => (
-    <CreatorsEyeCard chip={chip} business={{ name, brand_color: color, photo_url: photo, category, neighborhood, verified: business?.verified, rating_avg: business?.rating_avg ?? null, rating_count: business?.rating_count ?? 0 }}>
+    <CreatorsEyeCard chip={chip} business={{ name, brand_color: color, photo_url: photo, category, neighborhood: areaOf(address, neighborhood), verified: business?.verified, rating_avg: business?.rating_avg ?? null, rating_count: business?.rating_count ?? 0 }}>
       {description.trim() && <div className="biz-quote">{description.trim()}</div>}
       {hours.trim() && <div className="card-meta">{hours.trim()}</div>}
       {dishes.length > 0 && <div className="tags biz-tags">{dishes.slice(0, 4).map((d) => <span key={d}>{d}</span>)}</div>}
@@ -148,10 +155,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <>
               <h1 className="biz-wiz-q">Where is it?</h1>
               <label className="field"><span>Street address</span>
-                <AddressInput className="biz-big-input" value={address} onChange={setAddress} onPick={(h) => { if (!neighborhood.trim() && h.area) setNeighborhood(h.area); }} autoFocus />
-              </label>
-              <label className="field"><span>Area or neighborhood</span>
-                <input className="biz-big-input" value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} maxLength={60} placeholder="e.g. Mill Ave, Tempe" />
+                <AddressInput className="biz-big-input" value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); }} onPick={(h) => setNeighborhood(h.area)} autoFocus />
               </label>
               <p className="small muted">Start typing and pick your address from the list. If it isn’t there, just type it in full.</p>
             </>
@@ -194,8 +198,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <summary>Name, address and Instagram</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
-            <label className="field"><span>Street address</span><AddressInput value={address} onChange={setAddress} /></label>
-            <label className="field"><span>Area or neighborhood</span><input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Mill Ave, Tempe" maxLength={60} /></label>
+            <label className="field"><span>Street address</span><AddressInput value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); }} onPick={(h) => setNeighborhood(h.area)} /></label>
             <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
             <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #onthehouse”.</p>
           </div>

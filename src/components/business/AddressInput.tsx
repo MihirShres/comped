@@ -7,8 +7,6 @@ import { useEffect, useRef, useState } from 'react';
 interface Hit { line: string; area: string }
 interface Props { value: string; onChange: (v: string) => void; onPick?: (hit: Hit) => void; className?: string; autoFocus?: boolean }
 
-const NEAR = { lat: 33.4255, lon: -111.94 }; // Tempe. Only nudges the order of results.
-
 function toHit(p: Record<string, string | undefined>): Hit | null {
   const street = p.street ?? (p.housenumber ? undefined : p.name);
   if (!street) return null;
@@ -27,7 +25,7 @@ export default function AddressInput({ value, onChange, onPick, className, autoF
     if (q.length < 4 || q === picked.current) { setHits([]); return; }
     const ctl = new AbortController();
     const t = window.setTimeout(() => {
-      fetch(`https://photon.komoot.io/api?q=${encodeURIComponent(q)}&limit=6&lang=en&lat=${NEAR.lat}&lon=${NEAR.lon}&layer=house&layer=street`, { signal: ctl.signal })
+      fetch(`https://photon.komoot.io/api?q=${encodeURIComponent(q)}&limit=8&lang=en&layer=house&layer=street`, { signal: ctl.signal })
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
           const seen = new Set<string>();
