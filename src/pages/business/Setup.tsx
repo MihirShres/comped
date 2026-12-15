@@ -5,6 +5,7 @@ import { useAuth } from '../../auth';
 import { ErrorNote, Header, InstallHint } from '../../ui';
 import { startTour } from '../../tour';
 import { CreatorsEyeCard } from '../../components/business/shared';
+import AddressInput from '../../components/business/AddressInput';
 
 // New restaurants get the brand green. The color picker was removed: it only tinted the initials badge.
 const DEFAULT_COLOR = '#1E4D3B';
@@ -147,12 +148,12 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <>
               <h1 className="biz-wiz-q">Where is it?</h1>
               <label className="field"><span>Street address</span>
-                <input className="biz-big-input" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} placeholder="e.g. 420 S Mill Ave, Tempe, AZ" autoComplete="street-address" autoFocus />
+                <AddressInput className="biz-big-input" value={address} onChange={setAddress} onPick={(h) => { if (!neighborhood.trim() && h.area) setNeighborhood(h.area); }} autoFocus />
               </label>
               <label className="field"><span>Area or neighborhood</span>
                 <input className="biz-big-input" value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} maxLength={60} placeholder="e.g. Mill Ave, Tempe" />
               </label>
-              <p className="small muted">Creators walk in, so the address is how they find your door. The area is the short line on your listing.</p>
+              <p className="small muted">Start typing and pick your address from the list. If it isn’t there, just type it in full.</p>
             </>
           )}
           {step === 2 && (
@@ -193,7 +194,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <summary>Name, address and Instagram</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
-            <label className="field"><span>Street address</span><input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} placeholder="e.g. 420 S Mill Ave, Tempe, AZ" autoComplete="street-address" /></label>
+            <label className="field"><span>Street address</span><AddressInput value={address} onChange={setAddress} /></label>
             <label className="field"><span>Area or neighborhood</span><input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Mill Ave, Tempe" maxLength={60} /></label>
             <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
             <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #onthehouse”.</p>

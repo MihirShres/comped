@@ -252,3 +252,9 @@
 .biz-calm { background: var(--brand-soft); color: var(--brand-ink); border-radius: 16px; padding: 18px 16px; display: flex; flex-direction: column; gap: 4px; }
 .biz-calm strong { font-family: var(--font-display, 'Inter Tight', Inter, sans-serif); font-weight: 400; font-size: 22px; }
 .biz-calm p { margin: 0; font-size: 15px; }
+
+/* Address suggestions */
+.biz-suggest { display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 14px; background: #FFF; overflow: hidden; box-shadow: 0 8px 24px rgba(22, 19, 15, 0.08); }
+.biz-suggest button { min-height: 48px; padding: 8px 14px; border: none; border-bottom: 1px solid var(--line-soft); background: none; text-align: left; font-size: 15px; font-weight: 500; color: var(--ink); }
+.biz-suggest button:last-child { border-bottom: none; }
+.biz-suggest button:active { background: var(--brand-soft); }
