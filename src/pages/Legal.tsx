@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Header } from '../ui';
 
-const UPDATED = 'December 13, 2026';
+const UPDATED = 'December 14, 2026';
 
 const SECTIONS = {
   terms: ['What On the House is', 'Who can use it', 'The deal each visit', 'Honest posts and disclosure', 'Content', 'Strikes and removal', 'Fees', 'Taxes', 'No guarantees', 'Changes'],
-  privacy: ['What we collect', 'What others can see', 'How we use it', 'Where it lives', 'Your choices'],
+  privacy: ['What we collect', 'Linked Instagram and TikTok accounts', 'What others can see', 'How we use it', 'Where it lives', 'Your choices'],
 };
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -48,6 +48,8 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
         <>
           <h2 id="what-we-collect">What we collect</h2>
           <p>Your name, email and password (stored hashed by our sign-in provider). For creators: handle, platform, follower count, city and bio. For restaurants: business details and photos you upload. For visits: when the offer was claimed and used, the free item and its menu price, your post link, messages, ratings and reports.</p>
+          <h2 id="linked-instagram-and-tiktok-accounts">Linked Instagram and TikTok accounts</h2>
+          <p>If you link your Instagram or TikTok account, that platform tells us your username, account type, follower count, an account ID and the dates, views, likes and comments on your recent public posts, and gives us an access key that only lets us read this information again. We use it to confirm the account is yours, to set your follower tier, and to check that the activity on your posts fits your follower count. An account that fails that check is not linked and nothing from it is kept. We can’t post, message or change anything on your account, and we never see your Instagram or TikTok password. You can unlink any time on your profile, which deletes the access key and what we read. You can also remove On the House in your Instagram or TikTok settings.</p>
           <h2 id="what-others-can-see">What others can see</h2>
           <p>Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts and strikes. Only the two sides of a visit can see its messages and details. Your email is never shown to other users.</p>
           <h2 id="how-we-use-it">How we use it</h2>

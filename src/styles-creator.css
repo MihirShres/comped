@@ -167,3 +167,8 @@
 .cr-pass-staff { font-size: 13px; line-height: 1.4; opacity: 0.95; }
 @keyframes cr-pass-blink { 50% { opacity: 0.25; } }
 @keyframes cr-pass-slide { from { transform: translateX(0); } to { transform: translateX(186%); } }
+
+/* Linked Instagram and TikTok accounts on the profile */
+.social-links { display: grid; gap: var(--s-3); }
+.social-row { gap: var(--s-3); align-items: center; }
+.social-row .btn { min-height: 44px; flex: none; }

@@ -9,7 +9,7 @@ Two founders (Mihir and Zain) both work on this repo with Claude. Follow these s
 3. **After changes:**
    - `npx tsc --noEmit` must be clean.
    - Commit with a plain message saying what changed, then `git pull --rebase origin main` and `git push origin main`.
-   - Check that the GitHub Actions "Deploy to GitHub Pages" run for your commit finished green. The live site is https://mihirshres.github.io/comped/ and updates about 2 minutes after a push.
+   - Check that the GitHub Actions "Deploy to GitHub Pages" run for your commit finished green. The live site is https://app.onthehouseapp.com/ and updates about 2 minutes after a push.
 4. Tell the person what changed and that it's live.
 
 ## Database (Supabase)
@@ -25,7 +25,7 @@ Two founders (Mihir and Zain) both work on this repo with Claude. Follow these s
 
 - Commit secrets, `.env`, keys or passwords.
 - List a real restaurant, logo or person without the founders' agreement.
-- Claim a feature exists when it doesn't (not built: payments, IG/TikTok connection, email/SMS/push, realtime).
+- Claim a feature exists when it doesn't (not built: payments, email/SMS/push, realtime, automatic post checks). IG/TikTok linking is built (migration 0012, `supabase/functions/social`, both live) but stays hidden until the Meta and TikTok app keys are saved as Supabase edge function secrets, so don't tell users it works until then.
 
 ## Copy and design
 

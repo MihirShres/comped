@@ -12,6 +12,7 @@ const STORED = {
   creator: [
     'Your name, email and password. The password is stored hashed by the sign-in provider.',
     'Your handle, platform, follower count, city and bio.',
+    'If you link Instagram or TikTok: your username, follower count and a read-only access key for that account, until you unlink it.',
     'Your tier, strikes, rating and approved posts.',
     'Your visits: when you claimed and visited, the free item and its menu price, your post link, messages, ratings and reports.',
     'Offers you saved, restaurants you asked for, and your in-app notifications.',
