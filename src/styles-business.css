@@ -245,6 +245,9 @@
 /* Check-in QR card */
 .biz-qr { width: 100%; max-width: 230px; height: auto; margin: 0 auto 8px; display: block; }
 .biz-qr-card .biz-tc-body { align-items: center; }
+.biz-tc-new { align-self: stretch; margin-top: 14px; padding: 12px 14px; border: 2px solid #1B1A17; border-radius: 12px; display: flex; flex-direction: column; gap: 4px; color: #1B1A17; }
+.biz-tc-new strong { font-family: 'Inter Tight', Inter, sans-serif; font-size: 19px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; }
+.biz-tc-new span { font-size: 13px; color: #4F4A43; }
 @media print {
   .biz-qr-card { break-after: page; }
   .biz-qr { max-width: 2.6in; }
