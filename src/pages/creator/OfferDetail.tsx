@@ -41,6 +41,8 @@ export default function OfferDetail() {
   const { saved, toggle } = useSaved(profile?.id);
   // Payment preview only: a creator without a membership sees the membership screen before the scan.
   const membership = useMembership(profile?.id);
+  // In the preview the button always opens the price screen for a non-member, even on a sample place
+  // or when the account can't claim yet, so the founders can see it. Claiming itself still checks everything.
   const needsPay = payPreview() && !membership.canClaim;
 
   useEffect(() => {
@@ -222,7 +224,7 @@ export default function OfferDetail() {
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
-            <button className="btn dark" disabled={left <= 0 || (b.is_demo && !needsPay) || !eligible || blocked || tooSmall} onClick={() => nav(needsPay ? `/membership?offer=${offer.id}` : `/scan?offer=${offer.id}`)}>
+            <button className="btn dark" disabled={!needsPay && (left <= 0 || b.is_demo || !eligible || blocked || tooSmall)} onClick={() => nav(needsPay ? `/membership?offer=${offer.id}` : `/scan?offer=${offer.id}`)}>
               I’m here. Scan to get it now
             </button>
           </div>
