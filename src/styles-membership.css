@@ -124,7 +124,7 @@
 .mb-row-main span { font-size: var(--fs-sm); color: var(--muted); }
 .mb-row.warn .mb-row-main span { color: var(--warn-ink); }
 .mb-row-go { flex: none; font-size: var(--fs-sm); font-weight: 600; color: var(--brand); }
-.mb-banner { display: flex; align-items: center; gap: var(--s-3); }
+a.note.mb-banner { display: flex; align-items: center; gap: var(--s-3); }
 .mb-banner > span:first-child { flex: 1; }
 .mb-banner .mb-row-go { color: var(--warn-ink); text-decoration: underline; }
 
