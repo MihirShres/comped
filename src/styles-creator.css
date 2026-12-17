@@ -219,3 +219,17 @@
 .cr-map-ask h2 { font-size: 22px; letter-spacing: -0.3px; }
 .cr-map-ask p { margin: 0 0 6px; font-size: 15px; color: #4F4A43; }
 .cr-map-ask .btn + .btn { min-height: 44px; }
+
+/* Map: look switch, admin test pins */
+.cr-map-fab.second { top: 122px; }
+.cr-map-looks { position: absolute; right: 68px; top: 68px; z-index: 8; display: flex; flex-direction: column; padding: 4px; border-radius: 14px; background: #FFF; box-shadow: var(--shadow-3); }
+.cr-map-looks button { min-height: 44px; min-width: 120px; padding: 0 14px; border: none; border-radius: 10px; background: none; font-size: 14px; font-weight: 500; text-align: left; }
+.cr-map-looks button.on { background: var(--brand-soft); color: #173B2D; font-weight: 600; }
+.cr-pin.test span { background: #FBF0D9; color: #5E4100; border: 1px dashed #B98A1E; font-weight: 500; font-size: 12px; padding: 7px 10px; max-width: 140px; box-shadow: 0 1px 3px rgba(22, 19, 15, 0.18); }
+.cr-pin.test::after { background: #FBF0D9; }
+.cr-pin.test.on span { background: #5E4100; color: #FFF; border-style: solid; border-color: #5E4100; }
+.cr-pin.test.on::after { background: #5E4100; }
+.cr-map-test { position: absolute; left: 12px; top: 68px; z-index: 4; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px dashed #B98A1E; background: #FFF; color: #5E4100; font-size: 13px; font-weight: 600; box-shadow: 0 1px 3px rgba(22, 19, 15, 0.18); }
+.cr-map-test.on { background: #FBF0D9; }
+.cr-map-card .rating { display: inline-flex; align-items: center; gap: 3px; vertical-align: -2px; }
+.cr-pin:not(.test) { z-index: 2; }

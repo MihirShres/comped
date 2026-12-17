@@ -209,7 +209,7 @@ export default function Discover() {
 
       {view === 'map' ? (
         <Suspense fallback={<div className="cr-map"><Spinner /></div>}>
-          <OfferMap offers={shown} tier={tier} />
+          <OfferMap offers={shown} tier={tier} admin={!!profile?.is_admin} />
         </Suspense>
       ) : (<>
       {profile?.status === 'suspended' && (
