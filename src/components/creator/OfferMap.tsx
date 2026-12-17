@@ -8,7 +8,7 @@ import { Logo, Rating, Thumb } from '../../ui';
 import type { TestPlace } from './testPlaces';
 
 // The map on Discover: one pin per restaurant, a card for the tapped pin, and the creator's own dot.
-// Map drawing is MapLibre, street tiles are OpenFreeMap (free, no key, OpenStreetMap data).
+// Map drawing is MapLibre. Terrain (the default) and satellite come from the USGS National Map; street names on satellite come from OpenFreeMap.
 // The creator's location stays on their phone: it is only used to centre the map and work out distances.
 // This file is loaded only when someone opens the map, so the list stays fast.
 
@@ -30,13 +30,13 @@ async function satellite(): Promise<StyleSpecification> {
     return { ...streets, sources: { ...streets.sources, ...photo.sources }, layers: [...photo.layers, ...names] as StyleSpecification['layers'] };
   } catch { return photo; }
 }
-type Look = 'standard' | 'satellite' | 'terrain';
-const LOOKS: [Look, string][] = [['standard', 'Standard'], ['satellite', 'Satellite'], ['terrain', 'Terrain']];
+type Look = 'terrain' | 'satellite';
+const LOOKS: [Look, string][] = [['terrain', 'Terrain'], ['satellite', 'Satellite']];
 const LOOK_KEY = 'comped-map-look';
 const TEST_KEY = 'comped-map-test';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
-// If the street tiles can't be reached, pins still show on a plain ground.
+// A plain ground, shown for a moment while the satellite look is put together.
 const PLAIN: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'ground', type: 'background', paint: { 'background-color': '#F1EFEA' } }] };
 const TEMPE: [number, number] = [-111.936, 33.4215]; // [lng, lat], the pilot area
 const NEAR_MILES = 25;
@@ -71,7 +71,7 @@ export default function OfferMap({ offers, tier, admin = false }: { offers: Offe
   const [moved, setMoved] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [finding, setFinding] = useState(false);
-  const [look, setLook] = useState<Look>(() => { const v = read(LOOK_KEY); return v === 'satellite' || v === 'terrain' ? v : 'standard'; });
+  const [look, setLook] = useState<Look>(() => { const v = read(LOOK_KEY); return v === 'satellite' ? v : 'terrain'; });
   const [looks, setLooks] = useState(false);
   const [tests, setTests] = useState<TestPlace[]>([]);
   const [showTests, setShowTests] = useState(() => read(TEST_KEY) !== 'off');
@@ -101,11 +101,9 @@ export default function OfferMap({ offers, tier, admin = false }: { offers: Offe
 
   useEffect(() => {
     if (!box.current) return;
-    const m = new GlMap({ container: box.current, style: look === 'standard' ? STREETS : PLAIN, center: TEMPE, zoom: 12.3, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false });
+    const m = new GlMap({ container: box.current, style: look === 'terrain' ? usgs('USGSTopo') : PLAIN, center: TEMPE, zoom: 12.3, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false });
     m.touchZoomRotate.disableRotation();
-    let ready = false;
-    m.once('load', () => { ready = true; });
-    m.on('error', () => { if (!ready) { ready = true; m.setStyle(PLAIN); } });
+    m.on('error', () => { /* a tile that fails to load just stays empty */ });
     m.on('click', () => setSel(null));
     m.on('dragend', () => { setMoved(true); setNote(null); });
     m.on('zoomend', (e) => { if ((e as { originalEvent?: unknown }).originalEvent) { setMoved(true); setNote(null); } });
@@ -119,10 +117,10 @@ export default function OfferMap({ offers, tier, admin = false }: { offers: Offe
   useEffect(() => {
     const m = map.current;
     if (!m) return;
-    if (firstLook.current) { firstLook.current = false; if (look === 'standard') return; }
+    if (firstLook.current) { firstLook.current = false; if (look === 'terrain') return; }
     let on = true;
     if (look === 'satellite') satellite().then((s) => { if (on) m.setStyle(s); });
-    else m.setStyle(look === 'terrain' ? usgs('USGSTopo') : STREETS);
+    else m.setStyle(usgs('USGSTopo'));
     return () => { on = false; };
   }, [look]);
 
