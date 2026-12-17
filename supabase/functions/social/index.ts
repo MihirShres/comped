@@ -6,7 +6,8 @@
 // GET  /social/status           which platforms are switched on (keys present)
 //
 // Keys live in Supabase edge function secrets, never in the repo:
-//   INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET, TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET
+//   INSTAGRAM_APP_SECRET (the Meta app secret from App settings > Basic), TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET
+// Not secret, so they have defaults here: INSTAGRAM_APP_ID (the Meta app ID) and INSTAGRAM_CONFIG_ID (the Unified login configuration).
 // Optional: APP_URL (where to send the creator afterwards), TIKTOK_SCOPES, MIN_FOLLOWERS_TO_CHECK,
 //   MIN_POSTS, TIKTOK_MIN_VIEW_RATE, INSTAGRAM_MIN_ENGAGEMENT (the bought-followers check, see looksReal),
 //   TIKTOK_VERIFY_NAME + TIKTOK_VERIFY_CONTENT (the file TikTok asks for to prove we own this address).
@@ -19,16 +20,20 @@ const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY
 const APP_URL = (Deno.env.get('APP_URL') ?? 'https://app.onthehouseapp.com').replace(/\/$/, '');
 const FN_URL = `${SUPABASE_URL}/functions/v1/social`;
 
-const IG_ID = (Deno.env.get('INSTAGRAM_APP_ID') ?? '').trim();
+// Meta app "Shake On It". Meta's Unified login (new apps can't use Instagram login any more) signs people in
+// through facebook.com with a configuration id instead of a list of scopes.
+const IG_ID = (Deno.env.get('INSTAGRAM_APP_ID') ?? '').trim() || '1035461796275868';
+const IG_CONFIG = (Deno.env.get('INSTAGRAM_CONFIG_ID') ?? '').trim() || '936307412903550';
+const GRAPH = 'https://graph.facebook.com';
 const IG_SECRET = (Deno.env.get('INSTAGRAM_APP_SECRET') ?? '').trim();
 const TT_KEY = (Deno.env.get('TIKTOK_CLIENT_KEY') ?? '').trim();
 const TT_SECRET = (Deno.env.get('TIKTOK_CLIENT_SECRET') ?? '').trim();
 const TT_SCOPES = Deno.env.get('TIKTOK_SCOPES') ?? 'user.info.basic,user.info.profile,user.info.stats,video.list';
-const IG_SCOPES = 'instagram_business_basic';
+const IG_SCOPES = 'unified_login';
 
 type Platform = 'instagram' | 'tiktok';
 const isPlatform = (p: unknown): p is Platform => p === 'instagram' || p === 'tiktok';
-const enabled = (p: Platform) => (p === 'instagram' ? !!IG_ID && !!IG_SECRET : !!TT_KEY && !!TT_SECRET);
+const enabled = (p: Platform) => (p === 'instagram' ? !!IG_SECRET : !!TT_KEY && !!TT_SECRET);
 const redirectUri = (p: Platform) => `${FN_URL}/callback/${p}`;
 
 const CORS = {
@@ -89,30 +94,38 @@ async function form(url: string, fields: Record<string, string>) {
 async function get(url: string, headers: Record<string, string> = {}) {
   const res = await fetch(url, { headers });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`${new URL(url).host} ${res.status}`);
+  // Host, path and the platform's own reason. Never the query, which carries the token.
+  if (!res.ok) throw new Error(`${new URL(url).host}${new URL(url).pathname} ${res.status} ${body?.error?.message ?? ''}`);
   return body;
 }
 
-// ---------- Instagram (Instagram API with Instagram Login) ----------
-async function instagramProfile(access: string): Promise<Account> {
-  const me = await get(`https://graph.instagram.com/me?fields=user_id,username,account_type,followers_count&access_token=${encodeURIComponent(access)}`);
-  if (!me.username) throw new Error('instagram profile empty');
-  return { uid: String(me.user_id ?? me.id), username: me.username, followers: Number(me.followers_count ?? 0), accountType: String(me.account_type ?? '') };
+// ---------- Instagram (Instagram API with Unified login) ----------
+// The token is a business system-user token that does not expire. It reaches the Instagram accounts the person picked at sign-in.
+async function instagramProfile(access: string, wantId?: string): Promise<Account> {
+  const tok = `access_token=${encodeURIComponent(access)}`;
+  const list = await get(`${GRAPH}/me/assigned_instagram_accounts?${tok}`);
+  const ids = ((list.data ?? []) as Record<string, unknown>[]).map((a) => String(a.id ?? '')).filter(Boolean);
+  if (!ids.length) throw new Error('instagram no account shared');
+  const accounts: Account[] = [];
+  for (const id of wantId && ids.includes(wantId) ? [wantId] : ids.slice(0, 5)) {
+    const me = await get(`${GRAPH}/${id}?fields=username,followers_count&${tok}`);
+    if (me.username) accounts.push({ uid: id, username: String(me.username), followers: Number(me.followers_count ?? 0), accountType: 'professional' });
+  }
+  if (!accounts.length) throw new Error('instagram profile empty');
+  // More than one shared: take the biggest.
+  return accounts.sort((x, y) => y.followers - x.followers)[0];
 }
 async function instagramExchange(code: string): Promise<{ tokens: Tokens; account: Account }> {
-  const first = await form('https://api.instagram.com/oauth/access_token', {
-    client_id: IG_ID, client_secret: IG_SECRET, grant_type: 'authorization_code', redirect_uri: redirectUri('instagram'), code,
-  });
-  const short = first.data?.[0]?.access_token ?? first.access_token;
-  if (!short) throw new Error('instagram token missing');
-  // Swap the 1 hour token for one that lasts about 60 days.
-  const long = await get(`https://graph.instagram.com/access_token?grant_type=ig_exchange_token&client_secret=${encodeURIComponent(IG_SECRET)}&access_token=${encodeURIComponent(short)}`);
-  const access = long.access_token ?? short;
-  return { tokens: { access, refresh: null, expiresIn: long.expires_in ?? 3600, scopes: IG_SCOPES }, account: await instagramProfile(access) };
+  const q = new URLSearchParams({ client_id: IG_ID, client_secret: IG_SECRET, redirect_uri: redirectUri('instagram'), code });
+  const res = await fetch(`${GRAPH}/oauth/access_token?${q}`);
+  const t = await res.json().catch(() => ({}));
+  // Lengths only, never the values.
+  if (!t.access_token) throw new Error(`instagram token refused: ${t.error?.message ?? res.status} (app id ${IG_ID.length} chars, secret ${IG_SECRET.length} chars)`);
+  return { tokens: { access: t.access_token, refresh: null, expiresIn: t.expires_in ?? null, scopes: IG_SCOPES }, account: await instagramProfile(t.access_token) };
 }
 
-async function instagramPosts(access: string): Promise<Post[]> {
-  const res = await get(`https://graph.instagram.com/me/media?fields=timestamp,like_count,comments_count&limit=20&access_token=${encodeURIComponent(access)}`);
+async function instagramPosts(access: string, id: string): Promise<Post[]> {
+  const res = await get(`${GRAPH}/${id}/media?fields=timestamp,like_count,comments_count&limit=20&access_token=${encodeURIComponent(access)}`);
   return ((res.data ?? []) as Record<string, unknown>[]).map((m) => ({ at: new Date(String(m.timestamp)).getTime(), activity: Number(m.like_count ?? 0) + Number(m.comments_count ?? 0) }));
 }
 
@@ -168,9 +181,9 @@ async function start(req: Request) {
   if (error) return json({ error: 'Could not start. Try again.' }, 500);
 
   const q = platform === 'instagram'
-    ? new URLSearchParams({ client_id: IG_ID, redirect_uri: redirectUri(platform), response_type: 'code', scope: IG_SCOPES, state })
+    ? new URLSearchParams({ client_id: IG_ID, config_id: IG_CONFIG, redirect_uri: redirectUri(platform), response_type: 'code', override_default_response_type: 'true', state })
     : new URLSearchParams({ client_key: TT_KEY, redirect_uri: redirectUri(platform), response_type: 'code', scope: TT_SCOPES, state });
-  const base = platform === 'instagram' ? 'https://www.instagram.com/oauth/authorize' : 'https://www.tiktok.com/v2/auth/authorize/';
+  const base = platform === 'instagram' ? 'https://www.facebook.com/dialog/oauth' : 'https://www.tiktok.com/v2/auth/authorize/';
   return json({ url: `${base}?${q}` });
 }
 
@@ -184,7 +197,7 @@ async function callback(platform: Platform, url: URL) {
   try {
     if (platform === 'instagram') {
       const { tokens, account } = await instagramExchange(code);
-      assertReal(platform, account, await instagramPosts(tokens.access));
+      assertReal(platform, account, await instagramPosts(tokens.access, account.uid));
       await save(ticket.user_id, platform, tokens, account);
     } else {
       const tokens = await tiktokToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri(platform) });
@@ -214,18 +227,11 @@ async function refresh(req: Request) {
         const tokens = row.refresh_token ? await tiktokToken({ grant_type: 'refresh_token', refresh_token: row.refresh_token }) : { access: row.access_token, refresh: null, expiresIn: null, scopes: row.scopes };
         await save(userId, platform, tokens, await tiktokProfile(tokens.access));
       } else {
-        let tokens: Tokens = { access: row.access_token, refresh: null, expiresIn: null, scopes: row.scopes };
-        // Instagram tokens last about 60 days and can be renewed once they are a day old.
-        if (Date.now() - new Date(row.updated_at).getTime() > 24 * 3600_000) {
-          const r = await get(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(row.access_token)}`);
-          if (r.access_token) tokens = { access: r.access_token, refresh: null, expiresIn: r.expires_in ?? null, scopes: row.scopes };
-        }
-        const account = await instagramProfile(tokens.access);
-        if (tokens.expiresIn) await save(userId, platform, tokens, account);
-        else {
-          const { error } = await admin.rpc('apply_social_link', { p_user: userId, p_platform: platform, p_uid: account.uid, p_username: account.username, p_followers: account.followers, p_account_type: account.accountType });
-          if (error) throw new Error(error.message);
-        }
+        // The Instagram token does not expire. Re-read the same account that was linked.
+        const { data: was } = await admin.from('social_accounts').select('platform_user_id').eq('creator_id', userId).eq('platform', 'instagram').maybeSingle();
+        const account = await instagramProfile(row.access_token, was?.platform_user_id ?? undefined);
+        const { error } = await admin.rpc('apply_social_link', { p_user: userId, p_platform: platform, p_uid: account.uid, p_username: account.username, p_followers: account.followers, p_account_type: account.accountType });
+        if (error) throw new Error(error.message);
       }
     } catch (e) {
       console.error('refresh failed', platform, (e as Error).message);
