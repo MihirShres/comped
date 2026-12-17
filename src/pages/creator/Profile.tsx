@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, errMsg, TIER_LABEL } from '../../lib';
 import { startTour } from '../../tour';
-import { Bell, CopyButton, ErrorNote, Header, Rating, Verified } from '../../ui';
+import { Bell, CopyButton, ErrorNote, Header, InstallHint, Rating, Verified } from '../../ui';
 import { useAuth } from '../../auth';
 import { SocialLinks, useSocialAccounts } from '../../components/creator/SocialLinks';
 import { MembershipRow } from './Membership';
@@ -194,6 +194,8 @@ export default function CreatorProfile() {
         {saved && <p className="note good">Saved.</p>}
         <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
       </form>
+
+      <InstallHint />
 
       <div className="card pad">
         <strong>Invite a creator friend</strong>

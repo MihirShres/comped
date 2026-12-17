@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PaymentBanner } from './Membership';
 import { payPreview } from '../../membership';
 import { Link } from 'react-router-dom';
-import { supabase, money, expiresLabel, offerComp, offerOpenTo, MIN_FOLLOWERS, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
+import { supabase, money, offerComp, offerOpenTo, MIN_FOLLOWERS, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
-import { Bell, Cover, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, Thumb, Verified } from '../../ui';
+import { Bell, Cover, Empty, ErrorNote, Logo, Rating, Spinner, Thumb, Verified } from '../../ui';
 import { fmtLeft, readRecent, useNow } from '../../components/creator/shared';
 
 type Sort = 'new' | 'comp' | 'rating';
@@ -65,7 +65,6 @@ export default function Discover() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const [sort, setSort] = useState<Sort>('new');
-  const [hood, setHood] = useState('');
   const [todayOnly, setTodayOnly] = useState(false);
   const [view, setView] = useState<'list' | 'map'>('list');
   const page = useRef<HTMLDivElement>(null);
@@ -113,16 +112,10 @@ export default function Discover() {
     return ['All', ...(saved.size ? ['Saved'] : []), ...Array.from(set).sort()];
   }, [offers, saved.size]);
 
-  const hoods = useMemo(() => {
-    const set = new Set((offers ?? []).map((o) => o.businesses?.neighborhood?.trim()).filter(Boolean) as string[]);
-    return Array.from(set).sort();
-  }, [offers]);
-
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
     const weekday = new Date().getDay();
     const list = (offers ?? []).filter((o) => {
-      if (hood && o.businesses?.neighborhood?.trim() !== hood) return false;
       if (todayOnly && !(o.visit_days ?? []).includes(weekday)) return false;
       if (cat === 'Saved' ? !saved.has(o.id) : cat !== 'All' && o.businesses?.category !== cat) return false;
       if (!s) return true;
@@ -133,14 +126,14 @@ export default function Discover() {
     return [...list].sort((a, b) =>
       Number(a.businesses?.is_demo) - Number(b.businesses?.is_demo) ||
       (sort === 'comp' ? comp(b) - comp(a) : sort === 'rating' ? Number(b.businesses?.rating_avg ?? 0) - Number(a.businesses?.rating_avg ?? 0) : 0));
-  }, [offers, q, cat, sort, saved, tier, hood, todayOnly]);
+  }, [offers, q, cat, sort, saved, tier, todayOnly]);
 
   const invites = (offers ?? []).filter((o) => invitedIds.has(o.id));
   const featured = shown.slice(0, 4);
   const rest = shown.slice(4);
   const anyDemo = shown.some((o) => o.businesses?.is_demo);
-  const filtering = !!q || cat !== 'All' || !!hood || todayOnly;
-  const clearFilters = () => { setQ(''); setCat('All'); setHood(''); setTodayOnly(false); };
+  const filtering = !!q || cat !== 'All' || todayOnly;
+  const clearFilters = () => { setQ(''); setCat('All'); setTodayOnly(false); };
   const recent = recentIds.map((rid) => (offers ?? []).find((o) => o.id === rid)).filter((o): o is Offer => !!o);
 
   // The post that is due soonest, and the next booked visit.
@@ -157,10 +150,7 @@ export default function Discover() {
     <div ref={page} className={'page' + (view === 'map' ? ' cr-map-page' : '')}>
       <header className="header">
         <div className="header-row">
-          <div>
-            <div className="kicker">Hi {profile?.full_name.split(' ')[0] || 'there'}{profile?.city ? ` · ${profile.city}` : ''}</div>
-            <h1>Discover</h1>
-          </div>
+          <h1>Discover</h1>
           <div className="header-actions">
             <div className="segmented cr-view" role="group" aria-label="Show offers as">
               <button type="button" className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>
@@ -178,30 +168,16 @@ export default function Discover() {
         <label className="search">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B655C" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <span className="sr-only">Search offers</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Restaurants, dishes, neighborhoods" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search food or places" />
         </label>
-        {categories.length > 2 && (
-          <div className="chips" role="tablist" aria-label="Categories">
-            {categories.map((c) => (
-              <button key={c} role="tab" aria-selected={cat === c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>
+        {offers !== null && offers.length > 0 && (
+          <div className="chips" role="group" aria-label="Filters">
+            {categories.map((c, i) => (
+              <Fragment key={c}>
+                <button type="button" aria-pressed={cat === c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>
+                {i === 0 && <button type="button" aria-pressed={todayOnly} className={'chip' + (todayOnly ? ' on' : '')} onClick={() => setTodayOnly(!todayOnly)}>Open today</button>}
+              </Fragment>
             ))}
-          </div>
-        )}
-        {view === 'list' && offers !== null && offers.length > 0 && (
-          <div className="cr-filters">
-            {hoods.length > 1 && (
-              <label className="cr-select">
-                <span className="sr-only">Neighborhood</span>
-                <select value={hood} onChange={(e) => setHood(e.target.value)}>
-                  <option value="">All neighborhoods</option>
-                  {hoods.map((h) => <option key={h} value={h}>{h}</option>)}
-                </select>
-              </label>
-            )}
-            <button type="button" className={'cr-toggle' + (todayOnly ? ' on' : '')} aria-pressed={todayOnly} onClick={() => setTodayOnly(!todayOnly)}>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{todayOnly ? <path d="m5 12.5 4.5 4.5L19 7.5" /> : <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></>}</svg>
-              Open today
-            </button>
           </div>
         )}
       </header>
@@ -221,30 +197,18 @@ export default function Discover() {
       )}
 
       {(due || booked) && (
-        <section className="cr-next" aria-label="Your next visit">
-          {due && due.businesses && (
-            <Link to={`/visits/${due.id}`} className="cr-next-card due">
-              <Thumb business={due.businesses} size={48} />
-              <span className="cr-next-main">
-                <span className="cr-next-kicker">{due.status === 'changes_requested' ? 'Fix requested' : 'Post due'}</span>
-                <span className="cr-next-title">{due.businesses.name}</span>
-                <span className="cr-next-meta">{!dueAt ? 'Submit your post link' : dueLeft ? `${dueLeft} left to submit` : 'The deadline has passed. Submit now'}</span>
-              </span>
-              <span className="cr-next-go" aria-hidden="true">›</span>
-            </Link>
-          )}
-          {booked && booked.businesses && (
-            <Link to={`/visits/${booked.id}`} className="cr-next-card">
-              <Thumb business={booked.businesses} size={48} />
-              <span className="cr-next-main">
-                <span className="cr-next-kicker">Your active claim</span>
-                <span className="cr-next-title">{booked.businesses.name}</span>
-                <span className="cr-next-meta">{expiresLabel(booked.visit_at)} · Walk in any open day</span>
-              </span>
-              <span className="cr-next-go" aria-hidden="true">›</span>
-            </Link>
-          )}
-        </section>
+        <Link to={due && booked ? '/visits' : `/visits/${(due ?? booked)!.id}`} className={'cr-strip' + (due ? ' due' : '')} aria-label="Your next step">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+          <span className="cr-strip-text">
+            {due ? (
+              <><strong>{due.status === 'changes_requested' ? 'Fix requested' : !dueAt ? 'Post due' : dueLeft ? `Post due in ${dueLeft}` : 'Post is past due'}</strong> · {due.businesses?.name}</>
+            ) : (
+              <><strong>Free meal waiting</strong> · {booked!.businesses?.name}</>
+            )}
+          </span>
+          {due && booked && <span className="cr-strip-more">+1</span>}
+          <span className="cr-strip-go" aria-hidden="true">›</span>
+        </Link>
       )}
 
       {invites.length > 0 && (
@@ -264,7 +228,6 @@ export default function Discover() {
           </div>
         </>
       )}
-      <InstallHint />
 
       <ErrorNote msg={error} />
       {offers === null ? (
@@ -278,8 +241,8 @@ export default function Discover() {
       ) : (
         <>
           <div className="row-between">
-            <h2 className="section-title tight">Open offers <span className="cr-count">{shown.length}</span></h2>
-            <label className="sort">
+            <h2 className="section-title tight">Open offers</h2>
+            <label className="sort cr-sort">
               <span className="sr-only">Sort by</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
                 <option value="new">Newest</option>
@@ -290,7 +253,7 @@ export default function Discover() {
           </div>
           <div className="carousel">
             {featured.map((o) => (
-              <Link key={o.id} to={`/offer/${o.id}`} className="feature-card">
+              <Link key={o.id} to={`/offer/${o.id}`} className="feature-card cr-feature">
                 <div className="feature-img" style={{ background: tint(o.businesses?.brand_color) }}>
                   {o.businesses && <Cover business={o.businesses} />}
                   <span className="chip-white cr-get-chip">{offerReward(o, tier)?.item ?? money(offerComp(o, tier)) + ' free'}</span>
@@ -299,11 +262,10 @@ export default function Discover() {
                   <OfferTags o={o} className="cr-tags on-img" />
                 </div>
                 <div className="card-title">{o.businesses?.name} <Verified on={o.businesses?.verified} /></div>
-                <div className="card-meta">
+                <div className="card-meta cr-one-line">
                   {o.businesses?.is_demo ? 'Sample · ' : <><Rating avg={o.businesses?.rating_avg ?? null} count={o.businesses?.rating_count ?? 0} /> · </>}
-                  {[o.businesses?.category, o.businesses?.neighborhood].filter(Boolean).join(' · ')}
+                  {[o.businesses?.category, o.businesses?.neighborhood, o.deliverables].filter(Boolean).join(' · ')}
                 </div>
-                <div className="card-meta">{o.deliverables} · {spotsLeft(o)} spot{spotsLeft(o) === 1 ? '' : 's'} left</div>
               </Link>
             ))}
           </div>
@@ -315,11 +277,12 @@ export default function Discover() {
                   <Link key={o.id} to={`/offer/${o.id}`} className="row">
                     {o.businesses && <Thumb business={o.businesses} size={56} />}
                     <div className="row-main">
-                      <div className="row-title">{o.businesses?.name}</div>
-                      <div className="row-meta">{[o.businesses?.neighborhood, o.deliverables].filter(Boolean).join(' · ')}{o.businesses?.is_demo ? ' · Sample' : ''}</div>
-                      <div className="row-meta cr-get">{getLine(o, tier)}</div>
+                      <div className="row-title cr-one-line">{o.businesses?.name}</div>
+                      <div className="row-meta cr-get cr-one-line">{getLine(o, tier)}</div>
+                      <div className="row-meta cr-one-line">{[o.businesses?.neighborhood, o.deliverables].filter(Boolean).join(' · ')}{o.businesses?.is_demo ? ' · Sample' : ''}</div>
                       <OfferTags o={o} />
                     </div>
+                    <Heart on={saved.has(o.id)} onToggle={() => toggle(o.id)} />
                   </Link>
                 ))}
               </div>
