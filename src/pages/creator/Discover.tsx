@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PaymentBanner } from './Membership';
+import { payPreview } from '../../membership';
 import { Link } from 'react-router-dom';
 import { supabase, money, expiresLabel, offerComp, offerOpenTo, MIN_FOLLOWERS, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
@@ -203,6 +205,7 @@ export default function Discover() {
           </div>
         )}
       </header>
+      {payPreview() && profile && <PaymentBanner userId={profile.id} />}
 
       {view === 'map' ? (
         <Suspense fallback={<div className="cr-map"><Spinner /></div>}>

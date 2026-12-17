@@ -41,6 +41,8 @@ import { Tour } from './tour';
 import SwitchType from './pages/SwitchType';
 import Scan from './pages/creator/Scan';
 import CheckInGate from './pages/CheckInGate';
+import Membership from './pages/creator/Membership';
+import { payPreview } from './membership';
 import { pendingRole, clearPendingRole } from './components/OAuthButtons';
 
 const ENTERED = 'comped-entered';
@@ -234,6 +236,7 @@ export default function App() {
         <Route path="/scan" element={<Scan />} />
         <Route path="/checkin/:token" element={<Scan />} />
         <Route path="/wallet" element={<Wallet />} />
+        {payPreview() && <Route path="/membership" element={<Membership />} />}
         <Route path="/profile" element={<CreatorProfile />} />
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/request" element={<RequestRestaurant />} />

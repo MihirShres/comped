@@ -5,6 +5,8 @@ import { startTour } from '../../tour';
 import { Bell, CopyButton, ErrorNote, Header, Rating, Verified } from '../../ui';
 import { useAuth } from '../../auth';
 import { SocialLinks, useSocialAccounts } from '../../components/creator/SocialLinks';
+import { MembershipRow } from './Membership';
+import { payPreview } from '../../membership';
 import { Milestones, ShareButton, milestonesFor, siteUrl } from '../../components/creator/shared';
 
 interface Strike { id: string; reason: string | null; created_at: string }
@@ -96,6 +98,7 @@ export default function CreatorProfile() {
   return (
     <div className="page">
       <Header title="Profile" kicker={session?.user.email} right={<Bell />} />
+      {payPreview() && <MembershipRow userId={profile.id} />}
 
       <div className="card pad track">
         <div className="row-between"><strong>Your track record <Verified on={profile.verified} /></strong><Rating avg={profile.rating_avg} count={profile.rating_count} /></div>

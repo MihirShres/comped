@@ -10,6 +10,11 @@ import './styles-creator.css';
 import './styles-business.css';
 import './styles-info.css';
 import './styles-brand.css';
+import './styles-membership.css';
+import { readPreviewFlagFromUrl } from './membership';
+
+// Payment preview: opening the app once with ?pay=preview turns the membership screens on for this browser.
+readPreviewFlagFromUrl();
 
 // Preview only: switch between a visitor, the sample creator and the sample restaurant.
 function DemoBar() {

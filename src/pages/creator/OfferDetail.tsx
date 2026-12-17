@@ -5,6 +5,7 @@ import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo, Photo, Rating, Spinner, Verified } from '../../ui';
 import { Heart, useSaved } from './Discover';
 import { ShareButton, dayRange, pushRecent } from '../../components/creator/shared';
+import { payPreview, useMembership } from '../../membership';
 
 interface PastPost { handle: string | null; post_url: string; approved_at: string | null }
 
@@ -38,6 +39,9 @@ export default function OfferDetail() {
   const [posts, setPosts] = useState<PastPost[]>([]);
   const [invited, setInvited] = useState(false);
   const { saved, toggle } = useSaved(profile?.id);
+  // Payment preview only: a creator without a membership sees the membership screen before the scan.
+  const membership = useMembership(profile?.id);
+  const needsPay = payPreview() && !membership.canClaim;
 
   useEffect(() => {
     if (!offer) return;
@@ -218,7 +222,7 @@ export default function OfferDetail() {
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
-            <button className="btn dark" disabled={left <= 0 || b.is_demo || !eligible || blocked || tooSmall} onClick={() => nav(`/scan?offer=${offer.id}`)}>
+            <button className="btn dark" disabled={left <= 0 || (b.is_demo && !needsPay) || !eligible || blocked || tooSmall} onClick={() => nav(needsPay ? `/membership?offer=${offer.id}` : `/scan?offer=${offer.id}`)}>
               I’m here. Scan to get it now
             </button>
           </div>
