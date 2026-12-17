@@ -135,7 +135,7 @@ const FAQ = [
   ['What exactly does the free meal cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
   ['Will a post bring in customers?', 'Shake On It can’t promise that, and it doesn’t track customers. You get posts about your restaurant from local creators, you see every post, and the only cost is the menu item you chose.'],
   ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. Shake On It only checks that the requirements are met, such as the tag and the disclosure.'],
-  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #goshakeonit”, and creators confirm it before they can submit.'],
+  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #shakeonit”, and creators confirm it before they can submit.'],
   ['Do I have to review posts?', 'No. Shake On It checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell Shake On It” on the post.'],
   ['Can someone without the app scan the code and get a free meal?', 'No. The QR code only works inside the app, for a signed-in creator with at least 1,000 followers, once every 30 days at your restaurant, and only while your offer has spots left. Anyone else who scans it gets a page where a creator can sign up. Staff give the free item only when they see the live pass.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],

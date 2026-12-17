@@ -29,7 +29,7 @@ export default function Rules() {
         <li>Membership is $9.99 a month after a free first month. It isn’t being charged yet.</li>
         <li>The free meal is the item the restaurant listed for your follower count. It comes off your bill, up to its menu price. Anything else you order, alcohol and the tip are yours to pay.</li>
         <li>Post within 48 hours of your visit, tag the restaurant, and keep videos up for 30 days.</li>
-        <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #goshakeonit", say or show it in the video, and put it on screen in each Story.</li>
+        <li>Say the meal was free. Start the caption with "Free meal from @restaurant #ad #shakeonit", say or show it in the video, and put it on screen in each Story.</li>
         <li>Reviews are your honest opinion. Shake On It can ask for one fix if a requirement is missing, never for a nicer review.</li>
         <li>No reservation and no claiming ahead. Walk in on a day the restaurant allows, open its offer and scan its Shake On It QR code in the app when you order. That scan claims the offer, so only scan once you are there.</li>
         <li>A missed post is a strike. One strike suspends you for 30 days; a second removes you.</li>

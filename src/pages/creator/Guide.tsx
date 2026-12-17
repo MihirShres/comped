@@ -47,18 +47,18 @@ export default function Guide() {
         <h2 className="section-title">The disclosure rule</h2>
         <p className="body-text">Your followers have to be able to tell the meal was free before they read anything else. Three things, every time:</p>
         <ul className="cr-checklist">
-          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #goshakeonit”.</span></li>
+          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #shakeonit”.</span></li>
           <li><Tick ok /><span>The video says or shows that the meal was free.</span></li>
           <li><Tick ok /><span>Each Story has the disclosure on screen and tags the restaurant.</span></li>
         </ul>
         <div className="cr-examples">
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example that passes</div>
-            <p>“Free meal from @saguarotaqueria #ad #goshakeonit. The birria tacos are the order here.”</p>
+            <p>“Free meal from @saguarotaqueria #ad #shakeonit. The birria tacos are the order here.”</p>
           </div>
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example Story that passes</div>
-            <p>A clip of the food with “Free meal #ad #goshakeonit” as on-screen text and @saguarotaqueria tagged.</p>
+            <p>A clip of the food with “Free meal #ad #shakeonit” as on-screen text and @saguarotaqueria tagged.</p>
           </div>
           <div className="cr-example bad">
             <div className="cr-example-head"><Tick ok={false} /> Example that gets sent back</div>

@@ -286,7 +286,7 @@ export async function copyText(text: string) {
 
 // The caption opener every post must start with.
 export const disclosureLine = (b: { name: string; instagram_handle: string }) =>
-  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #goshakeonit`;
+  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #shakeonit`;
 
 // A calendar file for a booked visit, as a link the phone can open.
 export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { name: string; address: string }) => {

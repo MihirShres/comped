@@ -200,7 +200,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
             <label className="field"><span>Street address</span><AddressInput value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); }} onPick={(h) => setNeighborhood(h.area)} /></label>
             <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
-            <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #goshakeonit”.</p>
+            <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #shakeonit”.</p>
           </div>
         </details>
 
