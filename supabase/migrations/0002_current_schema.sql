@@ -2,6 +2,7 @@
 -- Updated by hand on 2026-12-12 to include 0003 (rate card) and 0005 (restaurant sets the comp, no fees).
 -- Updated by hand on 2026-12-13 to include 0009 (scan to check in: business_checkin, check_in, my_checkin_token, new wording).
 -- Updated by hand on 2026-12-13 to include 0011 (claim on the spot: claim_and_check_in, claim_offer no longer callable by creators).
+-- Updated by hand on 2026-12-17 to include 0015 (admins skip claim limits, admin_checkin_token).
 -- Not folded in yet: 0008 (switch_account_type). For a fresh project, run 0008 after this file.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
@@ -503,18 +504,19 @@ begin
 end $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.block_demo_claims()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.block_demo_claims()
+ returns trigger
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
 begin
-  if exists (select 1 from public.businesses b where b.id = new.business_id and b.is_demo) then
+  if exists (select 1 from public.businesses b where b.id = new.business_id and b.is_demo)
+     and not exists (select 1 from public.profiles p where p.id = new.creator_id and p.is_admin) then
     raise exception 'This is a sample listing. Real offers appear here as local spots join.';
   end if;
   return new;
-end $function$
+end $function$;
 ;
 
 CREATE OR REPLACE FUNCTION public.business_posts(p_business uuid)
@@ -615,57 +617,64 @@ begin
 end $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.claim_offer(p_offer_id uuid)
- RETURNS claims
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.claim_offer(p_offer_id uuid)
+ returns public.claims
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
 declare
   v_uid uuid := auth.uid();
   v_offer public.offers; v_biz public.businesses; v_prof public.profiles; v_claim public.claims;
-  v_code text; v_comp int; v_fee int := 0; v_item text := ''; v_reward jsonb;
+  v_code text; v_comp int; v_fee int := 0; v_item text := ''; v_reward jsonb; v_admin boolean;
 begin
   if v_uid is null then raise exception 'Not signed in'; end if;
   select * into v_prof from public.profiles where id = v_uid;
+  v_admin := coalesce(v_prof.is_admin, false);
   if v_prof.role <> 'creator' then raise exception 'Only creators can claim offers'; end if;
-  if v_prof.status = 'removed' then raise exception 'Your account was removed after two strikes'; end if;
-  if v_prof.status = 'suspended' and (v_prof.suspended_until is null or v_prof.suspended_until > now()) then
-    raise exception 'Your account is suspended until %', to_char(v_prof.suspended_until, 'Mon DD');
+  if not v_admin then
+    if v_prof.status = 'removed' then raise exception 'Your account was removed after two strikes'; end if;
+    if v_prof.status = 'suspended' and (v_prof.suspended_until is null or v_prof.suspended_until > now()) then
+      raise exception 'Your account is suspended until %', to_char(v_prof.suspended_until, 'Mon DD');
+    end if;
+    if v_prof.handle is null or v_prof.handle = '' then raise exception 'Add your social handle to your profile first'; end if;
+    if v_prof.followers < 1000 then raise exception 'You need at least 1,000 followers to claim offers'; end if;
   end if;
-  if v_prof.handle is null or v_prof.handle = '' then raise exception 'Add your social handle to your profile first'; end if;
-  if v_prof.followers < 1000 then raise exception 'You need at least 1,000 followers to claim offers'; end if;
 
   select * into v_offer from public.offers where id = p_offer_id for update;
   if not found or not v_offer.active then raise exception 'This offer is no longer available'; end if;
   select * into v_biz from public.businesses where id = v_offer.business_id;
   if v_biz.paused then raise exception 'This offer is no longer available'; end if;
-  if exists (select 1 from public.blocks b where b.business_id = v_biz.id and b.creator_id = v_uid) then
+  if not v_admin and exists (select 1 from public.blocks b where b.business_id = v_biz.id and b.creator_id = v_uid) then
     raise exception 'This offer is not available to you';
   end if;
 
   if v_offer.package is not null then
-    -- the item for the highest follower level this creator reaches
+    -- the item for the highest follower level this creator reaches (an admin below every level gets the lowest one)
     select e.value into v_reward from jsonb_each(v_offer.rewards) e
      where e.key::int <= v_prof.tier order by e.key::int desc limit 1;
+    if v_reward is null and v_admin then
+      select e.value into v_reward from jsonb_each(v_offer.rewards) e order by e.key::int limit 1;
+    end if;
     if v_reward is null then raise exception 'This offer needs more followers than you have'; end if;
     v_comp := (v_reward ->> 'cents')::int;
     v_item := v_reward ->> 'item';
     select coalesce(max(r.fee_cents), 0) into v_fee from public.rate_card r where r.package = v_offer.package and r.tier = v_prof.tier;
   else
-    if v_prof.followers < v_offer.min_followers then raise exception 'This offer needs % followers or more', v_offer.min_followers; end if;
+    if not v_admin and v_prof.followers < v_offer.min_followers then raise exception 'This offer needs % followers or more', v_offer.min_followers; end if;
     v_comp := v_offer.comp_cents;
   end if;
 
-  if v_offer.spots_claimed >= v_offer.spots_total then raise exception 'All spots are taken'; end if;
-
-  if not exists (select 1 from public.claims c where c.creator_id = v_uid and c.status = 'approved')
-     and exists (select 1 from public.claims c where c.creator_id = v_uid and c.status in ('booked','redeemed','submitted','changes_requested')) then
-    raise exception 'Finish your first visit and get the post approved before claiming another';
-  end if;
-  if exists (select 1 from public.claims c where c.business_id = v_biz.id and c.creator_id = v_uid
-             and c.status not in ('cancelled','expired') and c.visit_at > now() - interval '30 days') then
-    raise exception 'You can claim at the same restaurant once every 30 days';
+  if not v_admin then
+    if v_offer.spots_claimed >= v_offer.spots_total then raise exception 'All spots are taken'; end if;
+    if not exists (select 1 from public.claims c where c.creator_id = v_uid and c.status = 'approved')
+       and exists (select 1 from public.claims c where c.creator_id = v_uid and c.status in ('booked','redeemed','submitted','changes_requested')) then
+      raise exception 'Finish your first visit and get the post approved before claiming another';
+    end if;
+    if exists (select 1 from public.claims c where c.business_id = v_biz.id and c.creator_id = v_uid
+               and c.status not in ('cancelled','expired') and c.visit_at > now() - interval '30 days') then
+      raise exception 'You can claim at the same restaurant once every 30 days';
+    end if;
   end if;
 
   loop
@@ -679,7 +688,7 @@ begin
   update public.offers set spots_claimed = spots_claimed + 1 where id = v_offer.id;
   perform set_config('comped.internal', '0', true);
   return v_claim;
-end $function$
+end $function$;
 ;
 
 CREATE OR REPLACE FUNCTION public.contact_support(p_body text)
@@ -961,6 +970,25 @@ begin
   if p_user is null then return; end if;
   insert into public.notifications (user_id, title, body, link) values (p_user, left(p_title, 120), left(coalesce(p_body, ''), 300), coalesce(p_link, ''));
 end $function$
+
+create or replace function public.admin_checkin_token(p_business uuid)
+ returns text
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_token text;
+begin
+  if not exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin) then
+    raise exception 'Only admins can do this';
+  end if;
+  if not exists (select 1 from public.businesses b where b.id = p_business) then raise exception 'No such restaurant'; end if;
+  insert into public.business_checkin (business_id, token)
+  values (p_business, replace(gen_random_uuid()::text, '-', ''))
+  on conflict (business_id) do nothing;
+  select t.token into v_token from public.business_checkin t where t.business_id = p_business;
+  return v_token;
+end $function$;
 ;
 
 CREATE OR REPLACE FUNCTION public.on_claim_change()
@@ -1309,6 +1337,8 @@ revoke all on function log_follower_code(text) from public, anon, authenticated;
 grant execute on function log_follower_code(text) to authenticated;
 revoke all on function my_checkin_token() from public, anon, authenticated;
 grant execute on function my_checkin_token() to authenticated;
+revoke all on function admin_checkin_token(uuid) from public, anon, authenticated;
+grant execute on function admin_checkin_token(uuid) to authenticated;
 revoke all on function mark_no_show(uuid) from public, anon, authenticated;
 grant execute on function mark_no_show(uuid) to authenticated;
 revoke all on function mark_notifications_read() from public, anon, authenticated;
