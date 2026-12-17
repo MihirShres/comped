@@ -208,7 +208,7 @@ export default function App() {
     );
   }
 
-  if (!profile.handle && !skipped) {
+  if (!profile.handle && !skipped && !admin) {
     return (
       <div className="app">
         <Routes>
