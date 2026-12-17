@@ -4,7 +4,6 @@ import qrcode from 'qrcode-generator';
 import { supabase, errMsg } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Spinner } from '../../ui';
-import { inkOn, safeColor } from '../../components/business/shared';
 
 // The QR code as an SVG, drawn from the library's grid of dark squares.
 function QrSvg({ text }: { text: string }) {
@@ -39,8 +38,6 @@ export default function TableCard() {
   }, [business]);
   if (!business) return null;
   const checkinUrl = token ? window.location.origin + import.meta.env.BASE_URL + 'checkin/' + token : null;
-  const color = safeColor(business.brand_color);
-  const ink = inkOn(color);
 
   return (
     <div className="page biz-print-page">
@@ -49,12 +46,12 @@ export default function TableCard() {
       <p className="muted small biz-no-print">Creators pick your offer in the Shake On It app and scan this when they order. Their phone then shows a green pass with the free item, so staff have nothing to enter. Print it and keep it where people order, or show it from this screen. It only works inside the app for a signed-in creator, and only while your offer has spots left. A creator who has never heard of Shake On It can scan it with their phone camera and sign up on the spot.</p>
       <ErrorNote msg={error} />
       <div className="biz-table-card biz-qr-card">
-        <div className="biz-tc-top" style={{ background: color, color: ink }}>
+        <div className="biz-tc-top">
           <div className="biz-tc-name">{business.name}</div>
-          <div className="biz-tc-ask">Shake On It creators</div>
-          <div className="biz-tc-tell">Scan to check in</div>
+          <div className="biz-tc-ask">Scan to check in</div>
+          <div className="biz-tc-tell">For Shake On It creators</div>
         </div>
-        <div className="biz-tc-body" style={{ borderColor: color }}>
+        <div className="biz-tc-body">
           {checkinUrl ? <QrSvg text={checkinUrl} /> : !error && <Spinner />}
           <div className="biz-tc-label">Open the offer in Shake On It, tap Scan to get it now, then show your server the pass.</div>
           <div className="biz-tc-new">
@@ -75,7 +72,7 @@ export default function TableCard() {
 
       <div className="biz-no-print stack">
         <button type="button" className="btn dark" onClick={() => window.print()}>Print</button>
-        <p className="small muted">Printing uses your browser's print dialog. Turn on “Background graphics” there if the color block prints white. The name and color come from your <Link className="inline-link" to="/settings">business settings</Link>.</p>
+        <p className="small muted">Printing uses your browser's print dialog. Turn on “Background graphics” there if the green block prints white. The name comes from your <Link className="inline-link" to="/settings">business settings</Link>.</p>
         <Link className="link-btn" to="/staff-guide">Open the staff guide</Link>
       </div>
     </div>
