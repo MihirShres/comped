@@ -250,7 +250,7 @@ export default function App() {
         <Route path="/join" element={<Navigate to="/" replace />} />
           <Route path="*" element={<NotFound />} />
       </Routes>
-      <TabBar role="creator" admin={admin} />
+      <TabBar role="creator" admin={admin} dot={!profile.handle && !admin ? '/profile' : undefined} />
       <Tour role="creator" userId={profile.id} admin={admin} />
     </div>
   );

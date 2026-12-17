@@ -212,7 +212,8 @@ export default function OfferDetail() {
           <p className="small muted">No reservation needed. Walk in on a day above. When you order, tap the button below and scan the restaurant’s Shake On It QR code. That claims the offer and turns your phone into a pass to show your server. It also starts your {offer.post_window_hours} hours to post, so only scan once you are there.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
           {!eligible && <p className="note warn">This offer needs more followers than you have.</p>}
-          {tooSmall && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
+          {tooSmall && profile?.handle && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
+          {tooSmall && !profile?.handle && <p className="small muted">To claim, <Link className="inline-link" to="/profile">add your Instagram or TikTok handle</Link> first.</p>}
           {blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">

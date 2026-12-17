@@ -477,6 +477,7 @@ a.creator-head { text-decoration: none; }
 .tab svg { flex: none; }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab::before { content: ''; position: absolute; top: -1px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--brand); opacity: 0; transform: scaleX(0.4); transition: opacity var(--med) ease, transform var(--med) var(--ease); }
+.tab-dot { position: absolute; top: 7px; left: 50%; margin-left: 8px; width: 9px; height: 9px; border-radius: var(--r-full); background: #B4322A; box-shadow: 0 0 0 2px var(--white); }
 .tab.active { color: var(--brand); font-weight: 600; }
 .tab.active::before { opacity: 1; transform: none; }
 .tab:focus-visible { outline-offset: -4px; border-radius: var(--r-md); }

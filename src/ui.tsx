@@ -78,7 +78,8 @@ const Icon = {
   ),
 };
 
-export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; admin?: boolean }) {
+// `dot` is the path of a tab that should carry a small reminder dot (e.g. Profile when it still needs a handle).
+export function TabBar({ role, admin = false, dot }: { role: 'creator' | 'business'; admin?: boolean; dot?: string }) {
   const base =
     role === 'creator'
       ? [
@@ -100,6 +101,7 @@ export function TabBar({ role, admin = false }: { role: 'creator' | 'business'; 
         <NavLink key={t.to} to={t.to} end={'end' in t ? t.end : undefined} data-tour={t.tour} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>
           {t.icon}
           <span>{t.label}</span>
+          {dot === t.to && <><i className="tab-dot" aria-hidden="true" /><span className="sr-only">, needs your handle</span></>}
         </NavLink>
       ))}
     </nav>

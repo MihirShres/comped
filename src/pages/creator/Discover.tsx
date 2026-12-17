@@ -216,9 +216,6 @@ export default function Discover() {
       {!!profile?.handle && profile.followers < MIN_FOLLOWERS && (
         <Link to="/profile" className="note warn">You need at least 1,000 followers to claim offers. Update your follower count on your profile when you get there.</Link>
       )}
-      {!profile?.handle && (
-        <Link to="/profile" className="banner">Add your Instagram or TikTok handle to start claiming offers →</Link>
-      )}
 
       {(due || booked) && (
         <section className="cr-next" aria-label="Your next visit">
