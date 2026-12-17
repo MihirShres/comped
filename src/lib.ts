@@ -61,6 +61,8 @@ export interface Business {
   rating_avg: number | null;
   rating_count: number;
   verified: boolean;
+  lat: number | null;       // map position, from the picked address; null = not on the map
+  lng: number | null;
 }
 
 export const safePhoto = (url: string | null | undefined) => (url && (url.startsWith('https://') || (DEMO && url.startsWith('data:image/'))) ? url : null);

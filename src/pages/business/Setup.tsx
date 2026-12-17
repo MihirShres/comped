@@ -5,7 +5,7 @@ import { useAuth } from '../../auth';
 import { ErrorNote, Header, InstallHint } from '../../ui';
 import { startTour } from '../../tour';
 import { CreatorsEyeCard } from '../../components/business/shared';
-import AddressInput from '../../components/business/AddressInput';
+import AddressInput, { findSpot, type Hit } from '../../components/business/AddressInput';
 
 // New restaurants get the brand green. The color picker was removed: it only tinted the initials badge.
 const DEFAULT_COLOR = '#1E4D3B';
@@ -27,6 +27,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
   const [category, setCategory] = useState('Restaurant');
   const [neighborhood, setNeighborhood] = useState('');
   const [address, setAddress] = useState('');
+  const [spot, setSpot] = useState<{ lat: number; lng: number } | null>(null); // where the address is on the map
   const [ig, setIg] = useState('');
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [budget, setBudget] = useState('500');
@@ -47,6 +48,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     setCategory(business.category);
     setNeighborhood(business.neighborhood);
     setAddress(business.address);
+    setSpot(business.lat != null && business.lng != null ? { lat: business.lat, lng: business.lng } : null);
     setIg(business.instagram_handle);
     setColor(business.brand_color);
     setBudget(String(Math.round(business.monthly_budget_cents / 100)));
@@ -71,6 +73,8 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     save(e);
   }
 
+  const pickAddress = (h: Hit) => { setNeighborhood(h.area); setSpot(h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : null); };
+
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!profile) return;
@@ -80,11 +84,15 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     const site = website.trim() ? (/^https:\/\//i.test(website.trim()) ? website.trim() : 'https://' + website.trim().replace(/^http:\/\//i, '')) : '';
     setBusy(true);
     setError(null);
+    // The map needs a position. If the address was typed, not picked, look it up once here.
+    const at = spot ?? await findSpot(address.trim());
     const row = {
       name: name.trim(),
       category,
       neighborhood: areaOf(address, neighborhood),
       address: address.trim(),
+      lat: at?.lat ?? null,
+      lng: at?.lng ?? null,
       instagram_handle: ig.trim().replace(/^@/, ''),
       brand_color: color,
       monthly_budget_cents: Math.max(0, Math.round(parseFloat(budget || '0') * 100)),
@@ -155,7 +163,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <>
               <h1 className="biz-wiz-q">Where is it?</h1>
               <label className="field"><span>Street address</span>
-                <AddressInput className="biz-big-input" value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); }} onPick={(h) => setNeighborhood(h.area)} autoFocus />
+                <AddressInput className="biz-big-input" value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); setSpot(null); }} onPick={pickAddress} autoFocus />
               </label>
               <p className="small muted">Start typing and pick your address from the list. If it isn’t there, just type it in full.</p>
             </>
@@ -198,7 +206,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <summary>Name, address and Instagram</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
-            <label className="field"><span>Street address</span><AddressInput value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); }} onPick={(h) => setNeighborhood(h.area)} /></label>
+            <label className="field"><span>Street address</span><AddressInput value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); setSpot(null); }} onPick={pickAddress} /></label>
             <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
             <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #shakeonit”.</p>
           </div>

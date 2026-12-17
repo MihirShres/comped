@@ -172,3 +172,50 @@
 .social-links { display: grid; gap: var(--s-3); }
 .social-row { gap: var(--s-3); align-items: center; }
 .social-row .btn { min-height: 44px; flex: none; }
+
+/* Discover: List / Map switch */
+.cr-view { width: auto; }
+.cr-view button { min-width: 52px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.cr-view svg { flex: none; display: none; }
+@media (min-width: 410px) { .cr-view svg { display: block; } .cr-view button { padding: 0 12px; } }
+
+/* Discover: map. The page becomes one fixed screen: header on top, map fills the rest above the tab bar. */
+.cr-map-page { height: calc(100dvh - var(--cr-top, 0px) - var(--tab-h) - env(safe-area-inset-bottom)); padding-bottom: 0; gap: 12px; overflow: hidden; }
+.cr-map-page .header { flex: none; }
+.cr-map { position: relative; flex: 1; min-height: 0; margin: 0 calc(var(--gutter) * -1); background: #F1EFEA; border-top: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.cr-map > .cr-map-canvas { position: absolute; inset: 0; }
+.cr-map .maplibregl-ctrl-attrib { font-size: 10px; }
+
+.cr-pin { position: relative; display: block; padding: 0 0 7px; background: none; border: none; cursor: pointer; }
+.cr-pin span { display: block; max-width: 168px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #FFF; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1; padding: 9px 12px; border-radius: 999px; border: 1px solid rgba(22, 19, 15, 0.08); box-shadow: 0 1px 3px rgba(22, 19, 15, 0.18), 0 6px 14px rgba(22, 19, 15, 0.12); }
+.cr-pin::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 10px; height: 10px; margin-left: -5px; background: #FFF; transform: rotate(45deg); border-radius: 0 0 2px 0; box-shadow: 3px 3px 4px rgba(22, 19, 15, 0.08); }
+.cr-pin::before { content: ''; position: absolute; inset: -6px -2px 0; } /* 44px tap area */
+.cr-pin.on { z-index: 3; }
+.cr-pin.on span { background: var(--brand); color: #FFF; border-color: var(--brand); font-size: 14px; }
+.cr-pin.on::after { background: var(--brand); }
+.maplibregl-marker:has(.cr-pin.on), .cr-pin.on.maplibregl-marker { z-index: 3; }
+
+.cr-me { width: 22px; height: 22px; border-radius: 50%; background: #2F6FEB; border: 4px solid #FFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), 0 0 0 22px rgba(47, 111, 235, 0.14); }
+
+.cr-map-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0; min-height: 44px; max-width: calc(100% - 32px); display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border: none; border-radius: 22px; background: var(--ink); color: #FFF; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 6px rgba(22, 19, 15, 0.2), 0 10px 24px rgba(22, 19, 15, 0.18); }
+.cr-map-pill.quiet { background: #FFF; color: var(--ink); min-height: 40px; white-space: normal; text-align: center; line-height: 1.25; padding: 8px 16px; width: max-content; }
+.cr-map-fab { position: absolute; right: 14px; top: 68px; z-index: 4; width: 46px; height: 46px; border-radius: 50%; border: none; background: #FFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(22, 19, 15, 0.18), 0 6px 14px rgba(22, 19, 15, 0.12); }
+.cr-map-fab.busy svg { animation: cr-pulse 900ms ease-in-out infinite; }
+@keyframes cr-pulse { 50% { opacity: 0.35; } }
+.cr-map-empty { position: absolute; left: 16px; right: 16px; bottom: 40px; z-index: 4; margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF; font-size: 14px; text-align: center; box-shadow: var(--shadow-2); }
+
+.cr-map-card { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 5; display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 20px; background: #FFF; box-shadow: var(--shadow-3); animation: cr-card-up 220ms ease-out both; }
+@keyframes cr-card-up { from { opacity: 0; transform: translateY(16px); } }
+.cr-map-card .thumb, .cr-map-card .logo { flex: none; border-radius: 14px; }
+.cr-map-card-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cr-map-card-title { font-size: 16px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-map-card-meta { font-size: 13px; color: var(--muted); }
+.cr-map-card-get { font-size: 13px; font-weight: 600; color: var(--brand); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cr-map-card .cr-tag { margin-top: 4px; white-space: normal; }
+
+.cr-map-scrim { position: absolute; inset: 0; z-index: 6; background: rgba(22, 19, 15, 0.42); }
+.cr-map-ask { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 24px 16px; border-radius: 24px 24px 0 0; background: #FFF; text-align: center; animation: cr-card-up 220ms ease-out both; }
+.cr-map-ask-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; }
+.cr-map-ask h2 { font-size: 22px; letter-spacing: -0.3px; }
+.cr-map-ask p { margin: 0 0 6px; font-size: 15px; color: #4F4A43; }
+.cr-map-ask .btn + .btn { min-height: 44px; }

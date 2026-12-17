@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, money, expiresLabel, offerComp, offerOpenTo, MIN_FOLLOWERS, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
@@ -6,6 +6,9 @@ import { Bell, Cover, Empty, ErrorNote, InstallHint, Logo, Rating, Spinner, Thum
 import { fmtLeft, readRecent, useNow } from '../../components/creator/shared';
 
 type Sort = 'new' | 'comp' | 'rating';
+
+// The map and its drawing library load only when someone switches to it.
+const OfferMap = lazy(() => import('../../components/creator/OfferMap'));
 
 const spotsLeft = (o: Offer) => o.spots_total - o.spots_claimed;
 // Tags only go on real listings: a sample can't be booked, so it can't be "almost gone".
@@ -62,6 +65,14 @@ export default function Discover() {
   const [sort, setSort] = useState<Sort>('new');
   const [hood, setHood] = useState('');
   const [todayOnly, setTodayOnly] = useState(false);
+  const [view, setView] = useState<'list' | 'map'>('list');
+  const page = useRef<HTMLDivElement>(null);
+  // The map page is one fixed screen. Tell the styles how far down it starts, so it ends at the tab bar.
+  useLayoutEffect(() => {
+    if (view !== 'map' || !page.current) return;
+    window.scrollTo(0, 0);
+    page.current.style.setProperty('--cr-top', `${Math.max(0, Math.round(page.current.getBoundingClientRect().top))}px`);
+  }, [view]);
   const [mine, setMine] = useState<Claim[]>([]);
   const [recentIds] = useState<string[]>(() => readRecent());
   const now = useNow();
@@ -141,14 +152,26 @@ export default function Discover() {
   const dueLeft = dueAt ? fmtLeft(dueAt.getTime() - now) : null;
 
   return (
-    <div className="page">
+    <div ref={page} className={'page' + (view === 'map' ? ' cr-map-page' : '')}>
       <header className="header">
         <div className="header-row">
           <div>
             <div className="kicker">Hi {profile?.full_name.split(' ')[0] || 'there'}{profile?.city ? ` · ${profile.city}` : ''}</div>
             <h1>Discover</h1>
           </div>
-          <Bell />
+          <div className="header-actions">
+            <div className="segmented cr-view" role="group" aria-label="Show offers as">
+              <button type="button" className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+                List
+              </button>
+              <button type="button" className={view === 'map' ? 'on' : ''} aria-pressed={view === 'map'} onClick={() => setView('map')}>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4L15 6.5 9 4Z" /><path d="M9 4v13.5M15 6.5V20" /></svg>
+                Map
+              </button>
+            </div>
+            <Bell />
+          </div>
         </div>
         <label className="search">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B655C" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -162,7 +185,7 @@ export default function Discover() {
             ))}
           </div>
         )}
-        {offers !== null && offers.length > 0 && (
+        {view === 'list' && offers !== null && offers.length > 0 && (
           <div className="cr-filters">
             {hoods.length > 1 && (
               <label className="cr-select">
@@ -181,6 +204,11 @@ export default function Discover() {
         )}
       </header>
 
+      {view === 'map' ? (
+        <Suspense fallback={<div className="cr-map"><Spinner /></div>}>
+          <OfferMap offers={shown} tier={tier} />
+        </Suspense>
+      ) : (<>
       {profile?.status === 'suspended' && (
         <Link to="/profile" className="note warn">Your account is suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''}. You can browse but not claim.</Link>
       )}
@@ -322,6 +350,7 @@ export default function Discover() {
         <strong>Don’t see your favorite spot?</strong>
         <span className="muted small">Request it. We invite the most-requested restaurants first. →</span>
       </Link>
+      </>)}
     </div>
   );
 }

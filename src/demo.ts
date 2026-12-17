@@ -39,11 +39,15 @@ const prof = (id: string, full_name: string, handle: string, platform: string, f
   created_at: ago(40 * D), agreed_at: ago(40 * D), ...extra,
 });
 
+// Made-up map spots for the sample places, same as migration 0014.
+const SPOTS = [[33.4925, -111.9257], [33.4237, -111.94], [33.4218, -111.9285], [33.4278, -111.9412], [33.4148, -111.919], [33.408, -111.9262], [33.3528, -111.789], [33.466, -111.9262]];
+
 const biz = (n: number, name: string, category: string, neighborhood: string, brand_color: string, description: string, hours: string, menu: string, ig: string): Row => ({
   id: 'b' + n, owner_id: n === 1 ? OWNER_ID : 'owner' + n, name, category, neighborhood, address: '', instagram_handle: ig, brand_color,
   monthly_budget_cents: 40000, is_demo: true, photo_url: art(brand_color, n), description, follower_perk: n === 1 ? 'Free horchata' : '', paused: false, hours,
   website: '', menu_highlights: menu, gallery: [art(brand_color, n), art(brand_color, n + 1), art(brand_color, n + 2)], rating_avg: 4.6 + (n % 4) / 10, rating_count: 3 + n,
   verified: false, created_at: ago(20 * D),
+  lat: SPOTS[n - 1]?.[0] ?? null, lng: SPOTS[n - 1]?.[1] ?? null,
 });
 
 const offer = (n: number, pkg: string, deliverables: string, spots: number, claimed: number, days: number[], notes: string, r: [string, number][]): Row => ({

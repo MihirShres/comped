@@ -46,7 +46,9 @@ create table public.businesses (
   gallery text[] not null default '{}'::text[],
   rating_avg numeric(3,2),
   rating_count integer not null default 0,
-  verified boolean not null default false
+  verified boolean not null default false,
+  lat double precision,
+  lng double precision
 );
 
 create table public.claims (
@@ -237,6 +239,7 @@ alter table public.profiles add constraint profiles_promo_code_key UNIQUE (promo
 alter table public.businesses add constraint businesses_brand_color_check CHECK ((brand_color ~ '^#[0-9A-Fa-f]{6}$'::text));
 alter table public.businesses add constraint businesses_description_check CHECK ((char_length(description) <= 300));
 alter table public.businesses add constraint businesses_follower_perk_check CHECK ((char_length(follower_perk) <= 80));
+alter table public.businesses add constraint businesses_lat_lng_check CHECK ((((lat IS NULL) AND (lng IS NULL)) OR (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision)) AND ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision)))));
 alter table public.businesses add constraint businesses_hours_check CHECK ((char_length(hours) <= 200));
 alter table public.businesses add constraint businesses_menu_highlights_check CHECK ((char_length(menu_highlights) <= 400));
 alter table public.businesses add constraint businesses_monthly_budget_cents_check CHECK ((monthly_budget_cents >= 0));
