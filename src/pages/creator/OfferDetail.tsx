@@ -44,6 +44,8 @@ export default function OfferDetail() {
   // In the preview the button always opens the price screen for a non-member, even on a sample place
   // or when the account can't claim yet, so the founders can see it. Claiming itself still checks everything.
   const needsPay = payPreview() && !membership.canClaim;
+  // Admin accounts skip every claim limit so the founders can test (the database allows it too, migration 0015).
+  const admin = !!profile?.is_admin;
 
   useEffect(() => {
     if (!offer) return;
@@ -217,14 +219,15 @@ export default function OfferDetail() {
           </div>
           <p className="small muted">No reservation needed. Walk in on a day above. When you order, tap the button below and scan the restaurant’s Shake On It QR code. That claims the offer and turns your phone into a pass to show your server. It also starts your {offer.post_window_hours} hours to post, so only scan once you are there.</p>
           <p className="muted small">{left} of {offer.spots_total} creator spots left</p>
-          {!eligible && <p className="note warn">This offer needs more followers than you have.</p>}
-          {tooSmall && profile?.handle && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
-          {tooSmall && !profile?.handle && <p className="small muted">To claim, <Link className="inline-link" to="/profile">add your Instagram or TikTok handle</Link> first.</p>}
-          {blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
+          {!admin && !eligible && <p className="note warn">This offer needs more followers than you have.</p>}
+          {!admin && tooSmall && profile?.handle && <p className="note warn">You need at least 1,000 followers to claim offers.</p>}
+          {!admin && tooSmall && !profile?.handle && <p className="small muted">To claim, <Link className="inline-link" to="/profile">add your Instagram or TikTok handle</Link> first.</p>}
+          {!admin && blocked && <p className="note warn">Your account can't claim offers right now. See your profile.</p>}
+          {admin && <p className="note">Admin account: the follower, sample place and 30-day limits are off for you so you can test.</p>}
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
-            <button className="btn dark" disabled={!needsPay && (left <= 0 || b.is_demo || !eligible || blocked || tooSmall)} onClick={() => nav(needsPay ? `/membership?offer=${offer.id}` : `/scan?offer=${offer.id}`)}>
+            <button className="btn dark" disabled={!needsPay && !admin && (left <= 0 || b.is_demo || !eligible || blocked || tooSmall)} onClick={() => nav(needsPay ? `/membership?offer=${offer.id}` : `/scan?offer=${offer.id}`)}>
               I’m here. Scan to get it now
             </button>
           </div>

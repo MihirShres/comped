@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import jsQR from 'jsqr';
 import { supabase, errMsg, type Claim } from '../../lib';
 import { DEMO } from '../../demo';
+import { useAuth } from '../../auth';
 import { ErrorNote, Header, Spinner } from '../../ui';
 
 // The restaurant's QR code holds a link that ends in /checkin/<token>.
@@ -28,6 +29,17 @@ export default function Scan() {
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const { profile } = useAuth();
+  // Admins can stand in for the scan, since the sample places have no printed QR card.
+  const adminScan = async () => {
+    if (!offerId) return;
+    setError(null);
+    const { data: o } = await supabase.from('offers').select('business_id').eq('id', offerId).maybeSingle();
+    if (!o) return setError('This offer is no longer available');
+    const { data, error } = await supabase.rpc('admin_checkin_token', { p_business: (o as { business_id: string }).business_id });
+    if (error) return setError(errMsg(error));
+    checkIn(data as unknown as string);
+  };
 
   const checkIn = useCallback(async (token: string) => {
     if (busyRef.current) return;
@@ -164,6 +176,9 @@ export default function Scan() {
             <li>Your phone turns into a pass. Show it to your server.</li>
           </ol>
           <p className="small muted">Scanning starts your 48 hours to post, so only scan once you are at the restaurant.</p>
+          {profile?.is_admin && offerId && (
+            <button type="button" className="btn secondary" onClick={adminScan}>Admin: skip the scan and check in</button>
+          )}
         </>
       )}
     </div>
