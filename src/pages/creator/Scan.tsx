@@ -43,7 +43,7 @@ export default function Scan() {
       const msg = error ? errMsg(error) : 'Something went wrong. Try again.';
       // No offer picked yet: the code was scanned outside an offer page.
       setError(!offerId && /^Claim an offer at /.test(msg)
-        ? 'Pick what you want first. Open this restaurant’s offer in On the House, tap “I’m here. Scan to get it now”, and scan the code from there.'
+        ? 'Pick what you want first. Open this restaurant’s offer in Shake On It, tap “I’m here. Scan to get it now”, and scan the code from there.'
         : msg);
       return;
     }
@@ -55,7 +55,7 @@ export default function Scan() {
     if (!linkToken) return;
     const t = tokenFrom('/checkin/' + linkToken);
     if (t) checkIn(t);
-    else { setChecking(false); setError('That is not a On the House check-in code.'); }
+    else { setChecking(false); setError('That is not a Shake On It check-in code.'); }
   }, [linkToken, checkIn]);
 
   // Camera on, and look for a QR code a few times a second.
@@ -81,7 +81,7 @@ export default function Scan() {
         if (found?.data) {
           const t = tokenFrom(found.data);
           if (t) { checkIn(t); return; }
-          setHint('That QR code is not a On the House check-in code. Look for the On the House card at the counter or on the table.');
+          setHint('That QR code is not a Shake On It check-in code. Look for the Shake On It card at the counter or on the table.');
         }
       }
       timer = window.setTimeout(tick, 180);
@@ -126,7 +126,7 @@ export default function Scan() {
 
   return (
     <div className="page">
-      <Header title={offerId ? 'Scan to get it' : 'Check in'} back={offerId ? `/offer/${offerId}` : '/visits'} kicker="Scan the restaurant's On the House QR code" />
+      <Header title={offerId ? 'Scan to get it' : 'Check in'} back={offerId ? `/offer/${offerId}` : '/visits'} kicker="Scan the restaurant's Shake On It QR code" />
       {error ? (
         <div className="stack">
           <ErrorNote msg={error} />
@@ -144,10 +144,10 @@ export default function Scan() {
         <>
           {cam === 'blocked' || cam === 'none' ? (
             <div className="note warn" role="alert">
-              <strong>{cam === 'blocked' ? 'On the House can’t use the camera.' : 'No camera found on this device.'}</strong>{' '}
+              <strong>{cam === 'blocked' ? 'Shake On It can’t use the camera.' : 'No camera found on this device.'}</strong>{' '}
               {cam === 'blocked'
                 ? 'Allow camera access for this site in your browser settings, then try again. Or open your phone’s own camera app and point it at the code.'
-                : 'Open On the House on your phone, or point your phone’s own camera app at the code.'}
+                : 'Open Shake On It on your phone, or point your phone’s own camera app at the code.'}
             </div>
           ) : (
             <div className="cr-scan">
@@ -159,7 +159,7 @@ export default function Scan() {
           {(cam === 'blocked' || cam === 'none') && <button type="button" className="btn dark" onClick={again}>Try again</button>}
           {hint && <p className="note warn" role="status">{hint}</p>}
           <ol className="rules tight">
-            <li>Find the On the House card at the counter or on your table.</li>
+            <li>Find the Shake On It card at the counter or on your table.</li>
             <li>Point the camera at its QR code when you order.{offerId ? ' That claims the offer.' : ''}</li>
             <li>Your phone turns into a pass. Show it to your server.</li>
           </ol>

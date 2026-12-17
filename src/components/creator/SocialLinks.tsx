@@ -12,10 +12,10 @@ const NAME: Record<Platform, string> = { instagram: 'Instagram', tiktok: 'TikTok
 const LINK_ERRORS: Record<string, string> = {
   cancelled: 'Nothing was linked because the sign-in was cancelled.',
   expired: 'That took too long. Try linking again.',
-  already_linked: 'That account is already linked to another On the House account.',
+  already_linked: 'That account is already linked to another Shake On It account.',
   failed: 'The account could not be linked. Try again.',
-  low_activity: 'That account can’t be linked. The views and likes on its posts are too low for its follower count, so On the House can’t verify the followers.',
-  few_posts: 'That account can’t be linked yet. It needs at least 3 public posts so On the House can check it.',
+  low_activity: 'That account can’t be linked. The views and likes on its posts are too low for its follower count, so Shake On It can’t verify the followers.',
+  few_posts: 'That account can’t be linked yet. It needs at least 3 public posts so Shake On It can check it.',
 };
 
 // Which platforms have their keys set on the server. Until then the row says it is not open yet.
@@ -49,7 +49,7 @@ export function useSocialAccounts(creatorId: string | undefined) {
   return { accounts, reload: () => setTick((t) => t + 1) };
 }
 
-// Card on the creator profile and setup screen: link TikTok and Instagram so On the House reads the handle and follower count itself.
+// Card on the creator profile and setup screen: link TikTok and Instagram so Shake On It reads the handle and follower count itself.
 export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; reload: () => void }) {
   const { refresh } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -107,7 +107,7 @@ export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; r
   return (
     <div className="card pad social-links">
       <strong>Link your accounts</strong>
-      <p className="small muted">Link your TikTok or Instagram and On the House reads your handle, follower count and the views and likes on your recent posts straight from the platform, and checks that the followers are real. On the House can’t post, message or change anything on your account.</p>
+      <p className="small muted">Link your TikTok or Instagram and Shake On It reads your handle, follower count and the views and likes on your recent posts straight from the platform, and checks that the followers are real. Shake On It can’t post, message or change anything on your account.</p>
       {platforms.map((p) => {
         const a = accounts.find((x) => x.platform === p);
         return (

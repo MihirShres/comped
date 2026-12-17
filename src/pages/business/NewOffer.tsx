@@ -278,7 +278,7 @@ export default function NewOffer() {
                 <p className="small muted">The photo and name come from <Link className="inline-link" to="/settings">Settings</Link>.</p>
               </div>
             </details>
-            <p className="small muted">Creators post within 48 hours of eating. Restaurants don’t pay On the House. Creators pay a {CREATOR_PRICE} membership after a free first month, which isn’t being charged yet.</p>
+            <p className="small muted">Creators post within 48 hours of eating. Restaurants don’t pay Shake On It. Creators pay a {CREATOR_PRICE} membership after a free first month, which isn’t being charged yet.</p>
           </>
         )}
 

@@ -40,25 +40,25 @@ export default function Guide() {
           <li><strong>Post inside 48 hours.</strong> The clock starts when you scan the restaurant’s QR code to check in. Your visit page shows the time left.</li>
           <li><strong>Leave it up for 30 days.</strong></li>
         </ol>
-        <p className="note">On the House checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
+        <p className="note">Shake On It checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
       </section>
 
       <section id="disclosure" className="cr-guide-sec">
         <h2 className="section-title">The disclosure rule</h2>
         <p className="body-text">Your followers have to be able to tell the meal was free before they read anything else. Three things, every time:</p>
         <ul className="cr-checklist">
-          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #onthehouse”.</span></li>
+          <li><Tick ok /><span>The caption starts with “Free meal from @restaurant #ad #goshakeonit”.</span></li>
           <li><Tick ok /><span>The video says or shows that the meal was free.</span></li>
           <li><Tick ok /><span>Each Story has the disclosure on screen and tags the restaurant.</span></li>
         </ul>
         <div className="cr-examples">
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example that passes</div>
-            <p>“Free meal from @saguarotaqueria #ad #onthehouse. The birria tacos are the order here.”</p>
+            <p>“Free meal from @saguarotaqueria #ad #goshakeonit. The birria tacos are the order here.”</p>
           </div>
           <div className="cr-example good">
             <div className="cr-example-head"><Tick ok /> Example Story that passes</div>
-            <p>A clip of the food with “Free meal #ad #onthehouse” as on-screen text and @saguarotaqueria tagged.</p>
+            <p>A clip of the food with “Free meal #ad #goshakeonit” as on-screen text and @saguarotaqueria tagged.</p>
           </div>
           <div className="cr-example bad">
             <div className="cr-example-head"><Tick ok={false} /> Example that gets sent back</div>
@@ -89,11 +89,11 @@ export default function Guide() {
         <h2 className="section-title">At the restaurant</h2>
         <ul className="rules">
           <li>Go on a day the offer allows. You claim the offer at the restaurant, so there is nothing to book.</li>
-          <li>Open the offer, scan the restaurant’s On the House QR code and show your server the pass when you order, not when the bill comes.</li>
+          <li>Open the offer, scan the restaurant’s Shake On It QR code and show your server the pass when you order, not when the bill comes.</li>
           <li>Tip on the full bill, not on what is left after the free item comes off.</li>
           <li>Ask before filming staff or other guests, and keep lights and tripods out of the way.</li>
           <li>Tell them about allergies before you order.</li>
-          <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to On the House from the visit page.</li>
+          <li>If something goes wrong with the food or service, tell the restaurant in messages first. You can report a problem to Shake On It from the visit page.</li>
         </ul>
       </section>
 
@@ -111,7 +111,7 @@ export default function Guide() {
       </section>
 
       <Link className="btn dark" to="/">Browse offers</Link>
-      <Link className="link-btn center-text" to="/account">Still stuck? Contact On the House</Link>
+      <Link className="link-btn center-text" to="/account">Still stuck? Contact Shake On It</Link>
     </div>
   );
 }

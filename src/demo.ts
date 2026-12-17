@@ -146,7 +146,7 @@ const listeners = new Set<(evt: string, s: unknown) => void>();
 const roleListeners = new Set<(r: DemoRole) => void>();
 const uid = () => (role === 'creator' ? CREATOR_ID : role === 'business' ? ownerId : null);
 const myBiz = () => db.businesses.find((b) => b.owner_id === ownerId)?.id;
-const session = () => (uid() ? { user: { id: uid(), email: 'sample@onthehouseapp.com' } } : null);
+const session = () => (uid() ? { user: { id: uid(), email: 'sample@example.com' } } : null);
 export const demoRole = () => role;
 export const onDemoRole = (fn: (r: DemoRole) => void) => { roleListeners.add(fn); return () => { roleListeners.delete(fn); }; };
 export function setDemoRole(r: DemoRole) {

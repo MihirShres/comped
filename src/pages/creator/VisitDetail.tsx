@@ -124,7 +124,7 @@ export default function VisitDetail() {
     { label: 'Offer claimed', done: true, at: stamp(c.created_at), hint: '' },
     { label: 'Scan the QR code at the restaurant', done: visited, at: stamp(c.redeemed_at), hint: c.status === 'booked' ? expiresLabel(c.visit_at) + '. No reservation needed' : '' },
     { label: `Post ${o.deliverables}`, done: ['submitted', 'approved'].includes(c.status), at: stamp(c.submitted_at), hint: c.status === 'changes_requested' ? 'Make the one fix and resubmit' : `Within ${o.post_window_hours} hours of the visit` },
-    { label: 'Approved', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'On the House checks it. Approved automatically within 72 hours' },
+    { label: 'Approved', done: c.status === 'approved', at: stamp(c.approved_at), hint: 'Shake On It checks it. Approved automatically within 72 hours' },
   ];
   const nextIdx = live ? steps.findIndex((s) => !s.done) : -1;
   const msLeft = deadline ? deadline.getTime() - now : null;
@@ -139,7 +139,7 @@ export default function VisitDetail() {
       {c.status === 'booked' && (
         <div className="cr-checkin-card">
           <strong>Check in when you order</strong>
-          <div className="small muted">Scan the On the House QR code at {b.name}. Your phone turns into a pass to show your server.</div>
+          <div className="small muted">Scan the Shake On It QR code at {b.name}. Your phone turns into a pass to show your server.</div>
           <Link className="btn" to="/scan">Scan to check in</Link>
           <div className="small muted">{c.comp_item ? `You get ${c.comp_item} (menu price ${money2(c.comp_cents)}).` : `Covers up to ${money2(c.comp_cents)} of your bill.`} Tip is on you.</div>
           <div className="small muted">{expiresLabel(c.visit_at)}{days ? ` · Walk in ${days}` : ''}</div>
@@ -150,7 +150,7 @@ export default function VisitDetail() {
         <div className="card pad">
           <strong>{comingToday(c) ? 'They know you’re coming today' : 'Going today?'}</strong>
           {comingToday(c) ? (
-            <p className="small muted" role="status">{b.name} got a heads-up{c.coming_note ? `: “${c.coming_note}”` : ''}. Scan their On the House QR code when you order.</p>
+            <p className="small muted" role="status">{b.name} got a heads-up{c.coming_note ? `: “${c.coming_note}”` : ''}. Scan their Shake On It QR code when you order.</p>
           ) : (
             <>
               <p className="small muted">Optional. A heads-up helps the restaurant, but you can also just walk in.</p>
@@ -213,8 +213,8 @@ export default function VisitDetail() {
             <div className="caption-text">{tag}</div>
             {b.instagram_handle
               ? <CopyButton text={tag} label="Copy handle" className="btn small secondary" />
-              : <p className="small muted">This restaurant hasn't added its Instagram handle yet. Add a location sticker with its name, and message On the House.</p>}
-            <p className="small muted">On a Story, use the mention sticker or type {tag}. On the House checks every post for the tag. A post without it gets no approval.</p>
+              : <p className="small muted">This restaurant hasn't added its Instagram handle yet. Add a location sticker with its name, and message Shake On It.</p>}
+            <p className="small muted">On a Story, use the mention sticker or type {tag}. Shake On It checks every post for the tag. A post without it gets no approval.</p>
           </div>
           <div className="caption-box">
             <div className="small muted">Start your caption with</div>
@@ -231,7 +231,7 @@ export default function VisitDetail() {
           <div className="field">
             <span>Before you submit</span>
             <label className="check"><input type="checkbox" checked={d3} onChange={(e) => setD3(e.target.checked)} required /><span><strong>Required:</strong> I tagged {tag} in every Story and post</span></label>
-            <label className="check"><input type="checkbox" checked={d1} onChange={(e) => setD1(e.target.checked)} /><span>My caption starts with "Free meal from {tag} #ad #onthehouse"</span></label>
+            <label className="check"><input type="checkbox" checked={d1} onChange={(e) => setD1(e.target.checked)} /><span>My caption starts with "Free meal from {tag} #ad #goshakeonit"</span></label>
             <label className="check"><input type="checkbox" checked={d2} onChange={(e) => setD2(e.target.checked)} /><span>Each Story or video says or shows that the meal was free</span></label>
           </div>
           <ErrorNote msg={error} />
@@ -240,7 +240,7 @@ export default function VisitDetail() {
         </form>
       )}
 
-      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. On the House checks it, and it's approved automatically within 72 hours.</p>}
+      {c.status === 'submitted' && <p className="note">Submitted {c.submitted_at && fmtWhen(c.submitted_at)}. Shake On It checks it, and it's approved automatically within 72 hours.</p>}
       {c.status === 'approved' && (
         <div className="note good">
           Approved{c.auto_approved ? ' automatically' : ''}.
@@ -281,11 +281,11 @@ export default function VisitDetail() {
       <Link className="link-btn" to="/guide">Creator guide: posts that get approved first time</Link>
 
       {reported ? (
-        <p className="note">Thanks. On the House will look into it.</p>
+        <p className="note">Thanks. Shake On It will look into it.</p>
       ) : reporting ? (
         <form className="form" onSubmit={sendReport}>
           <label className="field"><span>What went wrong?</span><textarea rows={3} maxLength={600} value={report} onChange={(e) => setReport(e.target.value)} required /></label>
-          <button className="btn secondary">Send to On the House</button>
+          <button className="btn secondary">Send to Shake On It</button>
         </form>
       ) : (
         <button className="link-btn" onClick={() => setReporting(true)}>Report a problem with this visit</button>

@@ -76,7 +76,7 @@ export default function Reviews() {
               </>
             )}
             {tab === 'approved' && (done.length === 0 ? (
-              <Empty title="No approved posts yet" body="Approved posts are listed here. On the House checks each post, and posts are approved automatically." />
+              <Empty title="No approved posts yet" body="Approved posts are listed here. Shake On It checks each post, and posts are approved automatically." />
             ) : (
               <>
                 <div className="list">
@@ -103,7 +103,7 @@ export default function Reviews() {
                       <Avatar handle={c.profiles?.handle} />
                       <div className="row-main">
                         <div className="row-title">@{c.profiles?.handle ?? 'creator'}</div>
-                        <div className="row-meta">Got a strike · {money2(Math.min(c.bill_cents ?? 0, c.comp_cents))} on the house</div>
+                        <div className="row-meta">Got a strike · {money2(Math.min(c.bill_cents ?? 0, c.comp_cents))} of free food</div>
                       </div>
                       <StatusPill status={c.status} />
                     </Link>
@@ -131,7 +131,7 @@ function ReviewCard({ c, onDone }: { c: Claim; business: Business; onDone: () =>
   const autoAt = autoApproveAt(c.submitted_at);
 
   async function sendReport() {
-    if (!report.trim()) return setError('Tell On the House what is wrong.');
+    if (!report.trim()) return setError('Tell Shake On It what is wrong.');
     setBusy(true);
     setError(null);
     const { error } = await supabase.rpc('report_problem', { p_claim_id: c.id, p_body: report.trim() });
@@ -153,7 +153,7 @@ function ReviewCard({ c, onDone }: { c: Claim; business: Business; onDone: () =>
       <div>
         <Link className="row-title inline-link" to={'/creator/' + c.creator_id}>@{c.profiles?.handle ?? 'creator'}</Link>
         <div className="row-meta">
-          {c.profiles?.platform === 'tiktok' ? 'TikTok' : 'Instagram'} · {fmtFollowers(c.profiles?.followers ?? 0)} followers · Tier {c.tier ?? c.profiles?.tier} · {money2(Math.min(c.bill_cents ?? 0, c.comp_cents))} on the house
+          {c.profiles?.platform === 'tiktok' ? 'TikTok' : 'Instagram'} · {fmtFollowers(c.profiles?.followers ?? 0)} followers · Tier {c.tier ?? c.profiles?.tier} · {money2(Math.min(c.bill_cents ?? 0, c.comp_cents))} of free food
         </div>
       </div>
       <div className="table">
@@ -164,8 +164,8 @@ function ReviewCard({ c, onDone }: { c: Claim; business: Business; onDone: () =>
       {c.post_url?.startsWith('https://') && (
         <a className="btn secondary" href={c.post_url} target="_blank" rel="noreferrer">See the post ↗</a>
       )}
-      <p className="small muted">Nothing for you to do. On the House checks every post, and it's approved automatically.</p>
-      {reported && <p className="note good">Thanks. On the House will look into it.</p>}
+      <p className="small muted">Nothing for you to do. Shake On It checks every post, and it's approved automatically.</p>
+      {reported && <p className="note good">Thanks. Shake On It will look into it.</p>}
       {reporting && (
         <label className="field"><span>What's wrong with this post?</span>
           <textarea value={report} onChange={(e) => setReport(e.target.value)} rows={3} maxLength={600} placeholder="For example: we weren't tagged." />
@@ -173,8 +173,8 @@ function ReviewCard({ c, onDone }: { c: Claim; business: Business; onDone: () =>
       )}
       <ErrorNote msg={error} />
       {!reported && (reporting
-        ? <div className="btn-row"><button type="button" className="btn secondary" onClick={() => { setReporting(false); setReport(''); setError(null); }}>Cancel</button><button type="button" className="btn dark" disabled={busy} onClick={sendReport}>{busy ? 'Sending…' : 'Send to On the House'}</button></div>
-        : <button type="button" className="link-btn" onClick={() => setReporting(true)}>Something wrong? Tell On the House</button>)}
+        ? <div className="btn-row"><button type="button" className="btn secondary" onClick={() => { setReporting(false); setReport(''); setError(null); }}>Cancel</button><button type="button" className="btn dark" disabled={busy} onClick={sendReport}>{busy ? 'Sending…' : 'Send to Shake On It'}</button></div>
+        : <button type="button" className="link-btn" onClick={() => setReporting(true)}>Something wrong? Tell Shake On It</button>)}
       {blocked ? <p className="small muted">This creator can't claim your offers anymore.</p> : <button className="link-btn" onClick={block}>Don't show my offers to this creator again</button>}
     </div>
   );

@@ -44,7 +44,7 @@ function timeline(c: Claim, deadline: Date | null): Step[] {
     label: approved ? (c.auto_approved ? 'Approved automatically' : 'Approved') : 'Approved',
     at: approved ? c.approved_at : null,
     state: approved ? 'done' : c.status === 'submitted' ? 'next' : 'todo',
-    note: approved ? undefined : c.status === 'submitted' && auto ? 'Approved automatically ' + fmtDateTime(auto.toISOString()) + '. Nothing for you to do.' : 'On the House checks the post. Nothing for you to do.',
+    note: approved ? undefined : c.status === 'submitted' && auto ? 'Approved automatically ' + fmtDateTime(auto.toISOString()) + '. Nothing for you to do.' : 'Shake On It checks the post. Nothing for you to do.',
   });
   return steps;
 }
@@ -108,8 +108,8 @@ export default function BusinessVisit() {
 
       <div className="card table">
         <div className="tr"><span>They post</span><strong>{c.offers?.deliverables}</strong></div>
-        <div className="tr"><span>On the house</span><strong>{compText(c)}</strong></div>
-        {covered != null && <div className="tr"><span>On the House</span><strong>{money2(covered)}</strong></div>}
+        <div className="tr"><span>Free item</span><strong>{compText(c)}</strong></div>
+        {covered != null && <div className="tr"><span>Taken off the bill</span><strong>{money2(covered)}</strong></div>}
         {deadline && ['redeemed', 'changes_requested'].includes(c.status) && <div className="tr"><span>Post due</span><strong>{fmtWhen(deadline.toISOString())}</strong></div>}
       </div>
 
@@ -149,11 +149,11 @@ export default function BusinessVisit() {
       {profile && c.status !== 'cancelled' && <Thread claimId={c.id} me={profile.id} otherName={handle} />}
 
       {reported ? (
-        <p className="note">Thanks. On the House will look into it.</p>
+        <p className="note">Thanks. Shake On It will look into it.</p>
       ) : reporting ? (
         <form className="form" onSubmit={sendReport}>
           <label className="field"><span>What went wrong?</span><textarea rows={3} maxLength={600} value={report} onChange={(e) => setReport(e.target.value)} required /></label>
-          <button className="btn secondary">Send to On the House</button>
+          <button className="btn secondary">Send to Shake On It</button>
         </form>
       ) : (
         <button className="link-btn" onClick={() => setReporting(true)}>Report a problem with this visit</button>

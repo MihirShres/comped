@@ -200,7 +200,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
             <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
             <label className="field"><span>Street address</span><AddressInput value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); }} onPick={(h) => setNeighborhood(h.area)} /></label>
             <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
-            <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #onthehouse”.</p>
+            <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #goshakeonit”.</p>
           </div>
         </details>
 
@@ -257,7 +257,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
           <summary>Monthly food budget</summary>
           <div className="biz-fold-body">
             <label className="field"><span>Most food to give away in a month ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
-            <p className="small muted biz-help">A guide only{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. Home warns you if you go over it. It’s food at your menu prices, not a payment to On the House.</p>
+            <p className="small muted biz-help">A guide only{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. Home warns you if you go over it. It’s food at your menu prices, not a payment to Shake On It.</p>
           </div>
         </details>
 

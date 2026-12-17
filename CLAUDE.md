@@ -1,4 +1,4 @@
-# Comped: rules for Claude
+# Shake On It (repo "comped"): rules for Claude
 
 Two founders (Mihir and Zain) both work on this repo with Claude. Follow these steps every time, without being asked, so each person's changes show up for the other.
 

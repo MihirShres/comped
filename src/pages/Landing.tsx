@@ -2,16 +2,16 @@ import { Link } from 'react-router-dom';
 import { Mark } from '../ui';
 
 // The app's first screen. It only gets people in: sign in or create an account, or
-// carry on if they are already signed in (`me`). Everything that explains On the
-// House lives on the website, onthehouseapp.com.
+// carry on if they are already signed in (`me`). Everything that explains the app
+// lives on the website, onthehouseapp.com.
 export default function Landing({ me }: { me?: { name: string; onContinue: () => void; onSignOut: () => void } }) {
   const first = me?.name.trim().split(/\s+/)[0];
   return (
     <div className="page welcome">
       <div className="welcome-brand">
         <Mark size={72} />
-        <h1 className="welcome-name">On the House</h1>
-        <p className="welcome-motto">The meal’s on the house. The post is on you.</p>
+        <h1 className="welcome-name">Shake On It</h1>
+        <p className="welcome-motto">A free meal for a post. Shake on it.</p>
       </div>
 
       <div className="welcome-actions">

@@ -184,7 +184,7 @@ export default function Discover() {
       {profile?.status === 'suspended' && (
         <Link to="/profile" className="note warn">Your account is suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''}. You can browse but not claim.</Link>
       )}
-      {profile?.status === 'removed' && <p className="note warn">Your account was removed after two strikes. Contact On the House if you think this is a mistake.</p>}
+      {profile?.status === 'removed' && <p className="note warn">Your account was removed after two strikes. Contact Shake On It if you think this is a mistake.</p>}
       {!!profile?.handle && profile.followers < MIN_FOLLOWERS && (
         <Link to="/profile" className="note warn">You need at least 1,000 followers to claim offers. Update your follower count on your profile when you get there.</Link>
       )}
@@ -297,7 +297,7 @@ export default function Discover() {
               </div>
             </>
           )}
-          {anyDemo && <p className="small muted">Listings marked Sample are made-up places that show how On the House works. They can’t be claimed. Real restaurants appear first as they join.</p>}
+          {anyDemo && <p className="small muted">Listings marked Sample are made-up places that show how Shake On It works. They can’t be claimed. Real restaurants appear first as they join.</p>}
         </>
       )}
 

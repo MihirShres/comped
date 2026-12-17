@@ -144,7 +144,7 @@ export default function AuthPage() {
         <ErrorNote msg={error} />
         <button className="btn primary" disabled={busy}>{busy ? 'One sec…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
       </form>
-      {mode === 'signin' && <p className="note">Forgot your password? Email-based reset isn’t on yet during the pilot. Ask whoever invited you to On the House and we’ll reset it.</p>}
+      {mode === 'signin' && <p className="note">Forgot your password? Email-based reset isn’t on yet during the pilot. Ask whoever invited you to Shake On It and we’ll reset it.</p>}
       <div className="auth-foot">
         <button className="link-btn center-text" onClick={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }}>
           {mode === 'signup' ? 'Already have an account? ' : 'New here? '}

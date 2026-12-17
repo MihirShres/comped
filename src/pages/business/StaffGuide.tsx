@@ -10,19 +10,19 @@ export default function StaffGuide() {
   return (
     <div className="page biz-print-page biz-guide-page">
       <Header title="Staff guide" back="/" kicker={business.name} />
-      <div className="biz-print-only biz-print-title">On the House staff guide · {business.name}</div>
+      <div className="biz-print-only biz-print-title">Shake On It staff guide · {business.name}</div>
 
       <section className="card pad">
-        <h2 className="biz-card-title">What a On the House visit is</h2>
-        <p className="body-text">A local creator gets a free menu item here through On the House. In return they post about us within 48 hours. They walk in on any day our offer allows, with no reservation, pick our offer in the app and scan our On the House QR card. That scan is what claims the free item.</p>
+        <h2 className="biz-card-title">What a Shake On It visit is</h2>
+        <p className="body-text">A local creator gets a free menu item here through Shake On It. In return they post about us within 48 hours. They walk in on any day our offer allows, with no reservation, pick our offer in the app and scan our Shake On It QR card. That scan is what claims the free item.</p>
       </section>
 
       <section className="card pad">
         <h2 className="biz-card-title">What to do at the table</h2>
         <ol className="how">
-          <li><span className="how-n" aria-hidden="true">1</span><div><strong>The creator scans our QR card</strong><p>They do it in the On the House app when they order. Point them to the card if they ask.</p></div></li>
-          <li><span className="how-n" aria-hidden="true">2</span><div><strong>Look at their phone</strong><p>A green On the House pass shows our name, their handle, the item that is on the house and a clock that ticks every second.</p></div></li>
-          <li><span className="how-n" aria-hidden="true">3</span><div><strong>Take that item off the bill</strong><p>Take the item the pass names off the bill at the register. There is nothing to type into On the House.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">1</span><div><strong>The creator scans our QR card</strong><p>They do it in the Shake On It app when they order. Point them to the card if they ask.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">2</span><div><strong>Look at their phone</strong><p>A green Shake On It pass shows our name, their handle, the free item and a clock that ticks every second.</p></div></li>
+          <li><span className="how-n" aria-hidden="true">3</span><div><strong>Take that item off the bill</strong><p>Take the item the pass names off the bill at the register. There is nothing to type into Shake On It.</p></div></li>
         </ol>
       </section>
 
@@ -52,7 +52,7 @@ export default function StaffGuide() {
 
       <section className="card pad">
         <h2 className="biz-card-title">Who can use the QR code</h2>
-        <p className="body-text">Only a creator signed in to On the House, once every 30 days, and only while our offer has spots left. Anyone else who scans it just sees a page that says it is for creators. No pass, no free item.</p>
+        <p className="body-text">Only a creator signed in to Shake On It, once every 30 days, and only while our offer has spots left. Anyone else who scans it just sees a page that says it is for creators. No pass, no free item.</p>
       </section>
 
       <div className="biz-no-print stack">

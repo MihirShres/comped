@@ -55,9 +55,9 @@ export default function Results() {
   const perWeek = countByWeek((claims ?? []).filter((c) => c.status === 'approved').map((c) => c.approved_at), weeks);
 
   function exportCsv() {
-    const rowsOut: (string | number)[][] = [['creator', 'visits', 'posts approved', 'food on the house']];
+    const rowsOut: (string | number)[][] = [['creator', 'visits', 'posts approved', 'free food']];
     list.forEach((r) => rowsOut.push([r.handle, r.visits, r.posts, (r.comped / 100).toFixed(2)]));
-    downloadCsv(`onthehouse-results-${range === 'all' ? 'all-time' : range + '-days'}-${new Date().toISOString().slice(0, 10)}.csv`, rowsOut);
+    downloadCsv(`shakeonit-results-${range === 'all' ? 'all-time' : range + '-days'}-${new Date().toISOString().slice(0, 10)}.csv`, rowsOut);
   }
 
   return (

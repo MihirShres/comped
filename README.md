@@ -1,4 +1,4 @@
-# Comped
+# Shake On It
 
 Local restaurants and small businesses comp a meal. Creators visit, post, and get approved.
 

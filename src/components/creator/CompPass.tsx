@@ -18,9 +18,9 @@ export default function CompPass({ c, handle }: { c: Claim; handle: string | nul
   const at = c.redeemed_at ? new Date(c.redeemed_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
   const item = (c.comp_item ?? '').trim();
   return (
-    <section className="cr-pass" aria-label="On the House pass to show your server">
+    <section className="cr-pass" aria-label="Shake On It pass to show your server">
       <div className="cr-pass-top">
-        <span className="cr-pass-kicker">On the House creator</span>
+        <span className="cr-pass-kicker">Shake On It creator</span>
         <span className="cr-pass-live"><i aria-hidden="true" />Live</span>
       </div>
       <div className="cr-pass-biz">{c.businesses?.name}</div>

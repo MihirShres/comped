@@ -135,12 +135,12 @@ export default function Admin() {
   });
 
   function exportCreators() {
-    downloadCsv(`onthehouse-creators-${today()}.csv`,
+    downloadCsv(`shakeonit-creators-${today()}.csv`,
       ['id', 'handle', 'name', 'platform', 'followers', 'tier', 'status', 'strikes', 'verified', 'city', 'posts_approved', 'posts_on_time', 'rating_avg', 'rating_count', 'joined'],
       shownCreators.map((p) => [p.id, p.handle ?? '', p.full_name, p.platform ?? '', p.followers, p.tier, p.status, p.strikes, p.verified ? 'yes' : 'no', p.city, p.posts_approved, p.posts_on_time, p.rating_avg ?? '', p.rating_count, p.created_at ?? '']));
   }
   function exportVisits() {
-    downloadCsv(`onthehouse-visits-${today()}.csv`,
+    downloadCsv(`shakeonit-visits-${today()}.csv`,
       ['id', 'creator_handle', 'business', 'visit_at', 'status', 'package', 'tier', 'comp_usd', 'bill_usd', 'fee_usd', 'post_url', 'submitted_at', 'approved_at', 'auto_approved', 'changes_count', 'created_at'],
       shownClaims.map((c) => [c.id, c.profiles?.handle ?? '', c.businesses?.name ?? '', c.visit_at, c.status, c.offers?.deliverables ?? c.package ?? '', c.tier ?? '', (c.comp_cents / 100).toFixed(2), c.bill_cents == null ? '' : (c.bill_cents / 100).toFixed(2), ((c.fee_cents ?? 0) / 100).toFixed(2), c.post_url ?? '', c.submitted_at ?? '', c.approved_at ?? '', c.auto_approved ? 'yes' : 'no', c.changes_count, c.created_at]));
   }
@@ -149,7 +149,7 @@ export default function Admin() {
 
   return (
     <div className="page admin">
-      <Header title="Admin" kicker="On the House" />
+      <Header title="Admin" kicker="Shake On It" />
 
       <div className="chips" role="tablist" aria-label="Admin sections">
         {TABS.map(([t, label]) => (

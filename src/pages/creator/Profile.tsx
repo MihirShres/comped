@@ -91,7 +91,7 @@ export default function CreatorProfile() {
   ];
   const filled = parts.filter((x) => x.ok).length;
   const missing = parts.filter((x) => !x.ok).map((x) => x.label);
-  const inviteLine = 'I use On the House to get free meals at local restaurants in return for posts. It is a pilot in Tempe and Scottsdale.';
+  const inviteLine = 'I use Shake On It to get free meals at local restaurants in return for posts. It is a pilot in Tempe and Scottsdale.';
 
   return (
     <div className="page">
@@ -122,7 +122,7 @@ export default function CreatorProfile() {
             <p className="small muted">
               {toGo > 0
                 ? `${profile.followers.toLocaleString()} of ${to.toLocaleString()} followers. ${toGo.toLocaleString()} more to reach Tier ${nextTier}.`
-                : `Your follower count is in the Tier ${nextTier} range. If your tier still shows Tier ${profile.tier}, On the House is checking it.`}
+                : `Your follower count is in the Tier ${nextTier} range. If your tier still shows Tier ${profile.tier}, Shake On It is checking it.`}
             </p>
             <p className="small muted">You see offers set for your follower count or lower. Each restaurant decides what each level gets.</p>
           </>
@@ -156,7 +156,7 @@ export default function CreatorProfile() {
               </li>
             ))}
           </ul>
-          <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/account">Contact On the House</Link></p>
+          <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/account">Contact Shake On It</Link></p>
         </div>
       )}
       <h2 className="section-title">Your details</h2>
@@ -164,7 +164,7 @@ export default function CreatorProfile() {
         <label className="field"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
         <SocialLinks accounts={social.accounts} reload={social.reload} />
         {!linked && profile.handle && !typing && (
-          <p className="note">Typed in: @{profile.handle}, {profile.followers.toLocaleString()} followers{profile.verified ? '' : ', not verified yet'}. Link your account and On the House reads these itself and marks you verified.</p>
+          <p className="note">Typed in: @{profile.handle}, {profile.followers.toLocaleString()} followers{profile.verified ? '' : ', not verified yet'}. Link your account and Shake On It reads these itself and marks you verified.</p>
         )}
         {!linked && (typing ? (
           <>
@@ -177,7 +177,7 @@ export default function CreatorProfile() {
             </div>
             <label className="field"><span>Handle</span><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourhandle" maxLength={40} required autoCapitalize="none" autoCorrect="off" /></label>
             <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
-            <p className="small muted">On the House checks typed handles and follower counts by hand. Changing them resets the verified badge.</p>
+            <p className="small muted">Shake On It checks typed handles and follower counts by hand. Changing them resets the verified badge.</p>
           </>
         ) : (
           <button type="button" className="link-btn" onClick={() => setTyping(true)}>{profile.handle ? 'Change the typed handle or followers' : 'Can’t link yet? Type it in'}</button>
@@ -196,7 +196,7 @@ export default function CreatorProfile() {
         <strong>Invite a creator friend</strong>
         <p className="small muted">Know someone who posts about food around Tempe or Scottsdale? Send them the link. There is no referral reward and invites aren't tracked.</p>
         <div className="btn-row cr-btn-row">
-          <ShareButton title="On the House" text={inviteLine} url={siteUrl()} label="Share link" copiedLabel="Link copied" />
+          <ShareButton title="Shake On It" text={inviteLine} url={siteUrl()} label="Share link" copiedLabel="Link copied" />
           <CopyButton text={siteUrl()} label="Copy link" />
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function CreatorProfile() {
       <Link className="link-btn" to="/guide">Creator guide: posts that get approved first time</Link>
       <Link className="link-btn" to={'/creator/' + profile.id}>See your profile as restaurants see it</Link>
       <Link className="link-btn" to="/request">Request a restaurant</Link>
-      <Link className="link-btn" to="/rules">How On the House works and the rules</Link>
+      <Link className="link-btn" to="/rules">How Shake On It works and the rules</Link>
       <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>
       <Link className="link-btn" to="/account">Account, password and support</Link>
       <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>

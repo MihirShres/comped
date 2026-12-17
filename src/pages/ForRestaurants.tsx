@@ -65,8 +65,8 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
           <strong>Got it. Your details are saved.</strong>
           <p className="muted small">
             {restaurant
-              ? 'On the House will get in touch using the contact you gave. You won’t get an automatic email.'
-              : 'On the House will get in touch if it opens in your city. You won’t get an automatic email.'}
+              ? 'Shake On It will get in touch using the contact you gave. You won’t get an automatic email.'
+              : 'Shake On It will get in touch if it opens in your city. You won’t get an automatic email.'}
           </p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
       )}
       <ErrorNote msg={failed} />
       <button className="btn secondary" disabled={busy}>{busy ? 'Sending…' : 'Send my details'}</button>
-      <p className="small muted">Only On the House sees this. It is used to contact you about the pilot and nothing else.</p>
+      <p className="small muted">Only Shake On It sees this. It is used to contact you about the pilot and nothing else.</p>
     </form>
   );
 }
@@ -117,29 +117,29 @@ export function LeadForm({ kind }: { kind: 'restaurant' | 'creator' }) {
 const STEPS = [
   ['Post an offer', 'Pick what the creator posts, such as one TikTok or one Instagram Story. Then say what each follower count gets, such as 2 tacos for 1K to 5K and a burrito plate for 10K and up. You decide what a post is worth.'],
   ['A creator walks in', 'They pick your offer in the app at your restaurant, on a day you allow. No reservations or holds to manage. Each offer has the number of spots you set, and a spot is only used when a creator scans in.'],
-  ['They scan your QR card', 'The creator scans your On the House QR card in the app when they order. Their phone shows a live pass with the item that is on the house. You take that item off at your own register. Nothing to type.'],
-  ['See the posts', 'Nothing to approve: On the House checks every post for your tag and the disclosure. Your results page lists each creator who came in, what they got and their post.'],
+  ['They scan your QR card', 'The creator scans your Shake On It QR card in the app when they order. Their phone shows a live pass with the free item. You take that item off at your own register. Nothing to type.'],
+  ['See the posts', 'Nothing to approve: Shake On It checks every post for your tag and the disclosure. Your results page lists each creator who came in, what they got and their post.'],
 ];
 
 const PROTECTIONS = [
   ['48-hour deadline', 'The creator must post within 48 hours of the visit.'],
   ['Strikes', 'A missed post is a strike. One strike suspends the creator for 30 days. A second removes them.'],
-  ['On the House checks posts', 'On the House checks every post for the tag and the disclosure. You never have to review anything.'],
+  ['Shake On It checks posts', 'Shake On It checks every post for the tag and the disclosure. You never have to review anything.'],
   ['You choose the follower counts', 'Every creator has at least 1,000 followers. Each offer is hidden from creators with fewer followers than the lowest level you pick.'],
   ['Block a creator', 'A blocked creator can’t claim your offers again.'],
   ['A monthly budget you set', 'You set a monthly budget for free meals for your restaurant.'],
 ];
 
 const FAQ = [
-  ['Does On the House take payment or handle the bill?', 'No. On the House never holds or moves money. You take the free item off the bill at your own register.'],
+  ['Does Shake On It take payment or handle the bill?', 'No. Shake On It never holds or moves money. You take the free item off the bill at your own register.'],
   ['What exactly does the free meal cover?', 'The menu item you listed for that creator’s follower count, up to its menu price. The creator pays for anything else, plus alcohol and the tip.'],
-  ['Will a post bring in customers?', 'On the House can’t promise that, and it doesn’t track customers. You get posts about your restaurant from local creators, you see every post, and the only cost is the menu item you chose.'],
-  ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. On the House only checks that the requirements are met, such as the tag and the disclosure.'],
-  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #onthehouse”, and creators confirm it before they can submit.'],
-  ['Do I have to review posts?', 'No. On the House checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell On the House” on the post.'],
+  ['Will a post bring in customers?', 'Shake On It can’t promise that, and it doesn’t track customers. You get posts about your restaurant from local creators, you see every post, and the only cost is the menu item you chose.'],
+  ['Can I ask for a positive review?', 'No. The opinion is the creator’s own. Shake On It only checks that the requirements are met, such as the tag and the disclosure.'],
+  ['Do posts say the meal was free?', 'Yes. Every caption starts with “Free meal from @restaurant #ad #goshakeonit”, and creators confirm it before they can submit.'],
+  ['Do I have to review posts?', 'No. Shake On It checks every post, and posts are approved automatically. If something looks wrong, tap “Something wrong? Tell Shake On It” on the post.'],
   ['Can someone without the app scan the code and get a free meal?', 'No. The QR code only works inside the app, for a signed-in creator with at least 1,000 followers, once every 30 days at your restaurant, and only while your offer has spots left. Anyone else who scans it gets a page where a creator can sign up. Staff give the free item only when they see the live pass.'],
   ['Can I use the content?', 'You can repost it on your own social pages with credit. Using it in paid ads needs the creator’s agreement.'],
-  ['Where is On the House available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
+  ['Where is Shake On It available?', 'Tempe and Scottsdale, Arizona, during the pilot.'],
 ];
 
 const num = (s: string) => { const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : 0; };
@@ -177,13 +177,13 @@ function Calculator() {
       <div className="calc-out table" role="status" aria-live="polite">
         <div className="tr"><span>Menu value given per month</span><strong>{money(menu)}</strong></div>
         <div className="tr"><span>Estimated actual food cost</span><strong>{money(food)}</strong></div>
-        <div className="tr"><span>Paid to On the House</span><strong>$0</strong></div>
+        <div className="tr"><span>Paid to Shake On It</span><strong>$0</strong></div>
         <div className="tr total"><span>Customers needed to break even</span><strong>{need(food)}</strong></div>
       </div>
       <p className="small muted">
         This is an estimate from your own inputs, not a prediction. It assumes each new customer
         spends your average ticket at the same food cost. Break even means the margin from those customers covers the food you gave away.
-        It leaves out labor and other costs. On the House does not promise customers.
+        It leaves out labor and other costs. Shake On It does not promise customers.
       </p>
     </div>
   );
@@ -194,7 +194,7 @@ export default function ForRestaurants() {
 
   return (
     <div className="page info-page">
-      <Header title="Get local creators posting about your restaurant" back="/" kicker="On the House for restaurants" />
+      <Header title="Get local creators posting about your restaurant" back="/" kicker="Shake On It for restaurants" />
       <p className="info-lead">
         You give a local creator a free menu item. They post about your restaurant within 48 hours and tag you.
         It costs you the food and nothing else.
@@ -214,7 +214,7 @@ export default function ForRestaurants() {
 
       <h2 className="section-title" id="cost">What it costs</h2>
       <ul className="info-list">
-        <li><strong>Nothing to On the House.</strong> Restaurants don’t pay. There is no fee per post and no cut of the meal.</li>
+        <li><strong>Nothing to Shake On It.</strong> Restaurants don’t pay. There is no fee per post and no cut of the meal.</li>
         <li><strong>Your real cost is the food.</strong> You choose the menu item each post earns, so you set the cost.</li>
         <li><strong>Creators pay for membership.</strong> It is $9.99 a month after a free first month. Billing isn’t set up yet, so nobody is charged today.</li>
       </ul>
@@ -236,13 +236,13 @@ export default function ForRestaurants() {
       </div>
 
       {session ? (
-        <Link to="/" className="btn dark">Back to On the House</Link>
+        <Link to="/" className="btn dark">Back to Shake On It</Link>
       ) : (
         <Link to="/join?role=business" className="btn dark">Sign up your restaurant</Link>
       )}
 
       <h2 className="section-title" id="details">Not ready to sign up? Leave your details</h2>
-      <p className="small muted">On the House will contact you. There is no automatic email and no obligation.</p>
+      <p className="small muted">Shake On It will contact you. There is no automatic email and no obligation.</p>
       <LeadForm kind="restaurant" />
 
       <div className="link-row small">

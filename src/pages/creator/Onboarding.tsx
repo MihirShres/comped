@@ -55,7 +55,7 @@ export default function Onboarding({ onSkip }: { onSkip: () => void }) {
             {followers && (count >= MIN_FOLLOWERS
               ? <p className="note good">{TIER_LABEL[tier]}. You see offers set for your follower count or lower.</p>
               : <p className="note warn">You need at least 1,000 followers to claim offers. You can still set up your profile and look around.</p>)}
-            <p className="small muted">Keep the follower count honest. On the House checks, and can change your tier. Link your account later to get verified.</p>
+            <p className="small muted">Keep the follower count honest. Shake On It checks, and can change your tier. Link your account later to get verified.</p>
           </>
         ) : (
           <button type="button" className="link-btn" onClick={() => setTyping(true)}>Can’t link yet? Type it in</button>

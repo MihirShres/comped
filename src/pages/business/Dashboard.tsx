@@ -72,7 +72,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {business.paused && <p className="note warn">Your listing is paused by On the House. Creators can't see your offers.</p>}
+      {business.paused && <p className="note warn">Your listing is paused by Shake On It. Creators can't see your offers.</p>}
       <ErrorNote msg={error} />
 
       {claims === null ? <Spinner /> : (

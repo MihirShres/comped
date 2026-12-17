@@ -46,17 +46,17 @@ export default function TableCard() {
     <div className="page biz-print-page">
       <Header title="QR card" back="/" kicker="Print for the counter or tables" />
 
-      <p className="muted small biz-no-print">Creators pick your offer in the On the House app and scan this when they order. Their phone then shows a green pass with the item that is on the house, so staff have nothing to enter. Print it and keep it where people order, or show it from this screen. It only works inside the app for a signed-in creator, and only while your offer has spots left. A creator who has never heard of On the House can scan it with their phone camera and sign up on the spot.</p>
+      <p className="muted small biz-no-print">Creators pick your offer in the Shake On It app and scan this when they order. Their phone then shows a green pass with the free item, so staff have nothing to enter. Print it and keep it where people order, or show it from this screen. It only works inside the app for a signed-in creator, and only while your offer has spots left. A creator who has never heard of Shake On It can scan it with their phone camera and sign up on the spot.</p>
       <ErrorNote msg={error} />
       <div className="biz-table-card biz-qr-card">
         <div className="biz-tc-top" style={{ background: color, color: ink }}>
           <div className="biz-tc-name">{business.name}</div>
-          <div className="biz-tc-ask">On the House creators</div>
+          <div className="biz-tc-ask">Shake On It creators</div>
           <div className="biz-tc-tell">Scan to check in</div>
         </div>
         <div className="biz-tc-body" style={{ borderColor: color }}>
           {checkinUrl ? <QrSvg text={checkinUrl} /> : !error && <Spinner />}
-          <div className="biz-tc-label">Open the offer in On the House, tap Scan to get it now, then show your server the pass.</div>
+          <div className="biz-tc-label">Open the offer in Shake On It, tap Scan to get it now, then show your server the pass.</div>
           <div className="biz-tc-new">
             <strong>Are you a creator? Eat here for free.</strong>
             <span>Scan with your phone camera to join. 1,000 followers or more, one post for each meal.</span>
@@ -64,7 +64,7 @@ export default function TableCard() {
         </div>
         <div className="biz-tc-cut" aria-hidden="true"><span>Cut here</span></div>
         <div className="biz-tc-staff">
-          <strong>Staff: when a creator shows the green On the House pass</strong>
+          <strong>Staff: when a creator shows the green Shake On It pass</strong>
           <ol>
             <li>Check the clock on it is ticking</li>
             <li>Take the item it names off the bill</li>

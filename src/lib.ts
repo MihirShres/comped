@@ -286,7 +286,7 @@ export async function copyText(text: string) {
 
 // The caption opener every post must start with.
 export const disclosureLine = (b: { name: string; instagram_handle: string }) =>
-  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #onthehouse`;
+  `Free meal from ${b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name} #ad #goshakeonit`;
 
 // A calendar file for a booked visit, as a link the phone can open.
 export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { name: string; address: string }) => {
@@ -295,10 +295,10 @@ export const icsHref = (c: { id: string; visit_at: string; code: string }, b: { 
   const end = new Date(start.getTime() + 90 * 60000);
   const esc = (s: string) => s.replace(/[\\,;]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//On the House//EN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Shake On It//EN', 'BEGIN:VEVENT',
     `UID:${c.id}@comped`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
-    `SUMMARY:${esc('On the House visit: ' + b.name)}`, `LOCATION:${esc(b.address || b.name)}`,
-    `DESCRIPTION:${esc('Scan the On the House QR code at the restaurant when you order. Post within 48 hours of the visit.')}`,
+    `SUMMARY:${esc('Shake On It visit: ' + b.name)}`, `LOCATION:${esc(b.address || b.name)}`,
+    `DESCRIPTION:${esc('Scan the Shake On It QR code at the restaurant when you order. Post within 48 hours of the visit.')}`,
     'END:VEVENT', 'END:VCALENDAR',
   ];
   return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));

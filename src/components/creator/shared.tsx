@@ -133,7 +133,7 @@ export function milestonesFor(p: MilestoneFields): Milestone[] {
     { key: 'p1', label: 'First post', icon: 'post', earned: posts >= 1, need: 'Get 1 post approved' },
     { key: 'p5', label: '5 posts', icon: 'post', earned: posts >= 5, need: more(posts, 5, 'approved post') },
     { key: 'p10', label: '10 posts', icon: 'post', earned: posts >= 10, need: more(posts, 10, 'approved post') },
-    { key: 'ver', label: 'Verified', icon: 'check', earned: !!p.verified, need: 'On the House checks your account' },
+    { key: 'ver', label: 'Verified', icon: 'check', earned: !!p.verified, need: 'Shake On It checks your account' },
     { key: 'clean', label: 'Clean record', icon: 'shield', earned: posts >= 5 && (p.strikes ?? 0) === 0, need: (p.strikes ?? 0) > 0 ? '5 posts and no strikes' : more(posts, 5, 'approved post') + ', no strikes' },
     { key: 'rated', label: 'Rated 4.5 or higher', icon: 'star', earned: rated, need: 'Average 4.5 from 3 or more restaurants' },
   ];
