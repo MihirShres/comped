@@ -183,7 +183,7 @@ export default function Discover() {
         )}
       </header>
       {payOn && profile && <PaymentBanner userId={profile.id} />}
-      {payOn && profile && <JoinBar userId={profile.id} always={profile.is_admin} />}
+      {payOn && profile && <JoinBar userId={profile.id} />}
 
       {view === 'map' ? (
         <Suspense fallback={<div className="cr-map"><Spinner /></div>}>
