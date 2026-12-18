@@ -66,8 +66,8 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['How do I delete my account?', 'Open Account and use “Delete my account”. Deletion is done by hand and your account and data are removed within 30 days.'],
       ['What can other people see about me?', 'Signed-in users can see restaurant listings and creator profiles, including a creator’s rating, approved posts and strikes. Only the two sides of a visit can see its messages and details. Your email is never shown to other users.'],
       ['Does Shake On It send email or push notifications?', 'Shake On It does not send automatic emails or push notifications. Updates show up in your inbox inside the app. A reply to a support message comes by email from a person.'],
-      ['How do I contact Shake On It?', 'Sign in and open Feedback, from Account or the bottom of this page. Pick idea, question, problem or something else and write to us. It goes straight to the founders and we reply by email. For a problem with one visit, use “Report a problem” on that visit.'],
-      ['Can I suggest an idea?', 'Yes, please do. Open Feedback, pick Idea and tell us what would make Shake On It better. Restaurants and creators can both send feedback.'],
+      ['How do I contact Shake On It?', 'Sign in and open Feedback, from Account or the bottom of this page. It goes straight to the founders and we reply by email. For a problem with one visit, use “Report a problem” on that visit.'],
+      ['Can I suggest an idea?', 'Yes, please do. Open Feedback and tell us what would make Shake On It better. Restaurants and creators can both send feedback.'],
     ],
   },
 ];
