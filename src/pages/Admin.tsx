@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, money, fmtWhen, fmtFollowers, errMsg, profileUrl, STATUS_LABEL, type Business, type Claim, type ClaimStatus, visitWhen } from '../lib';
+import { supabase, money, fmtWhen, fmtFollowers, errMsg, profileUrl, STATUS_LABEL, type Business, type Claim, type ClaimStatus, visitWhen, postCheckLine } from '../lib';
 import { CopyButton, Empty, ErrorNote, Header, Rating, Spinner, StatusPill, Verified } from '../ui';
 import Overview, { type Jump } from '../components/admin/Overview';
 import Leads from '../components/admin/Leads';
@@ -56,7 +56,7 @@ export default function Admin() {
       .then(({ data, error }) => { fail('creators', error); setCreators((data as AdminProfile[]) ?? []); });
     supabase.from('businesses').select('*').eq('is_demo', false).order('created_at', { ascending: false })
       .then(({ data, error }) => { fail('businesses', error); setBusinesses((data as Business[]) ?? []); });
-    supabase.from('claims').select('*, offers(*), businesses(*), profiles(*)').order('created_at', { ascending: false }).limit(VISIT_CAP)
+    supabase.from('claims').select('*, offers(*), businesses(*), profiles(*), post_checks(*)').order('created_at', { ascending: false }).limit(VISIT_CAP)
       .then(({ data, error }) => { fail('visits', error); setClaims((data as Claim[]) ?? []); });
     supabase.from('reports').select('*, profiles(handle, full_name, role), claims(status, profiles(handle, full_name), businesses(name))').order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -271,6 +271,7 @@ export default function Admin() {
                   </div>
                   <StatusPill status={c.status} />
                 </div>
+                {c.post_checks && <div className="row-meta">{postCheckLine(c.post_checks)}</div>}
                 {c.post_url?.startsWith('https://') && <a className="admin-link" href={c.post_url} target="_blank" rel="noreferrer">Open post ↗<span className="sr-only"> (opens in a new tab)</span></a>}
                 {['submitted', 'changes_requested', 'redeemed', 'no_post'].includes(c.status) && (
                   <div className="btn-row">

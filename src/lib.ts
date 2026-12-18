@@ -197,6 +197,22 @@ export interface Claim {
   offers?: Offer;
   businesses?: Business;
   profiles?: Profile;
+  post_checks?: PostCheck | null;
+}
+
+// A post Shake On It found by itself on the creator's linked TikTok or Instagram (migration 0020).
+export interface PostCheck { claim_id: string; platform: string; kind: 'post' | 'story'; url: string | null; posted_at: string | null; found_at: string; last_seen_at: string; removed_at: string | null }
+// How long a found post stayed up (or has been up), in plain words.
+export function upFor(p: PostCheck) {
+  const ms = new Date(p.removed_at ?? Date.now()).getTime() - new Date(p.posted_at ?? p.found_at).getTime();
+  const h = Math.max(0, Math.round(ms / 3600_000));
+  return h < 48 ? `${h} hour${h === 1 ? '' : 's'}` : `${Math.round(h / 24)} days`;
+}
+// One line for restaurants and admins: found where, and whether it is still up.
+export function postCheckLine(p: PostCheck) {
+  const where = (p.platform === 'tiktok' ? 'TikTok' : 'Instagram') + (p.kind === 'story' ? ' Story' : '');
+  if (p.kind === 'story') return `Found automatically on ${where}. Stories end after 24 hours.`;
+  return p.removed_at ? `Found automatically on ${where}. Taken down after ${upFor(p)}.` : `Found automatically on ${where}. Still up after ${upFor(p)}.`;
 }
 
 export const money = (cents: number | null | undefined) =>

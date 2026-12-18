@@ -1,9 +1,11 @@
-// Links a creator's Instagram or TikTok account to their On the House profile.
+// Links a creator's Instagram or TikTok account to their Shake On It profile, and finds their posts after a visit.
 //
 // POST /social/start            signed-in creator asks for the Instagram or TikTok sign-in address
 // GET  /social/callback/:platform   Instagram or TikTok sends the creator back here with a code
 // POST /social/refresh          signed-in creator re-reads their follower counts
 // GET  /social/status           which platforms are switched on (keys present)
+// POST /social/check-posts      pg_cron, every 30 minutes: find creators' posts after a visit and approve them,
+//                               then check found posts are still up (see migration 0020)
 //
 // Keys live in Supabase edge function secrets, never in the repo:
 //   INSTAGRAM_APP_SECRET (the Meta app secret from App settings > Basic), TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET
@@ -241,6 +243,140 @@ async function refresh(req: Request) {
   return json({ failed });
 }
 
+// ---------- Automatic post checks (pg_cron -> POST /social/check-posts) ----------
+// A post counts when it was made after the check-in and its caption has #shakeonit or @goshakeonit
+// (or tags the restaurant's Instagram). Instagram stories have no caption we can read, so any story made after the
+// check-in counts. Found posts are approved right away by record_post_found.
+const TAGS = ['#shakeonit', '@goshakeonit'];
+interface Media { id: string; kind: 'post' | 'story'; at: number; url: string; caption: string }
+export function matches(m: Media, after: number, bizHandle: string | null): boolean {
+  if (m.at < after - 5 * 60_000) return false; // a few minutes of clock slack
+  if (m.kind === 'story') return true;
+  const c = m.caption.toLowerCase();
+  return TAGS.some((t) => new RegExp(t.replace('#', '\\#') + '(?![a-z0-9_]|\\.[a-z0-9_])').test(c)) || (!!bizHandle && c.includes('@' + bizHandle));
+}
+
+async function tiktokMedia(access: string): Promise<Media[]> {
+  const res = await fetch('https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,share_url,video_description,title', {
+    method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ max_count: 20 }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || (body?.error?.code && body.error.code !== 'ok')) throw new Error(`tiktok video list ${res.status} ${body?.error?.code ?? ''}`);
+  return ((body.data?.videos ?? []) as Record<string, unknown>[]).map((v) => ({
+    id: String(v.id), kind: 'post', at: Number(v.create_time ?? 0) * 1000, url: String(v.share_url ?? ''),
+    caption: `${v.title ?? ''} ${v.video_description ?? ''}`,
+  }));
+}
+// Which of these TikTok videos still exist. null = could not tell.
+async function tiktokStillUp(access: string, ids: string[]): Promise<Set<string> | null> {
+  const res = await fetch('https://open.tiktokapis.com/v2/video/query/?fields=id', {
+    method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ filters: { video_ids: ids.slice(0, 20) } }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || (body?.error?.code && body.error.code !== 'ok')) { console.error('tiktok video query', res.status, body?.error?.code ?? ''); return null; }
+  return new Set(((body.data?.videos ?? []) as Record<string, unknown>[]).map((v) => String(v.id)));
+}
+async function instagramMedia(access: string, igId: string): Promise<Media[]> {
+  const tok = `access_token=${encodeURIComponent(access)}`;
+  const feed = await get(`${GRAPH}/${igId}/media?fields=id,caption,permalink,timestamp&limit=20&${tok}`);
+  const out: Media[] = ((feed.data ?? []) as Record<string, unknown>[]).map((m) => ({
+    id: String(m.id), kind: 'post', at: new Date(String(m.timestamp)).getTime(), url: String(m.permalink ?? ''), caption: String(m.caption ?? ''),
+  }));
+  try {
+    const stories = await get(`${GRAPH}/${igId}/stories?fields=id,permalink,timestamp&${tok}`);
+    for (const m of (stories.data ?? []) as Record<string, unknown>[]) {
+      out.push({ id: String(m.id), kind: 'story', at: new Date(String(m.timestamp)).getTime(), url: String(m.permalink ?? ''), caption: '' });
+    }
+  } catch (e) { console.error('instagram stories', (e as Error).message); }
+  return out;
+}
+// true = up, false = gone, null = could not tell.
+async function instagramStillUp(access: string, mediaId: string): Promise<boolean | null> {
+  const res = await fetch(`${GRAPH}/${mediaId}?fields=id&access_token=${encodeURIComponent(access)}`);
+  if (res.ok) return true;
+  const body = await res.json().catch(() => ({}));
+  // Meta answers code 100 (subcode 33) for a post that no longer exists.
+  if (body?.error?.code === 100) return false;
+  console.error('instagram media check', res.status, body?.error?.code ?? '');
+  return null;
+}
+
+// A working access token for this creator and platform. TikTok's last a day, so refresh when close.
+async function tokenFor(creatorId: string, platform: Platform): Promise<string | null> {
+  const { data: row } = await admin.from('social_tokens').select('*').eq('creator_id', creatorId).eq('platform', platform).maybeSingle();
+  if (!row || !enabled(platform)) return null;
+  if (platform === 'tiktok' && row.refresh_token && (!row.expires_at || new Date(row.expires_at).getTime() < Date.now() + 10 * 60_000)) {
+    const t = await tiktokToken({ grant_type: 'refresh_token', refresh_token: row.refresh_token });
+    await admin.from('social_tokens').update({
+      access_token: t.access, refresh_token: t.refresh ?? row.refresh_token, scopes: t.scopes,
+      expires_at: t.expiresIn ? new Date(Date.now() + t.expiresIn * 1000).toISOString() : null, updated_at: new Date().toISOString(),
+    }).eq('creator_id', creatorId).eq('platform', platform);
+    return t.access;
+  }
+  return row.access_token;
+}
+
+async function checkPosts(req: Request) {
+  const { data: ok } = await admin.rpc('check_cron_token', { p_token: req.headers.get('x-cron-token') ?? '' });
+  if (ok !== true) return json({ error: 'Not found' }, 404);
+  const { data: work, error } = await admin.rpc('post_check_work');
+  if (error) throw new Error(error.message);
+  const find = (work?.find ?? []) as { claim_id: string; creator_id: string; redeemed_at: string; biz_handle: string | null }[];
+  const watch = (work?.watch ?? []) as { claim_id: string; creator_id: string; platform: Platform; media_id: string }[];
+  let found = 0, seen = 0, removed = 0;
+
+  // Media already used for another visit can't count twice.
+  const { data: used } = await admin.from('post_checks').select('media_id');
+  const taken = new Set((used ?? []).map((r) => r.media_id as string));
+  const media = new Map<string, Media[]>(); // creator|platform -> recent media, read once per round
+  const tokens = new Map<string, string | null>();
+  const tok = async (c: string, p: Platform) => {
+    const k = c + '|' + p;
+    if (!tokens.has(k)) { try { tokens.set(k, await tokenFor(c, p)); } catch (e) { console.error('token', p, (e as Error).message); tokens.set(k, null); } }
+    return tokens.get(k)!;
+  };
+
+  for (const w of find) {
+    for (const platform of ['tiktok', 'instagram'] as Platform[]) {
+      const access = await tok(w.creator_id, platform);
+      if (!access) continue;
+      const k = w.creator_id + '|' + platform;
+      try {
+        if (!media.has(k)) {
+          if (platform === 'tiktok') media.set(k, await tiktokMedia(access));
+          else {
+            const { data: acct } = await admin.from('social_accounts').select('platform_user_id').eq('creator_id', w.creator_id).eq('platform', 'instagram').maybeSingle();
+            media.set(k, acct ? await instagramMedia(access, acct.platform_user_id) : []);
+          }
+        }
+      } catch (e) { console.error('read posts', platform, (e as Error).message); media.set(k, []); }
+      // Oldest match first, so each visit gets its own post.
+      const hit = media.get(k)!.filter((m) => !taken.has(m.id) && matches(m, new Date(w.redeemed_at).getTime(), w.biz_handle)).sort((a, b) => a.at - b.at)[0];
+      if (!hit) continue;
+      const { error: e2 } = await admin.rpc('record_post_found', {
+        p_claim: w.claim_id, p_platform: platform, p_media_id: hit.id, p_kind: hit.kind, p_url: hit.url, p_caption: hit.caption, p_posted_at: new Date(hit.at).toISOString(),
+      });
+      if (e2) { console.error('record found', e2.message); continue; }
+      taken.add(hit.id); found++;
+      console.log('post found', platform, hit.kind, w.claim_id);
+      break;
+    }
+  }
+
+  for (const w of watch) {
+    const access = await tok(w.creator_id, w.platform);
+    if (!access) continue;
+    const up = w.platform === 'tiktok'
+      ? await tiktokStillUp(access, [w.media_id]).then((s) => (s ? s.has(w.media_id) : null))
+      : await instagramStillUp(access, w.media_id);
+    if (up === null) continue;
+    await admin.rpc('record_post_seen', { p_claim: w.claim_id, p_up: up });
+    if (up) seen++; else { removed++; console.log('post removed', w.platform, w.claim_id); }
+  }
+  console.log('check-posts', `waiting=${find.length} found=${found} watched=${watch.length} up=${seen} removed=${removed}`);
+  return json({ waiting: find.length, found, watched: watch.length, up: seen, removed });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const url = new URL(req.url);
@@ -249,6 +385,7 @@ Deno.serve(async (req) => {
     if (req.method === 'GET' && path === '/status') return json({ instagram: enabled('instagram'), tiktok: enabled('tiktok') });
     if (req.method === 'POST' && path === '/start') return await start(req);
     if (req.method === 'POST' && path === '/refresh') return await refresh(req);
+    if (req.method === 'POST' && path === '/check-posts') return await checkPosts(req);
     const cb = path.match(/^\/callback\/(instagram|tiktok)$/);
     if (req.method === 'GET' && cb) return await callback(cb[1] as Platform, url);
     // TikTok checks we own this address by fetching a small text file from it.

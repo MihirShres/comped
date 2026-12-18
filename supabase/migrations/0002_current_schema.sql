@@ -1281,8 +1281,10 @@ begin
     perform public.notify(r.creator_id, 'Your claim expires tomorrow', 'Use it or give it up so another creator can have the spot.', '/visits/' || r.id);
   end loop;
 
-  for r in select id, creator_id from public.claims
-            where status in ('redeemed','changes_requested') and deadline_at is not null and deadline_at < now() loop
+  for r in select c.id, c.creator_id from public.claims c
+            where c.status in ('redeemed','changes_requested') and c.deadline_at is not null
+              and c.deadline_at < now() - case when exists (select 1 from public.social_tokens t where t.creator_id = c.creator_id)
+                                               then interval '1 hour' else interval '0' end loop
     update public.claims set status = 'no_post' where id = r.id;
     perform public.add_strike(r.creator_id, r.id, 'No post by the deadline');
   end loop;
@@ -1301,8 +1303,8 @@ begin
 
   update public.profiles set status = 'active', suspended_until = null
    where status = 'suspended' and suspended_until is not null and suspended_until < now();
-end $function$
-;
+end $function$;
+
 
 CREATE OR REPLACE FUNCTION public.send_message(p_claim_id uuid, p_body text)
  RETURNS void
@@ -1658,3 +1660,109 @@ revoke all on function public.email_new_report() from public, anon, authenticate
 drop trigger if exists reports_email on public.reports;
 create trigger reports_email after insert on public.reports
   for each row execute function public.email_new_report();
+
+-- ===== Automatic post checks (0020) =====
+-- The vault secret social_cron_token and the pg_cron job social-post-checks are created by 0020.
+create table public.post_checks (
+  claim_id uuid primary key references public.claims(id) on delete cascade,
+  creator_id uuid not null references public.profiles(id) on delete cascade,
+  platform text not null check (platform in ('instagram', 'tiktok')),
+  media_id text not null,
+  kind text not null default 'post' check (kind in ('post', 'story')),
+  url text,
+  caption text,
+  posted_at timestamptz,
+  found_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now(),
+  removed_at timestamptz,
+  checks integer not null default 1
+);
+create index post_checks_watch on public.post_checks (found_at) where removed_at is null and kind = 'post';
+alter table public.post_checks enable row level security;
+create policy post_checks_read on public.post_checks for select to authenticated using (
+  creator_id = (select auth.uid()) or public.is_admin()
+  or exists (select 1 from public.claims c join public.businesses b on b.id = c.business_id
+              where c.id = post_checks.claim_id and b.owner_id = (select auth.uid())));
+revoke all on public.post_checks from anon, authenticated;
+grant select on public.post_checks to authenticated;
+
+-- What the edge function should do this round.
+--   find:  visits waiting on a post, from creators with a linked account
+--   watch: found posts (not stories) under 30 days old, not seen in the last 11 hours, not yet taken down
+create or replace function public.post_check_work()
+ returns jsonb
+ language sql
+ security definer
+ set search_path to ''
+as $function$
+  select jsonb_build_object(
+    'find', coalesce((
+      select jsonb_agg(jsonb_build_object('claim_id', c.id, 'creator_id', c.creator_id, 'redeemed_at', c.redeemed_at,
+                                          'biz_handle', nullif(lower(trim(both '@' from coalesce(b.instagram_handle, ''))), '')))
+        from public.claims c join public.businesses b on b.id = c.business_id
+       where c.status in ('redeemed', 'changes_requested', 'submitted') and c.redeemed_at is not null
+         and not exists (select 1 from public.post_checks p where p.claim_id = c.id)
+         and exists (select 1 from public.social_tokens t where t.creator_id = c.creator_id)), '[]'::jsonb),
+    'watch', coalesce((
+      select jsonb_agg(jsonb_build_object('claim_id', p.claim_id, 'creator_id', p.creator_id, 'platform', p.platform, 'media_id', p.media_id))
+        from public.post_checks p
+       where p.kind = 'post' and p.removed_at is null and p.found_at > now() - interval '30 days'
+         and p.last_seen_at < now() - interval '11 hours'), '[]'::jsonb));
+$function$;
+
+-- The function found the post: save it and approve the visit.
+create or replace function public.record_post_found(
+  p_claim uuid, p_platform text, p_media_id text, p_kind text, p_url text, p_caption text, p_posted_at timestamptz)
+ returns void
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v public.claims;
+begin
+  select * into v from public.claims where id = p_claim for update;
+  if not found or v.status not in ('redeemed', 'changes_requested', 'submitted') then return; end if;
+  insert into public.post_checks (claim_id, creator_id, platform, media_id, kind, url, caption, posted_at)
+  values (p_claim, v.creator_id, p_platform, p_media_id, coalesce(p_kind, 'post'), left(p_url, 500), left(p_caption, 2200), p_posted_at)
+  on conflict (claim_id) do nothing;
+  update public.claims
+     set status = 'approved', post_url = coalesce(nullif(left(p_url, 500), ''), post_url),
+         submitted_at = coalesce(submitted_at, now()), approved_at = now(), reviewed_at = now(), auto_approved = true
+   where id = p_claim;
+end $function$;
+
+-- The function looked again: still up, or gone.
+create or replace function public.record_post_seen(p_claim uuid, p_up boolean)
+ returns void
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+begin
+  if p_up then
+    update public.post_checks set last_seen_at = now(), checks = checks + 1 where claim_id = p_claim;
+  else
+    update public.post_checks set removed_at = coalesce(removed_at, now()), checks = checks + 1 where claim_id = p_claim;
+  end if;
+end $function$;
+
+create or replace function public.check_cron_token(p_token text)
+ returns boolean
+ language sql
+ security definer
+ set search_path to ''
+as $function$
+  select coalesce(p_token, '') <> '' and exists (
+    select 1 from vault.decrypted_secrets where name = 'social_cron_token' and decrypted_secret = p_token);
+$function$;
+
+revoke all on function public.post_check_work() from public, anon, authenticated;
+revoke all on function public.record_post_found(uuid, text, text, text, text, text, timestamptz) from public, anon, authenticated;
+revoke all on function public.record_post_seen(uuid, boolean) from public, anon, authenticated;
+revoke all on function public.check_cron_token(text) from public, anon, authenticated;
+grant execute on function public.post_check_work() to service_role;
+grant execute on function public.record_post_found(uuid, text, text, text, text, text, timestamptz) to service_role;
+grant execute on function public.record_post_seen(uuid, boolean) to service_role;
+grant execute on function public.check_cron_token(text) to service_role;
+
+

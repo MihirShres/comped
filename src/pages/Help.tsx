@@ -44,9 +44,9 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['When is the post due?', 'Within 48 hours of the visit.'],
       ['What has to be in the post?', 'The caption starts with “Free meal from @restaurant #ad #shakeonit”, and the restaurant is tagged. Say or show the disclosure in a video and put it on screen in each Story.'],
       ['Why do I have to say the meal was free?', 'U.S. advertising rules require a clear disclosure when you get something in exchange for a post. Shake On It requires it on every post.'],
-      ['How does approval work?', 'Shake On It checks the post for the tag and disclosure. Shake On It approves it within 72 hours. Restaurants don’t approve posts.'],
+      ['How does approval work?', 'If your Instagram or TikTok is linked, Shake On It finds your post by itself and approves it right away. Otherwise you paste the link and it’s approved within 72 hours. Restaurants don’t approve posts.'],
       ['Can the restaurant reuse my post?', 'It can repost your content on its own social pages with credit. Using it in paid ads needs your agreement.'],
-      ['Does Shake On It check my post automatically?', 'Not yet. You paste the link and Shake On It checks it. Linking your Instagram or TikTok confirms your handle and follower count, not each post.'],
+      ['Does Shake On It check my post automatically?', 'Yes, if your Instagram or TikTok is linked. Every 30 minutes Shake On It looks for a new post or video with #shakeonit in the caption, or an Instagram Story, made after your visit. When it finds one, the post is approved and you don’t need to send a link. It then checks that the post stays up. Without a linked account, paste the link yourself.'],
     ],
   },
   {

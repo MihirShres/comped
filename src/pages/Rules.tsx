@@ -41,7 +41,7 @@ export default function Rules() {
       <ul className="rules">
         <li>For each offer, pick what the creator posts (a Story, a Reel, a TikTok, or a TikTok and a Story) and, for each follower count you want, the menu item they get and its menu price. Creators with fewer followers than your lowest level never see the offer. Bigger creators can claim it and get the item for the highest level you listed.</li>
         <li>Keep your Shake On It QR card where creators order. A creator scans it in the app and shows staff a live pass with the free item. Take that item off at your own register.</li>
-        <li>You don't review posts. Shake On It checks each one, and it's approved automatically within 72 hours. Tell Shake On It if something looks wrong.</li>
+        <li>You don't review posts. Shake On It checks each one. A creator with a linked account is approved as soon as the post is found, and other posts are approved within 72 hours. Tell Shake On It if something looks wrong.</li>
         <li>Restaurants don’t pay Shake On It. Your only cost is the food.</li>
         <li>You may repost the content on your own social pages with credit. Using it in paid ads needs the creator's agreement.</li>
         <li>You may not ask for a positive review, and you must honor a creator’s live pass on the days your offer allows.</li>

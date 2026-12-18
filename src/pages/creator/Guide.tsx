@@ -36,11 +36,11 @@ export default function Guide() {
           <li><strong>Keep Reels and TikToks 15 to 60 seconds.</strong> Film upright. Use natural light if you can sit near a window.</li>
           <li><strong>Name the restaurant and what you ordered.</strong> Say it out loud or put it on screen, and tag their account.</li>
           <li><strong>Open the caption with the disclosure line.</strong> Copy it from your visit page so the handle is right.</li>
-          <li><strong>Submit the link to the post itself.</strong> An https link to the Reel, TikTok or post, not to your profile. Make sure your account is public so the restaurant can open it.</li>
+          <li><strong>No linked account? Submit the link to the post itself.</strong> An https link to the Reel, TikTok or post, not to your profile. Make sure your account is public so the restaurant can open it.</li>
           <li><strong>Post inside 48 hours.</strong> The clock starts when you scan the restaurant’s QR code to check in. Your visit page shows the time left.</li>
           <li><strong>Leave it up for 30 days.</strong></li>
         </ol>
-        <p className="note">Shake On It checks every post for the tag and disclosure. It's approved automatically within 72 hours.</p>
+        <p className="note">Shake On It checks every post for the tag and disclosure. If your Instagram or TikTok is linked, your post is found and approved by itself, as long as the caption has #shakeonit (any Instagram Story after your visit counts). Otherwise paste the link and it's approved within 72 hours.</p>
       </section>
 
       <section id="disclosure" className="cr-guide-sec">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { supabase, money2, fmtWhen, errMsg, postDeadline, mapsUrl, disclosureLine, visitWhen, expiresLabel, comingToday, type Claim } from '../../lib';
+import { supabase, money2, fmtWhen, errMsg, postDeadline, mapsUrl, disclosureLine, visitWhen, expiresLabel, comingToday, upFor, type Claim, type PostCheck } from '../../lib';
 import { useAuth } from '../../auth';
 import { CopyButton, ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
 import { dayRange } from '../../components/creator/shared';
@@ -45,6 +45,9 @@ export default function VisitDetail() {
   const [report, setReport] = useState('');
   const [reported, setReported] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // Linked TikTok or Instagram: Shake On It finds the post by itself (migration 0020).
+  const [linked, setLinked] = useState<string[]>([]);
+  const [found, setFound] = useState<PostCheck | null>(null);
   const now = useNow(30000);
   const showPass = !!c && passLive(c, now);
 
@@ -55,12 +58,18 @@ export default function VisitDetail() {
       setC(data as Claim);
       if (data?.post_url) setUrl(data.post_url);
     });
+    supabase.from('post_checks').select('*').eq('claim_id', id).maybeSingle().then(({ data }) => setFound((data as PostCheck) ?? null));
   }, [id]);
+  useEffect(() => {
+    if (!profile) return;
+    supabase.from('social_accounts').select('platform').eq('creator_id', profile.id)
+      .then(({ data }) => setLinked((data ?? []).map((r) => (r.platform === 'tiktok' ? 'TikTok' : 'Instagram'))));
+  }, [profile]);
   useEffect(load, [load]);
 
   // Refresh while waiting on the restaurant so status changes appear.
   useEffect(() => {
-    if (!c || !['booked', 'submitted'].includes(c.status)) return;
+    if (!c || !['booked', 'submitted', 'redeemed', 'changes_requested'].includes(c.status)) return;
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
   }, [c, load]);
@@ -200,10 +209,16 @@ export default function VisitDetail() {
 
       {(c.status === 'redeemed' || c.status === 'changes_requested') && (
         <form className="form card pad" onSubmit={submit}>
-          <h2 className="section-title tight">Submit your post</h2>
+          <h2 className="section-title tight">{linked.length ? 'Your post' : 'Submit your post'}</h2>
+          {linked.length > 0 && (
+            <div className="note good">
+              Your {linked.join(' and ')} is linked, so you don't need to send a link. Shake On It checks your account every 30 minutes and approves your post as soon as it finds it.
+              A post or video counts when its caption has #shakeonit. An Instagram Story counts when you post it after your visit.
+            </div>
+          )}
           {deadline && (
             <div className={'cr-countdown' + (timeLeft ? '' : ' late')}>
-              <span className="cr-countdown-label">{timeLeft ? 'Time left to submit' : 'The deadline has passed'}</span>
+              <span className="cr-countdown-label">{timeLeft ? (linked.length ? 'Time left to post' : 'Time left to submit') : 'The deadline has passed'}</span>
               <span className="cr-countdown-time" aria-live="off">{timeLeft ?? 'Submit now'}</span>
               <span className="small">Due {stamp(deadline.toISOString())}. Keep the post up for 30 days.</span>
             </div>
@@ -221,6 +236,7 @@ export default function VisitDetail() {
             <div className="caption-text">{disclosureLine(b)}</div>
             <CopyButton text={disclosureLine(b)} label="Copy caption opener" className="btn small secondary" />
           </div>
+          {linked.length > 0 && <p className="small muted">Posted somewhere that isn't linked, or it hasn't been found after an hour? Send the link below instead.</p>}
           <label className="field">
             <span>Link to your post</span>
             <input type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/…" required aria-describedby="post-url-help" />
@@ -244,7 +260,13 @@ export default function VisitDetail() {
       {c.status === 'approved' && (
         <div className="note good">
           Approved{c.auto_approved ? ' automatically' : ''}.
+          {found && <> Shake On It found your {found.kind === 'story' ? 'Story' : 'post'} on {found.platform === 'tiktok' ? 'TikTok' : 'Instagram'} {stamp(found.found_at)}.</>}
         </div>
+      )}
+      {found && found.kind === 'post' && (
+        found.removed_at
+          ? <p className="note warn">Your post was taken down {stamp(found.removed_at)}, {upFor(found)} after you posted it. Keep posts up for 30 days.</p>
+          : <p className="small muted">Still up when last checked, {stamp(found.last_seen_at)}.</p>
       )}
       {c.post_url && c.post_url.startsWith('https://') && (
         <a className="link-btn" href={c.post_url} target="_blank" rel="noreferrer">Open your post ↗</a>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { compText, supabase, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, type Claim, expiresLabel, visitWhen, comingToday } from '../../lib';
+import { compText, supabase, money2, fmtWhen, fmtFollowers, errMsg, postDeadline, postCheckLine, type Claim, expiresLabel, visitWhen, comingToday } from '../../lib';
 import { useAuth } from '../../auth';
 import { ErrorNote, Header, Rating, Spinner, StarInput, StatusPill } from '../../ui';
 import Thread from '../../components/Thread';
@@ -61,7 +61,7 @@ export default function BusinessVisit() {
 
   const load = useCallback(() => {
     if (!id) return;
-    supabase.from('claims').select('*, offers(*), profiles(*)').eq('id', id).maybeSingle().then(({ data, error }) => {
+    supabase.from('claims').select('*, offers(*), profiles(*), post_checks(*)').eq('id', id).maybeSingle().then(({ data, error }) => {
       if (error || !data) setError(error?.message ?? 'Visit not found.');
       setC((data as Claim) ?? null);
     });
@@ -135,6 +135,7 @@ export default function BusinessVisit() {
       {comingToday(c) && <p className="note good" role="status">{handle} said they’re coming in today{c.coming_note ? `: “${c.coming_note}”` : ''}.</p>}
       {c.status === 'booked' && <Link to="/table-card" className="btn dark">Open your check-in QR code</Link>}
       {c.status === 'submitted' && <Link to="/reviews" className="btn dark">See their post</Link>}
+      {c.post_checks && <p className="small muted">{postCheckLine(c.post_checks)}</p>}
       {c.post_url?.startsWith('https://') && <a className="btn secondary" href={c.post_url} target="_blank" rel="noreferrer">Open post ↗</a>}
 
       {c.status === 'approved' && (

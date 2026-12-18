@@ -7,7 +7,7 @@ import { ExampleMenu, Pricing } from '../components/Pricing';
 const OWE = [
   ['The post', 'Publish what the offer asked for, such as 1 Story or 1 TikTok, and tag the restaurant. Keep videos up for 30 days.'],
   ['The disclosure', 'Start the caption with “Free meal from @restaurant #ad #shakeonit”. Say or show it in a video and put it on screen in each Story.'],
-  ['On time', 'Post within 48 hours of your visit and submit the link in Shake On It.'],
+  ['On time', 'Post within 48 hours of your visit. With a linked account Shake On It finds the post. Otherwise submit the link.'],
   ['Your honest opinion', 'Nobody can ask you for a nicer review. Shake On It can ask for one fix if a requirement is missing.'],
 ];
 
@@ -20,7 +20,7 @@ const FAQ = [
   ['Do I have to book a time?', 'No. Walk in on a day the restaurant allows, open its offer in the app and scan its Shake On It QR code when you order. That one scan claims the offer and checks you in.'],
   ['What happens if I miss the 48-hour deadline?', 'A missed post is a strike. One strike suspends you for 30 days. A second removes you.'],
   ['How many free meals can I get?', 'Until your first post is approved you can have one open visit. You can claim at the same restaurant once every 30 days. There is no monthly limit on free meals.'],
-  ['Does Shake On It post for me or connect to my account?', 'It never posts for you. You post on Instagram or TikTok yourself and paste the link into Shake On It. Linking your account only lets Shake On It read your handle, follower count and the views and likes on your recent posts.'],
+  ['Does Shake On It post for me or connect to my account?', 'It never posts for you. You post on Instagram or TikTok yourself. Linking your account lets Shake On It read your handle, follower count, your recent posts and their views and likes, so it can find your post after a visit and check it stays up.'],
   ['Is a free meal taxable?', 'A free meal in exchange for a post may count as taxable income. Check with a tax professional.'],
 ];
 
