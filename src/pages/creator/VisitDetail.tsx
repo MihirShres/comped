@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { supabase, money2, fmtWhen, errMsg, postDeadline, mapsUrl, disclosureLine, visitWhen, expiresLabel, comingToday, upFor, type Claim, type PostCheck } from '../../lib';
+import { supabase, money2, fmtWhen, errMsg, postDeadline, mapsUrl, disclosureLine, visitWhen, expiresLabel, comingToday, upFor, fmtViews, type Claim, type PostCheck } from '../../lib';
 import { useAuth } from '../../auth';
 import { CopyButton, ErrorNote, Header, Logo, Spinner, StarInput, StatusPill } from '../../ui';
 import { dayRange } from '../../components/creator/shared';
@@ -266,7 +266,7 @@ export default function VisitDetail() {
       {found && found.kind === 'post' && (
         found.removed_at
           ? <p className="note warn">Your post was taken down {stamp(found.removed_at)}, {upFor(found)} after you posted it. Keep posts up for 30 days.</p>
-          : <p className="small muted">Still up when last checked, {stamp(found.last_seen_at)}.</p>
+          : <p className="small muted">Still up when last checked, {stamp(found.last_seen_at)}.{found.views != null && <> {fmtViews(found.views)}.</>}</p>
       )}
       {c.post_url && c.post_url.startsWith('https://') && (
         <a className="link-btn" href={c.post_url} target="_blank" rel="noreferrer">Open your post ↗</a>

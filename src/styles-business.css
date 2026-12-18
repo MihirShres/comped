@@ -191,6 +191,9 @@
 .biz-nums div:first-child { border-left: none; }
 .biz-nums strong { font-family: var(--font-head); font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .biz-nums span { font-size: 12px; color: var(--muted); }
+.biz-nums.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.biz-nums.four div:nth-child(odd) { border-left: none; }
+.biz-nums.four div:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
 .biz-menu { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 8px; }
 .biz-menu a, .biz-menu button { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 2px; border: none; border-bottom: 1px solid var(--line); background: none; font-size: 16px; font-weight: 500; color: var(--ink); text-align: left; text-decoration: none; }
 .biz-menu a::after, .biz-menu button::after { content: '›'; color: var(--muted); font-size: 22px; line-height: 1; }

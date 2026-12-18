@@ -1675,7 +1675,9 @@ create table public.post_checks (
   found_at timestamptz not null default now(),
   last_seen_at timestamptz not null default now(),
   removed_at timestamptz,
-  checks integer not null default 1
+  checks integer not null default 1,
+  views integer check (views >= 0),
+  views_at timestamptz
 );
 create index post_checks_watch on public.post_checks (found_at) where removed_at is null and kind = 'post';
 alter table public.post_checks enable row level security;
@@ -1765,4 +1767,13 @@ grant execute on function public.record_post_found(uuid, text, text, text, text,
 grant execute on function public.record_post_seen(uuid, boolean) to service_role;
 grant execute on function public.check_cron_token(text) to service_role;
 
-
+create or replace function public.record_post_views(p_claim uuid, p_views integer)
+ returns void
+ language sql
+ security definer
+ set search_path to ''
+as $function$
+  update public.post_checks set views = greatest(p_views, 0), views_at = now() where claim_id = p_claim and p_views is not null;
+$function$;
+revoke all on function public.record_post_views(uuid, integer) from public, anon, authenticated;
+grant execute on function public.record_post_views(uuid, integer) to service_role;

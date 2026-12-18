@@ -201,7 +201,7 @@ export interface Claim {
 }
 
 // A post Shake On It found by itself on the creator's linked TikTok or Instagram (migration 0020).
-export interface PostCheck { claim_id: string; platform: string; kind: 'post' | 'story'; url: string | null; posted_at: string | null; found_at: string; last_seen_at: string; removed_at: string | null }
+export interface PostCheck { claim_id: string; platform: string; kind: 'post' | 'story'; url: string | null; posted_at: string | null; found_at: string; last_seen_at: string; removed_at: string | null; views: number | null; views_at: string | null }
 // How long a found post stayed up (or has been up), in plain words.
 export function upFor(p: PostCheck) {
   const ms = new Date(p.removed_at ?? Date.now()).getTime() - new Date(p.posted_at ?? p.found_at).getTime();
@@ -211,9 +211,11 @@ export function upFor(p: PostCheck) {
 // One line for restaurants and admins: found where, and whether it is still up.
 export function postCheckLine(p: PostCheck) {
   const where = (p.platform === 'tiktok' ? 'TikTok' : 'Instagram') + (p.kind === 'story' ? ' Story' : '');
-  if (p.kind === 'story') return `Found automatically on ${where}. Stories end after 24 hours.`;
-  return p.removed_at ? `Found automatically on ${where}. Taken down after ${upFor(p)}.` : `Found automatically on ${where}. Still up after ${upFor(p)}.`;
+  const views = p.views != null ? ` ${fmtViews(p.views)}.` : '';
+  if (p.kind === 'story') return `Found automatically on ${where}. Stories end after 24 hours.${views}`;
+  return (p.removed_at ? `Found automatically on ${where}. Taken down after ${upFor(p)}.` : `Found automatically on ${where}. Still up after ${upFor(p)}.`) + views;
 }
+export const fmtViews = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'view' : 'views'}`;
 
 export const money = (cents: number | null | undefined) =>
   '$' + ((cents ?? 0) / 100).toFixed(2).replace(/\.00$/, '');

@@ -108,7 +108,7 @@ export function SocialLinks({ accounts, reload, bare = false }: { accounts: Soci
   return (
     <div className={bare ? 'social-links bare' : 'card pad social-links'}>
       {!bare && <strong>Link your accounts</strong>}
-      <p className="small muted">Link your TikTok or Instagram and Shake On It reads your handle, follower count and the views and likes on your recent posts straight from the platform, and checks that the followers are real. Shake On It can’t post, message or change anything on your account.</p>
+      <p className="small muted">Link your TikTok or Instagram and Shake On It reads your handle, follower count and the views and likes on your recent posts straight from the platform, and checks that the followers are real. After a visit it finds your post, approves it and checks it stays up. The restaurant you posted about sees how many views that post got, nothing else from your account. Shake On It can’t post, message or change anything on your account.</p>
       {platforms.map((p) => {
         const a = accounts.find((x) => x.platform === p);
         return (

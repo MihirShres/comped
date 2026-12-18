@@ -5,7 +5,7 @@
 // POST /social/refresh          signed-in creator re-reads their follower counts
 // GET  /social/status           which platforms are switched on (keys present)
 // POST /social/check-posts      pg_cron, every 30 minutes: find creators' posts after a visit and approve them,
-//                               then check found posts are still up (see migration 0020)
+//                               then check found posts are still up and save their views (migrations 0020, 0021)
 //
 // Keys live in Supabase edge function secrets, never in the repo:
 //   INSTAGRAM_APP_SECRET (the Meta app secret from App settings > Basic), TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET
@@ -248,7 +248,7 @@ async function refresh(req: Request) {
 // (or tags the restaurant's Instagram). Instagram stories have no caption we can read, so any story made after the
 // check-in counts. Found posts are approved right away by record_post_found.
 const TAGS = ['#shakeonit', '@goshakeonit'];
-interface Media { id: string; kind: 'post' | 'story'; at: number; url: string; caption: string }
+interface Media { id: string; kind: 'post' | 'story'; at: number; url: string; caption: string; views: number | null }
 export function matches(m: Media, after: number, bizHandle: string | null): boolean {
   if (m.at < after - 5 * 60_000) return false; // a few minutes of clock slack
   if (m.kind === 'story') return true;
@@ -257,38 +257,47 @@ export function matches(m: Media, after: number, bizHandle: string | null): bool
 }
 
 async function tiktokMedia(access: string): Promise<Media[]> {
-  const res = await fetch('https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,share_url,video_description,title', {
+  const res = await fetch('https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,share_url,video_description,title,view_count', {
     method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ max_count: 20 }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || (body?.error?.code && body.error.code !== 'ok')) throw new Error(`tiktok video list ${res.status} ${body?.error?.code ?? ''}`);
   return ((body.data?.videos ?? []) as Record<string, unknown>[]).map((v) => ({
     id: String(v.id), kind: 'post', at: Number(v.create_time ?? 0) * 1000, url: String(v.share_url ?? ''),
-    caption: `${v.title ?? ''} ${v.video_description ?? ''}`,
+    caption: `${v.title ?? ''} ${v.video_description ?? ''}`, views: v.view_count == null ? null : Number(v.view_count),
   }));
 }
-// Which of these TikTok videos still exist. null = could not tell.
-async function tiktokStillUp(access: string, ids: string[]): Promise<Set<string> | null> {
-  const res = await fetch('https://open.tiktokapis.com/v2/video/query/?fields=id', {
+// Which of these TikTok videos still exist, with their views. null = could not tell.
+async function tiktokStillUp(access: string, ids: string[]): Promise<Map<string, number | null> | null> {
+  const res = await fetch('https://open.tiktokapis.com/v2/video/query/?fields=id,view_count', {
     method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ filters: { video_ids: ids.slice(0, 20) } }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || (body?.error?.code && body.error.code !== 'ok')) { console.error('tiktok video query', res.status, body?.error?.code ?? ''); return null; }
-  return new Set(((body.data?.videos ?? []) as Record<string, unknown>[]).map((v) => String(v.id)));
+  return new Map(((body.data?.videos ?? []) as Record<string, unknown>[]).map((v) => [String(v.id), v.view_count == null ? null : Number(v.view_count)]));
 }
 async function instagramMedia(access: string, igId: string): Promise<Media[]> {
   const tok = `access_token=${encodeURIComponent(access)}`;
   const feed = await get(`${GRAPH}/${igId}/media?fields=id,caption,permalink,timestamp&limit=20&${tok}`);
   const out: Media[] = ((feed.data ?? []) as Record<string, unknown>[]).map((m) => ({
-    id: String(m.id), kind: 'post', at: new Date(String(m.timestamp)).getTime(), url: String(m.permalink ?? ''), caption: String(m.caption ?? ''),
+    id: String(m.id), kind: 'post', at: new Date(String(m.timestamp)).getTime(), url: String(m.permalink ?? ''), caption: String(m.caption ?? ''), views: null,
   }));
   try {
     const stories = await get(`${GRAPH}/${igId}/stories?fields=id,permalink,timestamp&${tok}`);
     for (const m of (stories.data ?? []) as Record<string, unknown>[]) {
-      out.push({ id: String(m.id), kind: 'story', at: new Date(String(m.timestamp)).getTime(), url: String(m.permalink ?? ''), caption: '' });
+      out.push({ id: String(m.id), kind: 'story', at: new Date(String(m.timestamp)).getTime(), url: String(m.permalink ?? ''), caption: '', views: null });
     }
   } catch (e) { console.error('instagram stories', (e as Error).message); }
   return out;
+}
+// Views on an Instagram post or story, from Meta's insights. null when Meta won't say (for example the
+// insights permission isn't on the Meta app, or the post is too new).
+async function instagramViews(access: string, mediaId: string): Promise<number | null> {
+  const res = await fetch(`${GRAPH}/${mediaId}/insights?metric=views&access_token=${encodeURIComponent(access)}`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) { console.error('instagram views', res.status, body?.error?.code ?? '', body?.error?.message ?? ''); return null; }
+  const v = (body.data ?? [])[0]?.values?.[0]?.value ?? (body.data ?? [])[0]?.total_value?.value;
+  return v == null ? null : Number(v);
 }
 // true = up, false = gone, null = could not tell.
 async function instagramStillUp(access: string, mediaId: string): Promise<boolean | null> {
@@ -357,6 +366,8 @@ async function checkPosts(req: Request) {
         p_claim: w.claim_id, p_platform: platform, p_media_id: hit.id, p_kind: hit.kind, p_url: hit.url, p_caption: hit.caption, p_posted_at: new Date(hit.at).toISOString(),
       });
       if (e2) { console.error('record found', e2.message); continue; }
+      const views = platform === 'tiktok' ? hit.views : await instagramViews(access, hit.id);
+      if (views != null) await admin.rpc('record_post_views', { p_claim: w.claim_id, p_views: views });
       taken.add(hit.id); found++;
       console.log('post found', platform, hit.kind, w.claim_id);
       break;
@@ -366,11 +377,18 @@ async function checkPosts(req: Request) {
   for (const w of watch) {
     const access = await tok(w.creator_id, w.platform);
     if (!access) continue;
-    const up = w.platform === 'tiktok'
-      ? await tiktokStillUp(access, [w.media_id]).then((s) => (s ? s.has(w.media_id) : null))
-      : await instagramStillUp(access, w.media_id);
+    let up: boolean | null, views: number | null = null;
+    if (w.platform === 'tiktok') {
+      const s = await tiktokStillUp(access, [w.media_id]);
+      up = s ? s.has(w.media_id) : null;
+      views = s?.get(w.media_id) ?? null;
+    } else {
+      up = await instagramStillUp(access, w.media_id);
+      if (up) views = await instagramViews(access, w.media_id);
+    }
     if (up === null) continue;
     await admin.rpc('record_post_seen', { p_claim: w.claim_id, p_up: up });
+    if (views != null) await admin.rpc('record_post_views', { p_claim: w.claim_id, p_views: views });
     if (up) seen++; else { removed++; console.log('post removed', w.platform, w.claim_id); }
   }
   console.log('check-posts', `waiting=${find.length} found=${found} watched=${watch.length} up=${seen} removed=${removed}`);
