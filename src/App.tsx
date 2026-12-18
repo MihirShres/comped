@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { supabase } from './lib';
 import { useAuth } from './auth';
 import { Spinner, TabBar } from './ui';
 import AuthPage from './pages/Auth';
@@ -45,24 +44,9 @@ import Membership from './pages/creator/Membership';
 import { payPreview } from './membership';
 import { pendingRole, clearPendingRole } from './components/OAuthButtons';
 
-const ENTERED = 'comped-entered';
-// True when the page was opened at the app's home address (what the home screen icon opens).
-const atHome = () => {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return window.location.pathname.replace(/\/$/, '') === base && !window.location.hash.includes('access_token') && !window.location.search.includes('code=');
-};
-
 export default function App() {
   const { session, profile, business, loading } = useAuth();
   const [skipped, setSkipped] = useState(false);
-  // Opening the app at its home address always shows the front page first, even when
-  // already signed in. The flag lasts for this launch only (sessionStorage), so a
-  // refresh or a sign-in during this launch doesn't show the front page again.
-  const [entered, setEntered] = useState(() => sessionStorage.getItem(ENTERED) === '1' || !atHome());
-  const enter = () => {
-    sessionStorage.setItem(ENTERED, '1');
-    setEntered(true);
-  };
   const [wanted, setWanted] = useState(pendingRole);
   const userId = session?.user.id;
   useEffect(() => {
@@ -74,12 +58,6 @@ export default function App() {
     // The account already matches what they picked, so forget the choice.
     if (sameSide) { clearPendingRole(); setWanted(null); }
   }, [sameSide]);
-  const signedOut = !loading && !session;
-  useEffect(() => {
-    // Seen signed out in this launch, so whatever comes next is a fresh sign-in.
-    if (signedOut) enter();
-  }, [signedOut]);
-
   if (loading) {
     return (
       <div className="app center">
@@ -101,23 +79,6 @@ export default function App() {
           <Route path="/join" element={<AuthPage />} />
           <Route path="/checkin/:token" element={<CheckInGate />} />
           <Route path="*" element={<Landing />} />
-        </Routes>
-      </div>
-    );
-  }
-
-  if (!entered) {
-    const me = { name: profile.full_name ?? '', onContinue: enter, onSignOut: () => supabase.auth.signOut() };
-    return (
-      <div className="app">
-        <Routes>
-          <Route path="/rules" element={<Rules />} />
-          <Route path="/terms" element={<Legal kind="terms" />} />
-          <Route path="/privacy" element={<Legal kind="privacy" />} />
-          <Route path="/help" element={<Help />} />
-          <Route path="/for-restaurants" element={<ForRestaurants />} />
-          <Route path="/for-creators" element={<ForCreators />} />
-          <Route path="*" element={<Landing me={me} />} />
         </Routes>
       </div>
     );
