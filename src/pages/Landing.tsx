@@ -3,7 +3,7 @@ import { Mark } from '../ui';
 
 // The app's first screen for signed-out people: sign in or create an account.
 // Signed-in people skip it and open straight into their account. Everything that explains the app
-// lives on the website, onthehouseapp.com.
+// lives on the website, goshakeonit.com.
 export default function Landing() {
   return (
     <div className="page welcome">
@@ -17,7 +17,7 @@ export default function Landing() {
         <Link to="/join?mode=signin" className="btn dark">Sign in</Link>
         <Link to="/join" className="btn secondary">Create an account</Link>
         <nav className="welcome-links" aria-label="More">
-          <a href="https://onthehouseapp.com">How it works</a>
+          <a href="https://goshakeonit.com">How it works</a>
           <Link to="/help">Help</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>

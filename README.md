@@ -27,9 +27,9 @@ Open http://localhost:5173. The `.env` file already points at your project. The 
 
 ## Deploy (GitHub Pages)
 
-The site deploys by itself. Every push to `main` runs `.github/workflows/pages.yml`, which builds the app for the address set in Settings > Pages (custom domain app.onthehouseapp.com, so the base is `/`), copies `index.html` to `404.html` so deep links work, and publishes to GitHub Pages.
+The site deploys by itself. Every push to `main` runs `.github/workflows/pages.yml`, which builds the app for the address set in Settings > Pages (custom domain app.goshakeonit.com, so the base is `/`), copies `index.html` to `404.html` so deep links work, and publishes to GitHub Pages.
 
-- Live site: https://app.onthehouseapp.com/
+- Live site: https://app.goshakeonit.com/
 - Check a deploy: the **Actions** tab on GitHub (build, then deploy).
 - Pages source is set to **GitHub Actions** under repo Settings → Pages.
 - `vercel.json` is left over from an earlier plan and is not used.

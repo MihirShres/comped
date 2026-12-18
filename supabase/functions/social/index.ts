@@ -19,7 +19,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const APP_URL = (Deno.env.get('APP_URL') ?? 'https://app.onthehouseapp.com').replace(/\/$/, '');
+const APP_URL = (Deno.env.get('APP_URL') ?? 'https://app.goshakeonit.com').replace(/\/$/, '');
 const FN_URL = `${SUPABASE_URL}/functions/v1/social`;
 
 // Meta app "Shake On It". Meta's Unified login (new apps can't use Instagram login any more) signs people in
