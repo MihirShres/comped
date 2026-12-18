@@ -42,7 +42,7 @@ import SwitchType from './pages/SwitchType';
 import Scan from './pages/creator/Scan';
 import CheckInGate from './pages/CheckInGate';
 import Membership from './pages/creator/Membership';
-import { usePayMode } from './membership';
+import { setAdminPreview, usePayMode } from './membership';
 import { pendingRole, clearPendingRole } from './components/OAuthButtons';
 
 export default function App() {
@@ -51,6 +51,7 @@ export default function App() {
   const [skipped, setSkipped] = useState(false);
   const [wanted, setWanted] = useState(pendingRole);
   const userId = session?.user.id;
+  useEffect(() => { setAdminPreview(!!profile?.is_admin); }, [profile?.is_admin]);
   useEffect(() => {
     // Re-read the choice whenever someone signs in.
     setWanted(pendingRole());

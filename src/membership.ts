@@ -26,8 +26,16 @@ export function readPreviewFlagFromUrl() {
   } catch { /* storage unavailable: preview stays off */ }
 }
 
+// Founder (admin) accounts always see the membership screens, on any phone or browser.
+let adminPreview = false;
+export function setAdminPreview(on: boolean) {
+  if (adminPreview === on) return;
+  adminPreview = on;
+  notify();
+}
+
 const previewFlag = () => {
-  if (DEMO) return true;
+  if (DEMO || adminPreview) return true;
   try { return localStorage.getItem(FLAG) === '1'; } catch { return false; }
 };
 
@@ -37,7 +45,7 @@ interface Billing { mode: 'off' | 'test' | 'live'; trialDays: number }
 const BILLING_CACHE = 'soi-billing';
 let billing: Billing = { mode: 'off', trialDays: 30 };
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((fn) => fn());
+function notify() { listeners.forEach((fn) => fn()); }
 
 // Called once when the app starts. Uses the last answer straight away, then asks again.
 export function loadBilling() {
