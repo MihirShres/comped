@@ -369,10 +369,23 @@ export function MembershipRow({ userId }: { userId: string }) {
     : status === 'failed' ? 'Payment failed. Update how you pay'
     : 'Ended. Join again any time';
   return (
-    <Link to="/membership" className={'mb-row' + (status === 'failed' ? ' warn' : '')}>
+    <Link to="/membership" className={'mb-row' + (status === 'failed' ? ' warn' : !m || status === 'none' || status === 'ended' ? ' join' : '')}>
       <span className="mb-row-mark"><Mark size={22} /></span>
       <span className="mb-row-main"><strong>Membership</strong><span>{line}</span></span>
       <span className="mb-row-go" aria-hidden="true">{!m || status === 'ended' ? 'Join' : 'Manage'}</span>
+    </Link>
+  );
+}
+
+// Discover: a green bar to join, shown until the creator is a member.
+export function JoinBar({ userId }: { userId: string }) {
+  const { m, status } = useMembership(userId);
+  if (m && status !== 'none' && status !== 'ended') return null;
+  return (
+    <Link to="/membership" className="mb-row join mb-join">
+      <span className="mb-row-mark"><Mark size={22} /></span>
+      <span className="mb-row-main"><strong>{status === 'ended' ? 'Join again' : 'Become a member'}</strong><span>First month free, then $9.99 a month</span></span>
+      <span className="mb-row-go" aria-hidden="true">Join</span>
     </Link>
   );
 }

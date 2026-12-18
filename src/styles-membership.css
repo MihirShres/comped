@@ -129,3 +129,10 @@ a.note.mb-banner { display: flex; align-items: center; gap: var(--s-3); }
 .mb-banner .mb-row-go { color: var(--warn-ink); text-decoration: underline; }
 
 .mb-pass .wordmark-mark, .mb-row-mark .wordmark-mark { color: var(--white); }
+/* Not a member yet: solid green so it is easy to spot (Discover and Profile). */
+.mb-row.join { background: var(--brand); border-color: var(--brand); color: var(--white); }
+.mb-row.join .mb-row-main span { color: rgba(255, 255, 255, 0.82); }
+.mb-row.join .mb-row-mark { background: var(--white); color: var(--brand); }
+.mb-row.join .mb-row-mark .wordmark-mark { color: var(--brand); }
+.mb-row.join .mb-row-go { background: var(--white); color: var(--brand); border-radius: 999px; padding: 8px 16px; min-height: 36px; display: flex; align-items: center; }
+.mb-join { min-height: 60px; }
