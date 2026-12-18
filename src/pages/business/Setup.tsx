@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase, errMsg, money, safePhoto } from '../../lib';
 import { useAuth } from '../../auth';
-import { ErrorNote, Header, InstallHint } from '../../ui';
+import { ErrorNote, Header, InstallHint, Rating, Thumb, Verified } from '../../ui';
 import { startTour } from '../../tour';
 import { CreatorsEyeCard } from '../../components/business/shared';
 import AddressInput, { findSpot, type Hit } from '../../components/business/AddressInput';
@@ -194,96 +194,116 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
     );
   }
 
+  // Only offer Save once something has been changed.
+  const dirty = !!business && (
+    name !== business.name || category !== business.category || address !== business.address || ig !== business.instagram_handle
+    || budget !== String(Math.round(business.monthly_budget_cents / 100)) || description !== (business.description ?? '') || photo !== business.photo_url
+    || hours !== (business.hours ?? '') || website !== (business.website ?? '') || menu !== (business.menu_highlights ?? '')
+    || gallery.join('|') !== (business.gallery ?? []).join('|'));
+  const area = areaOf(address, neighborhood);
+
   return (
     <div className="page">
       <Header title="Settings" back="/" />
-      <form className="form" onSubmit={save} noValidate>
-        <div className="biz-eye-wrap">
-          <div className="biz-label">How creators see you</div>
-          {eye()}
+
+      <section className="pf-head">
+        <Thumb business={{ name, brand_color: color, photo_url: photo, category }} size={64} />
+        <div className="pf-who">
+          <div className="pf-name">{name || 'Your restaurant'} <Verified on={business?.verified} /></div>
+          <div className="pf-meta">{ig.trim() ? '@' + ig.trim().replace(/^@/, '') : 'No Instagram yet'}{area ? ` · ${area}` : ''}</div>
+          <Rating avg={business?.rating_avg ?? null} count={business?.rating_count ?? 0} />
         </div>
-        <details className="biz-fold">
-          <summary>Name, address and Instagram</summary>
-          <div className="biz-fold-body">
-            <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
-            <label className="field"><span>Street address</span><AddressInput value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); setSpot(null); }} onPick={pickAddress} /></label>
-            <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
-            <p className="small muted biz-help">Every post has to start with “Free meal from {tag} #ad #shakeonit”.</p>
-          </div>
-        </details>
+      </section>
 
-        <details className="biz-fold">
-          <summary>Photos</summary>
-          <div className="biz-fold-body">
-            <div className="field">
-              <span>Cover photo</span>
-              <label className="photo-picker" style={safePhoto(photo) ? { backgroundImage: `url("${safePhoto(photo)}")` } : undefined}>
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
-                <span>{uploading ? 'Uploading…' : photo ? 'Change photo' : 'Add a photo of your food or space'}</span>
-              </label>
+      <form className="form" onSubmit={save} noValidate>
+        <div className="pf-group">
+          <details className="pf-fold">
+            <summary>How creators see you</summary>
+            <div className="pf-fold-body">{eye()}</div>
+          </details>
+          <details className="pf-fold">
+            <summary>Name, address and Instagram</summary>
+            <div className="pf-fold-body">
+              <label className="field"><span>Restaurant name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></label>
+              <label className="field"><span>Street address</span><AddressInput value={address} onChange={(v) => { setAddress(v); setNeighborhood(''); setSpot(null); }} onPick={pickAddress} /></label>
+              <label className="field"><span>Instagram handle creators tag</span><input value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourspot" maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>
+              <p className="small muted">Every post has to start with “Free meal from {tag} #ad #shakeonit”.</p>
             </div>
-            <div className="field">
-              <span>More photos ({gallery.length} of 6)</span>
-              <div className="gallery-edit">
-                {gallery.map((src) => (
-                  <div key={src} className="gallery-item" style={{ backgroundImage: `url("${src}")` }}>
-                    <button type="button" aria-label="Remove photo" onClick={() => setGallery((g) => g.filter((u) => u !== src))}>×</button>
-                  </div>
-                ))}
-                {gallery.length < 6 && (
-                  <label className="gallery-add">
-                    <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { upload(e.target.files?.[0], 'gallery'); e.target.value = ''; }} />
-                    <span aria-hidden="true">+</span><span className="sr-only">Add a gallery photo</span>
-                  </label>
-                )}
+          </details>
+          <details className="pf-fold">
+            <summary>Photos<span className="pf-sum">{(photo ? 1 : 0) + gallery.length}</span></summary>
+            <div className="pf-fold-body">
+              <div className="field">
+                <span>Cover photo</span>
+                <label className="photo-picker" style={safePhoto(photo) ? { backgroundImage: `url("${safePhoto(photo)}")` } : undefined}>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
+                  <span>{uploading ? 'Uploading…' : photo ? 'Change photo' : 'Add a photo of your food or space'}</span>
+                </label>
               </div>
+              <div className="field">
+                <span>More photos ({gallery.length} of 6)</span>
+                <div className="gallery-edit">
+                  {gallery.map((src) => (
+                    <div key={src} className="gallery-item" style={{ backgroundImage: `url("${src}")` }}>
+                      <button type="button" aria-label="Remove photo" onClick={() => setGallery((g) => g.filter((u) => u !== src))}>×</button>
+                    </div>
+                  ))}
+                  {gallery.length < 6 && (
+                    <label className="gallery-add">
+                      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { upload(e.target.files?.[0], 'gallery'); e.target.value = ''; }} />
+                      <span aria-hidden="true">+</span><span className="sr-only">Add a gallery photo</span>
+                    </label>
+                  )}
+                </div>
+              </div>
+              <p className="small muted">JPG, PNG or WebP, under 5 MB each.</p>
             </div>
-            <p className="small muted biz-help">JPG, PNG or WebP, under 5 MB each.</p>
-          </div>
-        </details>
-
-        <details className="biz-fold">
-          <summary>Hours, dishes and details</summary>
-          <div className="biz-fold-body">
-            <label className="field"><span>Type of place</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-            </label>
-            <label className="field"><span>Hours</span><input value={hours} onChange={(e) => setHours(e.target.value)} maxLength={200} placeholder="e.g. Tue–Sun 11am–10pm" /></label>
-            <label className="field"><span>Short description</span>
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={2} placeholder="What you're known for, in a sentence." />
-              <Count n={description.length} max={300} />
-            </label>
-            <label className="field"><span>Dishes worth ordering (one per line)</span>
-              <textarea value={menu} onChange={(e) => setMenu(e.target.value)} maxLength={400} rows={3} placeholder={'Quesabirria plate\nHorchata'} />
-              <Count n={menu.length} max={400} />
-            </label>
-            <label className="field"><span>Website</span><input inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={200} placeholder="yourspot.com" autoCapitalize="none" /></label>
-          </div>
-        </details>
-
-        <details className="biz-fold">
-          <summary>Monthly food budget</summary>
-          <div className="biz-fold-body">
-            <label className="field"><span>Most food to give away in a month ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
-            <p className="small muted biz-help">A guide only{budgetCents > 0 ? ` (${money(budgetCents)})` : ''}. Home warns you if you go over it. It’s food at your menu prices, not a payment to Shake On It.</p>
-          </div>
-        </details>
-
+          </details>
+          <details className="pf-fold">
+            <summary>Hours, dishes and details</summary>
+            <div className="pf-fold-body">
+              <label className="field"><span>Type of place</span>
+                <select value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
+              </label>
+              <label className="field"><span>Hours</span><input value={hours} onChange={(e) => setHours(e.target.value)} maxLength={200} placeholder="e.g. Tue–Sun 11am–10pm" /></label>
+              <label className="field"><span>Short description</span>
+                <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={2} placeholder="What you're known for, in a sentence." />
+                <Count n={description.length} max={300} />
+              </label>
+              <label className="field"><span>Dishes worth ordering (one per line)</span>
+                <textarea value={menu} onChange={(e) => setMenu(e.target.value)} maxLength={400} rows={3} placeholder={'Quesabirria plate\nHorchata'} />
+                <Count n={menu.length} max={400} />
+              </label>
+              <label className="field"><span>Website</span><input inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={200} placeholder="yourspot.com" autoCapitalize="none" /></label>
+            </div>
+          </details>
+          <details className="pf-fold">
+            <summary>Monthly food budget<span className="pf-sum">{budgetCents > 0 ? money(budgetCents) : 'None'}</span></summary>
+            <div className="pf-fold-body">
+              <label className="field"><span>Most food to give away in a month ($)</span><input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
+              <p className="small muted">A guide only. Home warns you if you go over it. It’s food at your menu prices, not a payment to Shake On It.</p>
+            </div>
+          </details>
+        </div>
 
         <ErrorNote msg={error} />
-        <button className="btn brand-btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+        {dirty && <button className="btn brand-btn" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>}
       </form>
 
-      <div className="biz-menu">
-        <Link to="/how-it-works">How it works</Link>
-        <Link to="/table-card">QR card</Link>
-        <Link to="/staff-guide">Staff guide</Link>
-        <Link to="/feedback">Send feedback or a question</Link>
-        <Link to="/account">Account and password</Link>
-        <button type="button" onClick={startTour}>Take the tour again</button>
+      <div className="pf-group">
+        <Link className="pf-row" to="/table-card">QR card</Link>
+        <Link className="pf-row" to="/staff-guide">Staff guide</Link>
+        <Link className="pf-row" to="/how-it-works">How it works</Link>
+        <button type="button" className="pf-row" onClick={startTour}>Take the tour again</button>
+        <Link className="pf-row" to="/feedback">Send feedback or a question</Link>
       </div>
+
+      <div className="pf-group">
+        <Link className="pf-row" to="/account">Account and password</Link>
+        <button type="button" className="pf-row danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
+      </div>
+
       <InstallHint />
-      <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </div>
   );
 }

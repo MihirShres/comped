@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, errMsg, TIER_LABEL } from '../../lib';
+import { supabase, errMsg } from '../../lib';
 import { startTour } from '../../tour';
-import { Bell, CopyButton, ErrorNote, Header, InstallHint, Rating, Verified } from '../../ui';
+import { Bell, ErrorNote, Header, InstallHint, Rating, Verified } from '../../ui';
 import { useAuth } from '../../auth';
 import { SocialLinks, useSocialAccounts } from '../../components/creator/SocialLinks';
 import { MembershipRow } from './Membership';
@@ -15,7 +15,7 @@ interface Strike { id: string; reason: string | null; created_at: string }
 const TIER_START: Record<number, number> = { 1: 0, 2: 5000, 3: 10000 };
 
 export default function CreatorProfile() {
-  const { profile, session, refresh } = useAuth();
+  const { profile, refresh } = useAuth();
   const payOn = usePayMode() !== 'off';
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
@@ -95,126 +95,138 @@ export default function CreatorProfile() {
   const filled = parts.filter((x) => x.ok).length;
   const missing = parts.filter((x) => !x.ok).map((x) => x.label);
   const inviteLine = 'I use Shake On It to get free meals at local restaurants in return for posts. It is a pilot in Tempe and Scottsdale.';
+  const initials = (profile.full_name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const mainAccount = social.accounts[0];
+  const shownHandle = mainAccount ? mainAccount.username : profile.handle;
+  const shownPlatform = mainAccount ? mainAccount.platform : profile.platform;
+  const firstTime = profile.posts_approved ? Math.round((profile.posts_on_time / profile.posts_approved) * 100) + '%' : '—';
+  const openEdit = () => { const d = document.getElementById('pf-edit') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 
   return (
     <div className="page">
-      <Header title="Profile" kicker={session?.user.email} right={<Bell />} />
-      {payOn && <MembershipRow userId={profile.id} />}
+      <Header title="Profile" right={<Bell />} />
 
-      <div className="card pad track">
-        <div className="row-between"><strong>Your track record <Verified on={profile.verified} /></strong><Rating avg={profile.rating_avg} count={profile.rating_count} /></div>
-        <div className="stat-grid two">
-          <div className="stat"><strong>{profile.posts_approved}</strong><span>Posts approved</span></div>
-          <div className="stat"><strong>{profile.posts_approved ? Math.round((profile.posts_on_time / profile.posts_approved) * 100) + '%' : '—'}</strong><span>Approved first time</span></div>
+      <section className="pf-head">
+        <div className="pf-avatar" aria-hidden="true">{initials}</div>
+        <div className="pf-who">
+          <div className="pf-name">{profile.full_name} <Verified on={profile.verified} /></div>
+          <div className="pf-meta">
+            {shownHandle ? `@${shownHandle} · ${shownPlatform === 'tiktok' ? 'TikTok' : 'Instagram'}` : 'No handle yet'}
+            {profile.city ? ` · ${profile.city}` : ''}
+          </div>
+          <Rating avg={profile.rating_avg} count={profile.rating_count} />
         </div>
-        <p className="small muted">Restaurants see this when you claim an offer.</p>
+      </section>
+
+      <div className="pf-stats">
+        <div><strong>{profile.posts_approved}</strong><span>Posts approved</span></div>
+        <div><strong>{firstTime}</strong><span>First time</span></div>
+        <div><strong>{profile.strikes}</strong><span>Strikes</span></div>
       </div>
 
-      {filled < parts.length && (
-        <div className="card pad">
-          <div className="row-between"><strong>Profile {filled} of {parts.length} complete</strong><span className="small muted">{Math.round((filled / parts.length) * 100)}%</span></div>
-          <div className="bar cr-bar" role="progressbar" aria-label="Profile completeness" aria-valuemin={0} aria-valuemax={parts.length} aria-valuenow={filled}><div style={{ width: `${(filled / parts.length) * 100}%` }} /></div>
-          <p className="small muted">Still to add: {missing.join(', ')}. Restaurants see these when you claim an offer.</p>
-        </div>
-      )}
-
-      <div className="card pad">
-        <div className="row-between"><strong>Tier {profile.tier}</strong><span className="small muted">{TIER_LABEL[profile.tier]?.split(' · ')[1]} followers</span></div>
+      <div className="pf-tier">
+        <div className="row-between"><strong>Tier {profile.tier}</strong><span className="small muted">{profile.followers.toLocaleString()} followers</span></div>
         <div className="bar cr-bar" role="progressbar" aria-label={nextTier ? `Followers toward Tier ${nextTier}` : 'Top tier reached'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><div style={{ width: pct + '%' }} /></div>
-        {nextTier && to != null ? (
-          <>
-            <p className="small muted">
-              {toGo > 0
-                ? `${profile.followers.toLocaleString()} of ${to.toLocaleString()} followers. ${toGo.toLocaleString()} more to reach Tier ${nextTier}.`
-                : `Your follower count is in the Tier ${nextTier} range. If your tier still shows Tier ${profile.tier}, Shake On It is checking it.`}
-            </p>
-            <p className="small muted">You see offers set for your follower count or lower. Each restaurant decides what each level gets.</p>
-          </>
-        ) : (
-          <p className="small muted">You are in the top tier. You see every offer.</p>
-        )}
+        <p className="small muted">
+          {!nextTier || to == null ? 'Top tier. You see every offer.'
+            : toGo > 0 ? `${toGo.toLocaleString()} more to reach Tier ${nextTier}.`
+            : `In the Tier ${nextTier} range. Shake On It is checking it.`}
+        </p>
       </div>
 
-      <div className="card pad">
-        <div className="row-between"><strong>Milestones</strong><span className="small muted">{earned} of {totalBadges} earned</span></div>
-        <Milestones p={profile} />
-        <p className="small muted">Worked out from your approved posts, ratings and strikes. Earned ones show on your public profile.</p>
-      </div>
-
-      <div className="stat-grid two">
-        <div className="stat"><strong>{profile.strikes}</strong><span>Strikes (2 = removed)</span></div>
-        <div className="stat"><strong>{profile.status === 'active' ? 'Active' : profile.status === 'suspended' ? 'Suspended' : 'Removed'}</strong><span>Account status</span></div>
-      </div>
       {profile.status === 'suspended' && (
         <p className="note warn">Suspended{profile.suspended_until ? ` until ${new Date(profile.suspended_until).toLocaleDateString()}` : ''} after a missed post.</p>
       )}
       {profile.status === 'removed' && <p className="note warn">Removed after two strikes.</p>}
-      {strikes.length > 0 && (
-        <div className="card pad">
-          <strong>Strike history</strong>
-          <ul className="cr-strikes">
-            {strikes.map((x) => (
-              <li key={x.id}>
-                <span>{x.reason || 'Strike'}</span>
-                <span className="small muted">{new Date(x.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/feedback">Contact Shake On It</Link></p>
-        </div>
+
+      {filled < parts.length && (
+        <button type="button" className="pf-nudge" onClick={openEdit}>
+          <span className="pf-dot" aria-hidden="true" />Add your {missing.join(', ').toLowerCase()} so restaurants know who you are
+        </button>
       )}
-      <h2 className="section-title">Your details</h2>
-      <form className="form" onSubmit={save}>
-        <label className="field"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
-        <SocialLinks accounts={social.accounts} reload={social.reload} />
-        {!linked && profile.handle && !typing && (
-          <p className="note">Typed in: @{profile.handle}, {profile.followers.toLocaleString()} followers{profile.verified ? '' : ', not verified yet'}. Link your account and Shake On It reads these itself and marks you verified.</p>
-        )}
-        {!linked && (typing ? (
-          <>
-            <div className="field">
-              <span>Main platform</span>
-              <div className="segmented" role="radiogroup" aria-label="Main platform">
-                <button type="button" role="radio" aria-checked={platform === 'instagram'} className={platform === 'instagram' ? 'on' : ''} onClick={() => setPlatform('instagram')}>Instagram</button>
-                <button type="button" role="radio" aria-checked={platform === 'tiktok'} className={platform === 'tiktok' ? 'on' : ''} onClick={() => setPlatform('tiktok')}>TikTok</button>
-              </div>
+
+      {payOn && <MembershipRow userId={profile.id} />}
+
+      <div className="pf-group">
+        <details className="pf-fold" id="pf-edit">
+          <summary>Edit your details</summary>
+          <form className="form pf-fold-body" onSubmit={save}>
+            <label className="field"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
+            <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
+            <label className="field"><span>About your content</span><textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={2} maxLength={200} placeholder="e.g. Cheap eats around ASU" /></label>
+            {!linked && (typing ? (
+              <>
+                <div className="field">
+                  <span>Main platform</span>
+                  <div className="segmented" role="radiogroup" aria-label="Main platform">
+                    <button type="button" role="radio" aria-checked={platform === 'instagram'} className={platform === 'instagram' ? 'on' : ''} onClick={() => setPlatform('instagram')}>Instagram</button>
+                    <button type="button" role="radio" aria-checked={platform === 'tiktok'} className={platform === 'tiktok' ? 'on' : ''} onClick={() => setPlatform('tiktok')}>TikTok</button>
+                  </div>
+                </div>
+                <label className="field"><span>Handle</span><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourhandle" maxLength={40} required autoCapitalize="none" autoCorrect="off" /></label>
+                <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
+                <p className="small muted">Shake On It checks typed handles and follower counts by hand. Changing them resets the verified badge. Your follower count sets your tier.</p>
+              </>
+            ) : (
+              <button type="button" className="link-btn" onClick={() => setTyping(true)}>{profile.handle ? `Change handle or followers (@${profile.handle}, ${profile.followers.toLocaleString()})` : 'Add your handle and followers'}</button>
+            ))}
+            {linked && <p className="small muted">Your handle and follower count come from your linked account.</p>}
+            <ErrorNote msg={error} />
+            {saved && <p className="note good">Saved.</p>}
+            <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+          </form>
+        </details>
+
+        <details className="pf-fold">
+          <summary>Instagram and TikTok<span className="pf-sum">{linked ? 'Linked' : profile.verified ? 'Verified' : 'Not linked'}</span></summary>
+          <div className="pf-fold-body">
+            <SocialLinks accounts={social.accounts} reload={social.reload} bare />
+          </div>
+        </details>
+
+        <details className="pf-fold">
+          <summary>Milestones<span className="pf-sum">{earned} of {totalBadges}</span></summary>
+          <div className="pf-fold-body">
+            <Milestones p={profile} />
+            <p className="small muted">Earned ones show on your public profile.</p>
+          </div>
+        </details>
+
+        {strikes.length > 0 && (
+          <details className="pf-fold">
+            <summary>Strike history<span className="pf-sum">{strikes.length}</span></summary>
+            <div className="pf-fold-body">
+              <ul className="cr-strikes">
+                {strikes.map((x) => (
+                  <li key={x.id}>
+                    <span>{x.reason || 'Strike'}</span>
+                    <span className="small muted">{new Date(x.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="small muted">1 strike is a 30-day pause, 2 is removal. Think one is a mistake? <Link className="inline-link" to="/feedback">Tell us</Link></p>
             </div>
-            <label className="field"><span>Handle</span><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourhandle" maxLength={40} required autoCapitalize="none" autoCorrect="off" /></label>
-            <label className="field"><span>Followers</span><input inputMode="numeric" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="e.g. 4200" required /></label>
-            <p className="small muted">Shake On It checks typed handles and follower counts by hand. Changing them resets the verified badge.</p>
-          </>
-        ) : (
-          <button type="button" className="link-btn" onClick={() => setTyping(true)}>{profile.handle ? 'Change the typed handle or followers' : 'Can’t link yet? Type it in'}</button>
-        ))}
-        <label className="field"><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Tempe" maxLength={60} /></label>
-        <label className="field"><span>About your content</span><textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={2} maxLength={200} placeholder="e.g. Cheap eats around ASU" /></label>
-        {linked
-          ? <p className="small muted">Your platform, handle and follower count come from your linked account. Your follower count sets your tier.</p>
-          : <p className="small muted">Your follower count sets your tier, and your tier sets what you get.</p>}
-        <ErrorNote msg={error} />
-        {saved && <p className="note good">Saved.</p>}
-        <button className="btn dark" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
-      </form>
+          </details>
+        )}
 
-      <InstallHint />
-
-      <div className="card pad">
-        <strong>Invite a creator friend</strong>
-        <p className="small muted">Know someone who posts about food around Tempe or Scottsdale? Send them the link. There is no referral reward and invites aren't tracked.</p>
-        <div className="btn-row cr-btn-row">
-          <ShareButton title="Shake On It" text={inviteLine} url={siteUrl()} label="Share link" copiedLabel="Link copied" />
-          <CopyButton text={siteUrl()} label="Copy link" />
-        </div>
+        <Link className="pf-row" to={'/creator/' + profile.id}>See your profile as restaurants see it</Link>
       </div>
 
-      <Link className="link-btn" to="/guide">Creator guide: posts that get approved first time</Link>
-      <Link className="link-btn" to={'/creator/' + profile.id}>See your profile as restaurants see it</Link>
-      <Link className="link-btn" to="/request">Request a restaurant</Link>
-      <Link className="link-btn" to="/rules">How Shake On It works and the rules</Link>
-      <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>
-      <Link className="link-btn" to="/feedback">Send feedback or a question</Link>
-      <Link className="link-btn" to="/account">Account and password</Link>
-      <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
+      <div className="pf-group">
+        <ShareButton className="pf-row" title="Shake On It" text={inviteLine} url={siteUrl()} label="Invite a creator friend" copiedLabel="Link copied" />
+        <Link className="pf-row" to="/request">Request a restaurant</Link>
+        <Link className="pf-row" to="/guide">Creator guide</Link>
+        <Link className="pf-row" to="/rules">How it works and the rules</Link>
+        <button type="button" className="pf-row" onClick={startTour}>Take the tour again</button>
+        <Link className="pf-row" to="/feedback">Send feedback or a question</Link>
+      </div>
+
+      <div className="pf-group">
+        <Link className="pf-row" to="/account">Account and password</Link>
+        <button type="button" className="pf-row danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
+      </div>
+
+      <InstallHint />
     </div>
   );
 }

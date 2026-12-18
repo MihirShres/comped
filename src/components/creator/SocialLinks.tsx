@@ -50,7 +50,8 @@ export function useSocialAccounts(creatorId: string | undefined) {
 }
 
 // Card on the creator profile and setup screen: link TikTok and Instagram so Shake On It reads the handle and follower count itself.
-export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; reload: () => void }) {
+// bare: no card or heading, for use inside a fold that already names it.
+export function SocialLinks({ accounts, reload, bare = false }: { accounts: SocialAccount[]; reload: () => void; bare?: boolean }) {
   const { refresh } = useAuth();
   const [params, setParams] = useSearchParams();
   const [on, setOn] = useState<Record<Platform, boolean>>(statusCache ?? { instagram: false, tiktok: false });
@@ -105,8 +106,8 @@ export function SocialLinks({ accounts, reload }: { accounts: SocialAccount[]; r
   const platforms: Platform[] = ['tiktok', 'instagram'];
 
   return (
-    <div className="card pad social-links">
-      <strong>Link your accounts</strong>
+    <div className={bare ? 'social-links bare' : 'card pad social-links'}>
+      {!bare && <strong>Link your accounts</strong>}
       <p className="small muted">Link your TikTok or Instagram and Shake On It reads your handle, follower count and the views and likes on your recent posts straight from the platform, and checks that the followers are real. Shake On It can’t post, message or change anything on your account.</p>
       {platforms.map((p) => {
         const a = accounts.find((x) => x.platform === p);
