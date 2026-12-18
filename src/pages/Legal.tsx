@@ -55,12 +55,12 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
           <h2 id="how-we-use-it">How we use it</h2>
           <p>To run visits, enforce the rules, show track records, and contact you about your account. We don’t sell your data and we don’t run ads.</p>
           <h2 id="where-it-lives">Where it lives</h2>
-          <p>Data is stored with Supabase (database and sign-in) and the site is served by GitHub Pages. Sample food photos load from Unsplash.</p>
+          <p>Data is stored with Supabase (database and sign-in) and the site is served by GitHub Pages. Messages you send through Feedback or “Report a problem” are emailed to the Shake On It team through FormSubmit, with your name, handle and email. Sample food photos load from Unsplash.</p>
           <h2 id="your-choices">Your choices</h2>
           <p>You can edit your profile any time. To delete your account and its data, use “Delete my account” on the Account page and we’ll remove it within 30 days.</p>
         </>
       )}
-      <p className="small muted">Questions? Use “Contact Shake On It” on the Account page.</p>
+      <p className="small muted">Questions? Use Feedback, from the Account page.</p>
       <p className="small">
         {kind === 'terms'
           ? <>Also read the <Link className="inline-link" to="/privacy">privacy page</Link>, which covers what Shake On It stores and who can see it.</>

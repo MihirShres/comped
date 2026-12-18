@@ -21,6 +21,7 @@ import BusinessVisit from './pages/business/Visit';
 import Landing from './pages/Landing';
 import Legal from './pages/Legal';
 import Help from './pages/Help';
+import Feedback from './pages/Feedback';
 import ForRestaurants from './pages/ForRestaurants';
 import ForCreators from './pages/ForCreators';
 import NotFound from './pages/NotFound';
@@ -94,6 +95,7 @@ export default function App() {
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="*" element={<FinishSignup />} />
         </Routes>
       </div>
@@ -111,6 +113,7 @@ export default function App() {
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="*" element={<SwitchType want={want} onDone={done} />} />
         </Routes>
       </div>
@@ -128,6 +131,7 @@ export default function App() {
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="/for-restaurants" element={<ForRestaurants />} />
           <Route path="/for-creators" element={<ForCreators />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
@@ -160,6 +164,7 @@ export default function App() {
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="/for-restaurants" element={<ForRestaurants />} />
           <Route path="/for-creators" element={<ForCreators />} />
           {admin && <Route path="/admin" element={<Admin />} />}
@@ -180,6 +185,7 @@ export default function App() {
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="/for-restaurants" element={<ForRestaurants />} />
           <Route path="/for-creators" element={<ForCreators />} />
           <Route path="*" element={<Onboarding onSkip={() => setSkipped(true)} />} />
@@ -209,6 +215,7 @@ export default function App() {
           <Route path="/terms" element={<Legal kind="terms" />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="/for-restaurants" element={<ForRestaurants />} />
           <Route path="/for-creators" element={<ForCreators />} />
         {admin && <Route path="/admin" element={<Admin />} />}

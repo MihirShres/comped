@@ -11,6 +11,7 @@ export interface Report {
   id: string;
   claim_id: string | null;
   body: string;
+  topic?: 'idea' | 'question' | 'problem' | 'other' | null;
   resolved: boolean;
   created_at: string;
   profiles?: { handle: string | null; full_name: string; role: string } | null;

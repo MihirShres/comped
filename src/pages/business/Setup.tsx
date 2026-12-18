@@ -278,6 +278,7 @@ export default function BusinessSetup({ editing = false }: { editing?: boolean }
         <Link to="/how-it-works">How it works</Link>
         <Link to="/table-card">QR card</Link>
         <Link to="/staff-guide">Staff guide</Link>
+        <Link to="/feedback">Send feedback or a question</Link>
         <Link to="/account">Account and password</Link>
         <button type="button" onClick={startTour}>Take the tour again</button>
       </div>

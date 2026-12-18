@@ -160,7 +160,7 @@ export default function CreatorProfile() {
               </li>
             ))}
           </ul>
-          <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/account">Contact Shake On It</Link></p>
+          <p className="small muted">Think one is a mistake? <Link className="inline-link" to="/feedback">Contact Shake On It</Link></p>
         </div>
       )}
       <h2 className="section-title">Your details</h2>
@@ -212,7 +212,8 @@ export default function CreatorProfile() {
       <Link className="link-btn" to="/request">Request a restaurant</Link>
       <Link className="link-btn" to="/rules">How Shake On It works and the rules</Link>
       <button type="button" className="link-btn" onClick={startTour}>Take the tour again</button>
-      <Link className="link-btn" to="/account">Account, password and support</Link>
+      <Link className="link-btn" to="/feedback">Send feedback or a question</Link>
+      <Link className="link-btn" to="/account">Account and password</Link>
       <button className="link-btn danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </div>
   );

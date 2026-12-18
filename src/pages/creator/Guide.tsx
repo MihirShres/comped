@@ -111,7 +111,7 @@ export default function Guide() {
       </section>
 
       <Link className="btn dark" to="/">Browse offers</Link>
-      <Link className="link-btn center-text" to="/account">Still stuck? Contact Shake On It</Link>
+      <Link className="link-btn center-text" to="/feedback">Still stuck? Contact Shake On It</Link>
     </div>
   );
 }

@@ -32,8 +32,6 @@ export default function Account() {
   const [pw2, setPw2] = useState('');
   const [pwMsg, setPwMsg] = useState<string | null>(null);
   const [pwErr, setPwErr] = useState<string | null>(null);
-  const [body, setBody] = useState('');
-  const [sent, setSent] = useState(false);
   const [supErr, setSupErr] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteAsked, setDeleteAsked] = useState(false);
@@ -62,15 +60,6 @@ export default function Account() {
     setPwMsg('Password changed.');
   }
 
-  async function contact(e: FormEvent) {
-    e.preventDefault();
-    setSupErr(null);
-    const { error } = await supabase.rpc('contact_support', { p_body: body });
-    if (error) return setSupErr(errMsg(error));
-    setBody('');
-    setSent(true);
-  }
-
   async function askDelete() {
     setSupErr(null);
     const { error } = await supabase.rpc('contact_support', { p_body: '[Delete my account] Please delete my account and data.' });
@@ -97,14 +86,11 @@ export default function Account() {
         <button className="btn secondary" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
       </form>
 
-      <form className="form card pad" onSubmit={contact}>
-        <h2 className="section-title tight">Contact Shake On It</h2>
-        <p className="small muted">Questions, bugs, or a problem that isn’t about one visit. For a specific visit, use “Report a problem” on that visit.</p>
-        <label className="field"><span>Your message</span><textarea rows={3} maxLength={600} value={body} onChange={(e) => { setBody(e.target.value); setSent(false); }} required /></label>
-        <ErrorNote msg={supErr} />
-        {sent && <p className="note good" role="status">Sent. We’ll reply to {session?.user.email}.</p>}
-        <button className="btn secondary">Send</button>
-      </form>
+      <section className="card pad stack" aria-labelledby="feedback-title">
+        <h2 className="section-title tight" id="feedback-title">Feedback and questions</h2>
+        <p className="small muted">Ideas, questions, bugs or concerns go straight to the Shake On It founders. For a specific visit, use “Report a problem” on that visit.</p>
+        <Link to="/feedback" className="btn secondary">Send feedback</Link>
+      </section>
 
       <section className="card pad" aria-labelledby="your-data">
         <h2 className="section-title tight" id="your-data">Your data</h2>
@@ -117,6 +103,7 @@ export default function Account() {
         </p>
       </section>
 
+      <ErrorNote msg={supErr} />
       <div className="list">
         <button type="button" className="row" onClick={startTour}><div className="row-main"><div className="row-title">Take the tour again</div></div><div className="row-meta">→</div></button>
         <Link className="row" to="/help"><div className="row-main"><div className="row-title">Help</div></div><div className="row-meta">→</div></Link>
