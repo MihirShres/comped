@@ -378,14 +378,19 @@ export function MembershipRow({ userId }: { userId: string }) {
 }
 
 // Discover: a green bar to join, shown until the creator is a member.
-export function JoinBar({ userId }: { userId: string }) {
+// Founders (admin) always see it, so they can test it even after a pretend join.
+export function JoinBar({ userId, always = false }: { userId: string; always?: boolean }) {
   const { m, status } = useMembership(userId);
-  if (m && status !== 'none' && status !== 'ended') return null;
+  const member = !!m && status !== 'none' && status !== 'ended';
+  if (member && !always) return null;
   return (
     <Link to="/membership" className="mb-row join mb-join">
       <span className="mb-row-mark"><Mark size={22} /></span>
-      <span className="mb-row-main"><strong>{status === 'ended' ? 'Join again' : 'Become a member'}</strong><span>First month free, then $9.99 a month</span></span>
-      <span className="mb-row-go" aria-hidden="true">Join</span>
+      <span className="mb-row-main">
+        <strong>{member ? 'You’re a member' : status === 'ended' ? 'Join again' : 'Become a member'}</strong>
+        <span>{member && m ? (status === 'free' ? `Free month · first charge ${shortDate(m.renewsAt)}` : status === 'failed' ? 'Payment failed' : `Next charge ${shortDate(m.renewsAt)}`) : 'First month free, then $9.99 a month'}</span>
+      </span>
+      <span className="mb-row-go" aria-hidden="true">{member ? 'Manage' : 'Join'}</span>
     </Link>
   );
 }
