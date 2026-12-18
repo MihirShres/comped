@@ -6,7 +6,7 @@ import { Bell, CopyButton, ErrorNote, Header, InstallHint, Rating, Verified } fr
 import { useAuth } from '../../auth';
 import { SocialLinks, useSocialAccounts } from '../../components/creator/SocialLinks';
 import { MembershipRow } from './Membership';
-import { payPreview } from '../../membership';
+import { usePayMode } from '../../membership';
 import { Milestones, ShareButton, milestonesFor, siteUrl } from '../../components/creator/shared';
 
 interface Strike { id: string; reason: string | null; created_at: string }
@@ -16,6 +16,7 @@ const TIER_START: Record<number, number> = { 1: 0, 2: 5000, 3: 10000 };
 
 export default function CreatorProfile() {
   const { profile, session, refresh } = useAuth();
+  const payOn = usePayMode() !== 'off';
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
   const [platform, setPlatform] = useState<'instagram' | 'tiktok'>('instagram');
@@ -98,7 +99,7 @@ export default function CreatorProfile() {
   return (
     <div className="page">
       <Header title="Profile" kicker={session?.user.email} right={<Bell />} />
-      {payPreview() && <MembershipRow userId={profile.id} />}
+      {payOn && <MembershipRow userId={profile.id} />}
 
       <div className="card pad track">
         <div className="row-between"><strong>Your track record <Verified on={profile.verified} /></strong><Rating avg={profile.rating_avg} count={profile.rating_count} /></div>

@@ -5,7 +5,7 @@ import { useAuth } from '../../auth';
 import { ErrorNote, Header, Logo, Photo, Rating, Spinner, Verified } from '../../ui';
 import { Heart, useSaved } from './Discover';
 import { ShareButton, dayRange, pushRecent } from '../../components/creator/shared';
-import { payPreview, useMembership } from '../../membership';
+import { useMembership } from '../../membership';
 
 interface PastPost { handle: string | null; post_url: string; approved_at: string | null }
 
@@ -39,13 +39,15 @@ export default function OfferDetail() {
   const [posts, setPosts] = useState<PastPost[]>([]);
   const [invited, setInvited] = useState(false);
   const { saved, toggle } = useSaved(profile?.id);
-  // Payment preview only: a creator without a membership sees the membership screen before the scan.
+  // When memberships are on, a creator without one sees the membership screen before the scan.
   const membership = useMembership(profile?.id);
-  // In the preview the button always opens the price screen for a non-member, even on a sample place
-  // or when the account can't claim yet, so the founders can see it. Claiming itself still checks everything.
-  const needsPay = payPreview() && !membership.canClaim;
   // Admin accounts skip every claim limit so the founders can test (the database allows it too, migration 0015).
   const admin = !!profile?.is_admin;
+  // In the preview and in Stripe test mode the button always opens the price screen for a non-member, even on a
+  // sample place or when the account can't claim yet, so the founders can see it. With live billing it only does
+  // that when the creator could otherwise claim (see the button below), and admins go straight to the scan.
+  const payFirst = membership.mode !== 'off' && !membership.loading && !membership.canClaim;
+  const needsPay = payFirst && !(membership.mode === 'live' && admin);
 
   useEffect(() => {
     if (!offer) return;
@@ -83,6 +85,9 @@ export default function OfferDetail() {
   const reward = offerReward(offer, tier);
   const blocked = profile?.status !== 'active';
   const tooSmall = (profile?.followers ?? 0) < MIN_FOLLOWERS;
+  const cantClaim = left <= 0 || b.is_demo || !eligible || blocked || tooSmall;
+  // With live billing nobody is sent to pay for an offer they can't claim anyway.
+  const goPay = needsPay && !(membership.mode === 'live' && cantClaim);
   const tag = b.instagram_handle ? '@' + b.instagram_handle.replace(/^@/, '') : b.name;
   const photos = galleryOf(b);
   const menu = (b.menu_highlights ?? '').split('\n').map((m) => m.trim()).filter(Boolean).slice(0, 8);
@@ -227,7 +232,7 @@ export default function OfferDetail() {
           <ErrorNote msg={error} />
           <div className="sticky-cta cr-claimbar">
             <div className="cr-claimbar-sum">{summary}</div>
-            <button className="btn dark" disabled={!needsPay && !admin && (left <= 0 || b.is_demo || !eligible || blocked || tooSmall)} onClick={() => nav(needsPay ? `/membership?offer=${offer.id}` : `/scan?offer=${offer.id}`)}>
+            <button className="btn dark" disabled={!goPay && !admin && cantClaim} onClick={() => nav(goPay ? `/membership?offer=${offer.id}` : `/scan?offer=${offer.id}`)}>
               I’m here. Scan to get it now
             </button>
           </div>

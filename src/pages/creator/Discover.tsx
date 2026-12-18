@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PaymentBanner } from './Membership';
-import { payPreview } from '../../membership';
+import { usePayMode } from '../../membership';
 import { Link } from 'react-router-dom';
 import { supabase, money, offerComp, offerOpenTo, MIN_FOLLOWERS, offerReward, postDeadline, type Offer, type Claim } from '../../lib';
 import { useAuth } from '../../auth';
@@ -60,6 +60,7 @@ export function useSaved(userId: string | undefined) {
 
 export default function Discover() {
   const { profile } = useAuth();
+  const payOn = usePayMode() !== 'off';
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -181,7 +182,7 @@ export default function Discover() {
           </div>
         )}
       </header>
-      {payPreview() && profile && <PaymentBanner userId={profile.id} />}
+      {payOn && profile && <PaymentBanner userId={profile.id} />}
 
       {view === 'map' ? (
         <Suspense fallback={<div className="cr-map"><Spinner /></div>}>

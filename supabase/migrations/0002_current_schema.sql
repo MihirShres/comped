@@ -3,6 +3,7 @@
 -- Updated by hand on 2026-12-13 to include 0009 (scan to check in: business_checkin, check_in, my_checkin_token, new wording).
 -- Updated by hand on 2026-12-13 to include 0011 (claim on the spot: claim_and_check_in, claim_offer no longer callable by creators).
 -- Updated by hand on 2026-12-17 to include 0015 (admins skip claim limits, admin_checkin_token).
+-- Updated by hand on 2026-12-17 to include 0017 (Stripe memberships: memberships, billing_settings, has_membership, claim_offer check).
 -- Not folded in yet: 0008 (switch_account_type). For a fresh project, run 0008 after this file.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
@@ -17,6 +18,12 @@ create table public.blocks (
   business_id uuid not null,
   creator_id uuid not null,
   created_at timestamp with time zone not null default now()
+);
+
+create table public.billing_settings (
+  id boolean primary key default true check (id),
+  membership_required boolean not null default false,
+  grace_days int not null default 7
 );
 
 create table public.business_checkin (
@@ -109,6 +116,26 @@ create table public.leads (
   note text not null default ''::text,
   handled boolean not null default false,
   created_at timestamp with time zone not null default now()
+);
+
+create table public.memberships (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  stripe_customer_id text unique,
+  stripe_subscription_id text,
+  -- Stripe's own word for the subscription: trialing, active, past_due, canceled, unpaid, incomplete,
+  -- incomplete_expired, paused. 'none' = a Stripe customer with no subscription yet.
+  status text not null default 'none',
+  plan text check (plan in ('monthly','yearly')),
+  price_cents int,
+  started_at timestamptz,
+  trial_end timestamptz,
+  current_period_end timestamptz,
+  cancel_at_period_end boolean not null default false,
+  past_due_since timestamptz,
+  had_trial boolean not null default false,
+  payment_label text,
+  livemode boolean not null default false,
+  updated_at timestamptz not null default now()
 );
 
 create table public.messages (
@@ -639,6 +666,9 @@ begin
     end if;
     if v_prof.handle is null or v_prof.handle = '' then raise exception 'Add your social handle to your profile first'; end if;
     if v_prof.followers < 1000 then raise exception 'You need at least 1,000 followers to claim offers'; end if;
+    if (select s.membership_required from public.billing_settings s) and not public.has_membership(v_uid) then
+      raise exception 'Start your membership to claim offers';
+    end if;
   end if;
 
   select * into v_offer from public.offers where id = p_offer_id for update;
@@ -689,6 +719,24 @@ begin
   perform set_config('comped.internal', '0', true);
   return v_claim;
 end $function$;
+;
+
+-- A creator can claim while in the free month, while paid up, and for grace_days after a failed charge.
+create or replace function public.has_membership(p_user uuid)
+ returns boolean
+ language sql
+ stable
+ security definer
+ set search_path to ''
+as $function$
+  select exists (
+    select 1 from public.memberships m, public.billing_settings s
+     where m.user_id = p_user
+       and (m.status in ('trialing','active')
+            or (m.status = 'past_due' and coalesce(m.past_due_since, now()) > now() - make_interval(days => s.grace_days)))
+  );
+$function$;
+
 ;
 
 CREATE OR REPLACE FUNCTION public.contact_support(p_body text)
@@ -1498,3 +1546,19 @@ insert into public.rate_card (package, label, tier, comp_cents, fee_cents, sort)
 -- ===== Scheduled jobs =====
 
 select cron.schedule('comped-timers', '*/15 * * * *', 'select public.run_timers()');
+
+-- ===== Memberships (0017) =====
+insert into public.billing_settings default values;
+alter table public.memberships enable row level security;
+alter table public.billing_settings enable row level security;
+create policy memberships_read_own on public.memberships for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_admin());
+create policy billing_settings_read on public.billing_settings for select to anon, authenticated using (true);
+create policy billing_settings_admin on public.billing_settings for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+revoke all on public.memberships from anon, authenticated;
+grant select on public.memberships to authenticated;
+revoke all on public.billing_settings from anon, authenticated;
+grant select on public.billing_settings to anon, authenticated;
+grant update (membership_required, grace_days) on public.billing_settings to authenticated;
+revoke all on function public.has_membership(uuid) from public, anon, authenticated;
