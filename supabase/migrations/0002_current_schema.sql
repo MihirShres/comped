@@ -1013,12 +1013,12 @@ begin
       perform public.notify(v_owner, v_handle || ' checked in',
         case when coalesce(new.comp_item, '') <> '' then 'Free item: ' || new.comp_item || '. ' else '' end || 'They have 48 hours to post.', v_b);
     elsif new.status = 'submitted' then
-      perform public.notify(v_owner, 'A post is ready to review', v_handle || ' submitted their post. It auto-approves in 72 hours.', '/reviews');
+      perform public.notify(v_owner, 'New post from ' || v_handle, 'Nothing for you to do. Shake On It checks and approves it.', '/reviews');
     elsif new.status = 'approved' then
-      perform public.notify(new.creator_id, 'Post approved', v_biz || ' approved your post.', v_c);
-      if new.auto_approved then perform public.notify(v_owner, 'Post auto-approved', v_handle || '''s post was approved automatically after 72 hours.', v_b); end if;
+      perform public.notify(new.creator_id, 'Post approved', 'Shake On It approved your post about ' || v_biz || '.', v_c);
+      perform public.notify(v_owner, 'Post approved', v_handle || '''s post was approved by Shake On It.', v_b);
     elsif new.status = 'changes_requested' then
-      perform public.notify(new.creator_id, 'One fix requested', v_biz || ' asked for a change to your post.', v_c);
+      perform public.notify(new.creator_id, 'One fix requested', 'Shake On It asked for a change to your post about ' || v_biz || '.', v_c);
     elsif new.status = 'no_post' then
       perform public.notify(v_owner, 'No post, no fee', v_handle || ' did not post in time.', v_b);
     elsif new.status = 'expired' then
@@ -1354,7 +1354,6 @@ revoke all on function release_spot(uuid) from public, anon, authenticated;
 revoke all on function report_problem(uuid,text) from public, anon, authenticated;
 grant execute on function report_problem(uuid,text) to authenticated;
 revoke all on function review_claim(uuid,boolean,text) from public, anon, authenticated;
-grant execute on function review_claim(uuid,boolean,text) to authenticated;
 revoke all on function run_timers() from public, anon, authenticated;
 revoke all on function send_message(uuid,text) from public, anon, authenticated;
 grant execute on function send_message(uuid,text) to authenticated;
