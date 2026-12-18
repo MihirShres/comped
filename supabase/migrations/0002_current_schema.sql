@@ -4,7 +4,7 @@
 -- Updated by hand on 2026-12-13 to include 0011 (claim on the spot: claim_and_check_in, claim_offer no longer callable by creators).
 -- Updated by hand on 2026-12-17 to include 0015 (admins skip claim limits, admin_checkin_token).
 -- Updated by hand on 2026-12-17 to include 0017 (Stripe memberships: memberships, billing_settings, has_membership, claim_offer check).
--- Updated by hand on 2026-12-18 to include 0018 (feedback topics, support_settings, email_new_report trigger via pg_net).
+-- Updated by hand on 2026-12-18 to include 0018 (feedback topics, support_settings, email_new_report trigger via pg_net) and 0019 (30 second email timeout).
 -- Not folded in yet: 0008 (switch_account_type). For a fresh project, run 0008 after this file.
 -- Schema and reference data only (the rate card). No user data, no secrets.
 -- For a fresh project, run this instead of 0001_core_schema.sql (it is not incremental on top of 0001).
@@ -1645,7 +1645,8 @@ begin
       'Accept', 'application/json',
       'Origin', 'https://app.onthehouseapp.com',
       'Referer', 'https://app.onthehouseapp.com/'
-    )
+    ),
+    timeout_milliseconds := 30000
   );
   return new;
 exception when others then

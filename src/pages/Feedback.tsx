@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { supabase, errMsg } from '../lib';
-import { useAuth } from '../auth';
 import { ErrorNote, Header } from '../ui';
 
 const MAX = 2000;
 
 export default function Feedback() {
-  const { session } = useAuth();
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -29,7 +27,7 @@ export default function Feedback() {
       <Header title="Feedback" back />
       {sent ? (
         <div className="stack" role="status">
-          <p>Thanks, we got it. If it needs an answer, we’ll reply to {session?.user.email ?? 'your email'}.</p>
+          <p>Thanks, we got it.</p>
           <button type="button" className="btn secondary" onClick={() => setSent(false)}>Send another</button>
         </div>
       ) : (
