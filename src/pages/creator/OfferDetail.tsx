@@ -178,7 +178,7 @@ export default function OfferDetail() {
             <dd>Neither is covered. Bring a card for both.</dd>
             <dt>{offer.post_window_hours} hours to post</dt>
             <dd>The clock starts when you scan the restaurant’s QR code to check in. Submit the link in Shake On It before it runs out.</dd>
-            <dt>One fix</dt>
+            <dt>Approval</dt>
             <dd>Shake On It checks the post for the tag and disclosure. It's approved automatically within 72 hours.</dd>
             <dt>Strikes</dt>
             <dd>A missed post is a strike. One strike is a 30-day suspension. Two and your account is removed.</dd>

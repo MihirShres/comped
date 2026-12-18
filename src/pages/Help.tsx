@@ -44,9 +44,9 @@ const GROUPS: { title: string; items: [string, string][] }[] = [
       ['When is the post due?', 'Within 48 hours of the visit.'],
       ['What has to be in the post?', 'The caption starts with “Free meal from @restaurant #ad #shakeonit”, and the restaurant is tagged. Say or show the disclosure in a video and put it on screen in each Story.'],
       ['Why do I have to say the meal was free?', 'U.S. advertising rules require a clear disclosure when you get something in exchange for a post. Shake On It requires it on every post.'],
-      ['How does approval work?', 'Shake On It checks the post for the tag and disclosure. It is approved automatically within 72 hours. Restaurants don’t review posts.'],
+      ['How does approval work?', 'Shake On It checks the post for the tag and disclosure. Shake On It approves it within 72 hours. Restaurants don’t approve posts.'],
       ['Can the restaurant reuse my post?', 'It can repost your content on its own social pages with credit. Using it in paid ads needs your agreement.'],
-      ['Does Shake On It check my post automatically?', 'No. You paste the link and the restaurant reviews it. Linking your Instagram or TikTok confirms your handle and follower count, not each post.'],
+      ['Does Shake On It check my post automatically?', 'Not yet. You paste the link and Shake On It checks it. Linking your Instagram or TikTok confirms your handle and follower count, not each post.'],
     ],
   },
   {

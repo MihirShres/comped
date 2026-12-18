@@ -10,7 +10,7 @@ type TabKey = 'upcoming' | 'post' | 'review' | 'past';
 const TABS: { key: TabKey; label: string; empty: string }[] = [
   { key: 'upcoming', label: 'Active claims', empty: 'No active claims.' },
   { key: 'post', label: 'To post', empty: 'Nothing to post. After a visit, your post shows here with its deadline.' },
-  { key: 'review', label: 'In review', empty: 'No posts waiting on a restaurant.' },
+  { key: 'review', label: 'In review', empty: 'No posts waiting on Shake On It.' },
   { key: 'past', label: 'Past', empty: 'Finished visits show here.' },
 ];
 

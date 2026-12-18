@@ -193,7 +193,7 @@ export default function VisitDetail() {
       </ol>
 
       {c.status === 'changes_requested' && c.review_note && (
-        <div className="note warn"><strong>The restaurant asked for one fix:</strong> {c.review_note}</div>
+        <div className="note warn"><strong>Shake On It asked for one fix:</strong> {c.review_note}</div>
       )}
       {c.status === 'no_post' && <p className="note warn">The post deadline passed, so this visit counted as a strike.</p>}
       {c.status === 'no_show' && <p className="note warn">The restaurant marked this visit as a no-show, which counted as a strike.</p>}

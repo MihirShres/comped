@@ -51,7 +51,7 @@ export default function Dashboard() {
     activeOffers === 0 && all.length === 0
       ? { title: 'Make your first offer', body: 'Pick a post and the menu item a creator gets for it. It takes about a minute.', to: '/offers/new', cta: 'Make an offer' }
       : toReview.length > 0
-        ? { title: `${n(toReview.length, 'new post', 'new posts')} to look at`, body: 'If you do nothing, a post is approved on its own after 72 hours.', to: '/reviews', cta: 'See posts' }
+        ? { title: `${n(toReview.length, 'new post', 'new posts')} to see`, body: 'Nothing to approve. Shake On It checks and approves each post.', to: '/reviews', cta: 'See posts' }
         : toRate.length > 0
           ? { title: `Rate ${at(toRate[0])}`, body: 'Their post is up. A rating helps other restaurants.', to: '/visit/' + toRate[0].id, cta: 'Rate' }
           : activeOffers === 0

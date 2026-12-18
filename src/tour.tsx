@@ -18,7 +18,7 @@ const BUSINESS: Step[] = [
   { route: '/', target: 'tab-home', title: 'Home', body: 'The next thing to do, and how many visits and posts you’ve had.' },
   { route: '/offers', target: 'tab-offers', title: 'Offers', body: 'Make an offer so creators can claim a free meal. You pick the post, the menu item, the days and how many creators.' },
   { route: '/redeem', target: 'tab-redeem', title: 'Check-ins', body: 'Creators claim your offer by scanning your QR card and show staff a green pass, so there is nothing to enter. This tab lists who checked in.' },
-  { route: '/reviews', target: 'tab-posts', title: 'Posts', body: 'Approve each post or ask for one fix. If you do nothing, it’s approved after 72 hours.' },
+  { route: '/reviews', target: 'tab-posts', title: 'Posts', body: 'Every post creators make for you shows up here. Nothing to approve. Shake On It checks and approves each one.' },
   { route: '/', target: 'settings', title: 'Settings', body: 'Your listing, photos, budget, QR card and staff guide.' },
 ];
 

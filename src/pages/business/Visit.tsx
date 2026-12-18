@@ -32,7 +32,7 @@ function timeline(c: Claim, deadline: Date | null): Step[] {
 
   if (c.status === 'changes_requested' || (c.changes_count ?? 0) > 0) {
     steps.push({
-      label: 'You asked for a fix', at: c.reviewed_at && c.status === 'changes_requested' ? c.reviewed_at : null,
+      label: 'Shake On It asked for a fix', at: c.reviewed_at && c.status === 'changes_requested' ? c.reviewed_at : null,
       state: c.status === 'changes_requested' ? 'next' : 'done',
       note: c.status === 'changes_requested' ? 'Waiting for the creator to fix the post and resubmit.' : undefined,
     });
@@ -134,7 +134,7 @@ export default function BusinessVisit() {
 
       {comingToday(c) && <p className="note good" role="status">{handle} said they’re coming in today{c.coming_note ? `: “${c.coming_note}”` : ''}.</p>}
       {c.status === 'booked' && <Link to="/table-card" className="btn dark">Open your check-in QR code</Link>}
-      {c.status === 'submitted' && <Link to="/reviews" className="btn dark">Review their post</Link>}
+      {c.status === 'submitted' && <Link to="/reviews" className="btn dark">See their post</Link>}
       {c.post_url?.startsWith('https://') && <a className="btn secondary" href={c.post_url} target="_blank" rel="noreferrer">Open post ↗</a>}
 
       {c.status === 'approved' && (
